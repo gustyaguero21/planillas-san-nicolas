@@ -37,9 +37,12 @@ main{padding:20px;max-width:1150px;margin:0 auto}
 main.ancho{max-width:none}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px}
 .mat{border-top:4px solid var(--verde)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
 .mat h3{margin-bottom:4px} .mat p{margin:0 0 12px;color:#64748b;font-size:.9rem}
-.mat .acc{display:flex;gap:8px}
+.mat .acc{display:flex;gap:8px;flex-wrap:wrap}
+.mat .acc .peligro{margin-left:auto}
+.mat .acc button{padding:6px 10px;font-size:.88rem}
+.mat .acc button.icono{display:inline-flex;align-items:center;justify-content:center;padding:5px 8px}
 .mat .acc button{white-space:nowrap}
 .fondo{min-height:100vh;background:linear-gradient(135deg,var(--azul) 0%,var(--azul2) 55%,var(--verde) 100%);display:flex;align-items:center;justify-content:center;padding:24px}
 .login{width:min(440px,100%);margin:0;border-top:6px solid var(--verde);box-shadow:0 20px 50px rgba(0,0,0,.25)}
@@ -580,7 +583,7 @@ function vistaMaterias() {
       <span class="${profs.length ? "" : "falta"}">${profs.length ? "Prof. " + esc(profs.join(", ")) : "Sin profesor asignado"}</span></p>
       <div class="acc"><button class="pri" data-act="abrir" data-id="${m.id}">Abrir planilla</button>
       ${S.admin ? `<button data-act="editMateria" data-id="${m.id}">Editar</button><button data-act="duplicar" data-id="${m.id}" title="Otra planilla con las mismas columnas">Duplicar</button>
-      <button class="peligro" data-act="borrarMateria" data-id="${m.id}">Eliminar</button>` : ""}</div></div>`;
+      <button class="peligro icono" data-act="borrarMateria" data-id="${m.id}" title="Eliminar planilla" aria-label="Eliminar planilla"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ""}</div></div>`;
   }).join("");
   if (!S.admin && !S.materias.length) return `<h2>Mis planillas de notas</h2>${vacioProfe("planillas de notas")}`;
   return `<div class="cabecera"><h2>${S.admin ? "Planillas de notas" : "Mis planillas de notas"}</h2>
@@ -613,7 +616,7 @@ function vistaLibros() {
       <p>${esc(cursoDe(l)?.nombre || "Curso eliminado")} · Turno ${esc(l.turno.toLowerCase())} · ${esc(l.ciclo)}<br>
       <span class="${profs.length ? "" : "falta"}">${profs.length ? "Prof. " + esc(profs.join(", ")) : "Sin profesor asignado"}</span></p>
       <div class="acc"><button class="pri" data-act="abrirLibro" data-id="${l.id}">Abrir libro</button>
-      ${S.admin ? `<button data-act="editLibro" data-id="${l.id}">Editar</button><button class="peligro" data-act="borrarLibro" data-id="${l.id}">Eliminar</button>` : ""}</div></div>`;
+      ${S.admin ? `<button data-act="editLibro" data-id="${l.id}">Editar</button><button class="peligro icono" data-act="borrarLibro" data-id="${l.id}" title="Eliminar libro" aria-label="Eliminar libro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ""}</div></div>`;
   }).join("");
   if (!S.admin && !S.libros.length) return `<h2>Libros de temas</h2>${vacioProfe("libros de temas")}`;
   return `<div class="cabecera"><h2>Libros de temas</h2>
