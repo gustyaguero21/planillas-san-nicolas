@@ -193,6 +193,52 @@ table.lt td.vacio{padding:22px;text-align:center;color:#64748b}
   table.lt input[type=date]::-webkit-calendar-picker-indicator{display:none}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Asistencia */
+.meses{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.meses button{padding:6px 12px;font-weight:600;color:#475569}
+.meses button.act{background:var(--azul);color:#fff;border-color:var(--azul)}
+.asisc{border-top-color:#f59e0b}
+table.asis{border-collapse:separate;border-spacing:0;font-size:.82rem}
+table.asis th,table.asis td{border-right:1px solid #c7d3e8;border-bottom:1px solid #c7d3e8;text-align:center;background:#fff;padding:0}
+table.asis thead th{position:sticky;z-index:3;font-weight:600;color:#334155}
+table.asis thead tr:first-child th{top:0;height:40px}
+table.asis thead tr:nth-child(2) th{top:40px;height:28px}
+table.asis th.grp{color:var(--azul);border-top:3px solid var(--azul);padding:0 8px}
+table.asis th.dia{min-width:36px;line-height:1.15;font-size:.75rem}
+table.asis .hoy{box-shadow:inset 0 0 0 2px var(--verde)}
+table.asis td.nro,table.asis th.nro{position:sticky;left:0;z-index:2;width:38px;min-width:38px;color:#64748b}
+table.asis td.name,table.asis th.name{position:sticky;left:38px;z-index:2;text-align:left;padding:0 10px;white-space:nowrap;font-weight:600;min-width:230px;border-right:2px solid var(--borde)}
+table.asis thead th.nro,table.asis thead th.name{z-index:5}
+table.asis td.name{height:32px;font-size:.8rem}
+table.asis select.as{appearance:none;-webkit-appearance:none;border:none;border-radius:0;background:transparent;width:36px;height:32px;padding:0;text-align:center;text-align-last:center;font-weight:700;font-size:.85rem;cursor:pointer;color:inherit}
+table.asis select.as:focus{outline:2px solid var(--azul);outline-offset:-2px}
+table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
+table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
+table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
+table.asis td.t{font-weight:700;min-width:34px;padding:0 4px}
+table.asis .tP{color:#15803d}table.asis .tA{color:#b91c1c}table.asis .tJ{color:#c2410c}
+table.asis .sep{border-left:2px solid var(--borde)}
+button.todosP{border:none;background:none;padding:2px 6px;color:var(--verde2);font-weight:700;font-size:.85rem}
+button.todosP:hover{background:#dcfce7}
+.chip{display:inline-block;border-radius:4px;padding:0 6px;font-weight:700}
+.soloprint{display:none}
+@media(max-width:640px){
+  table.asis td.name,table.asis th.name{min-width:120px;max-width:120px;white-space:normal;font-size:.72rem;line-height:1.15;padding:3px 6px}
+  table.asis td.nro,table.asis th.nro{width:28px;min-width:28px}
+  table.asis td.name,table.asis th.name{left:28px}
+}
+@media print{
+  .soloprint{display:block;margin:0 0 8px}
+  .wrap{max-height:none;overflow:visible;border:none}
+  table.asis{font-size:7.5pt}
+  table.asis th.dia{min-width:0}
+  table.asis select.as{width:22px;height:20px;font-size:7.5pt}
+  table.asis td.name{min-width:0;height:auto}
+}
+.inas{float:right;margin-left:8px;background:#fee2e2;color:#b91c1c;border-radius:10px;padding:0 7px;font-size:.72rem;font-weight:700;line-height:1.6;cursor:help}
+.inas small{font-weight:600;color:#c2410c;margin-left:2px}
+table.asis select.as:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
 </style>
 </head>
 <body>
@@ -238,6 +284,9 @@ const TIPOS = [
 const CARACTERES = ["PRACTICA", "TEORICO PRACTICA", "TEORICA", "EVALUACION"];
 const TURNOS = ["MAÑANA", "TARDE", "VESPERTINO"];
 const CUATRI = { 1: "PRIMER", 2: "SEGUNDO" };
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const MESES_CLASE = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];   // meses con asistencia (febrero a diciembre)
+const ESTADOS = { P: "Presente", A: "Ausente", J: "Justificado" };
 
 // =====================================================================
 //  ALMACENAMIENTO (Supabase o modo demo)
@@ -279,7 +328,9 @@ function demoApi() {
     },
     async clases(libroId) { return Object.entries(col("clases")).filter(([, c]) => c.libroId === libroId).map(([id, c]) => ({ ...structuredClone(c), id })); },
     async guardarClase(c) { const { id, ...rest } = c; col("clases")[id] = structuredClone(rest); write(); },
-    async delClase(id) { delete col("clases")[id]; write(); }
+    async delClase(id) { delete col("clases")[id]; write(); },
+    async asistencia(cursoId) { return Object.entries(col("asistencia")).filter(([, a]) => a.cursoId === cursoId).map(([id, a]) => ({ ...structuredClone(a), id })); },
+    async guardarAsis(a) { const { id, ...rest } = a; col("asistencia")[id] = structuredClone(rest); write(); }
   };
 }
 
@@ -326,7 +377,9 @@ async function supabaseApi() {
     async del(t, id) { ok(await sb.from(t).delete().eq("id", id)); },
     async clases(libroId) { return ok(await sb.from("clases").select("*").eq("libro_id", libroId)).map(r => ({ ...r.datos, id: r.id, libroId: r.libro_id })); },
     async guardarClase(c) { const { id, libroId, datos } = separar(c); await upsert("clases", id, { libro_id: libroId, datos, actualizado: ahora() }); },
-    async delClase(id) { ok(await sb.from("clases").delete().eq("id", id)); }
+    async delClase(id) { ok(await sb.from("clases").delete().eq("id", id)); },
+    async asistencia(cursoId) { return ok(await sb.from("asistencia").select("*").eq("curso_id", cursoId)).map(r => ({ id: r.id, cursoId: r.curso_id, mes: r.mes, marcas: r.datos?.marcas || {} })); },
+    async guardarAsis(a) { await upsert("asistencia", a.id, { curso_id: a.cursoId, mes: a.mes, datos: { marcas: a.marcas }, actualizado: ahora() }); }
   };
 }
 
@@ -447,7 +500,7 @@ function errAuth(e) {
   if (m.includes("password should be") || m.includes("weak")) return "La contraseña debe tener al menos 6 caracteres.";
   if (m.includes("invalid") && m.includes("email")) return "El email no es válido.";
   if (m.includes("rate limit") || m.includes("too many")) return "Demasiados intentos. Probá de nuevo en unos minutos.";
-  if (m.includes("superadmin")) return e.message;
+  if (m.includes("superadmin") || m.includes("no tenés permiso")) return e.message;
   if (m.includes("row-level security") || m.includes("solo la administración")) return "No tenés permiso para hacer eso. Consultá con la administración.";
   if ((m.includes("relation") && m.includes("does not exist")) || m.includes("could not find the table") || m.includes("column")) return "La base de datos no está actualizada: ejecutá supabase.sql en Supabase.";
   if (m.includes("failed to fetch")) return "No hay conexión con el servidor. Revisá tu internet.";
@@ -488,27 +541,31 @@ function calcular(m, aid) {
 // =====================================================================
 //  ESTADO Y VISTAS
 // =====================================================================
-const S = { user: null, perfil: null, admin: false, superadmin: false, view: "materias", cursos: [], materias: [], libros: [], profes: [],
+const S = { user: null, perfil: null, admin: false, superadmin: false, preceptor: false, asis: null, inas: {}, view: "materias", cursos: [], materias: [], libros: [], profes: [],
   cursoSel: null, materia: null, libro: null, clases: [], cuatri: 1, tabLogin: "entrar", filtro: "", recuperar: false };
 let api, guardarTimer = null;
-const timersClase = {};
+const timersClase = {}, timersAsis = {};
 const nombreProfe = () => { const p = S.perfil || S.user?.meta || {}; return [p.nombre, p.apellido].filter(Boolean).join(" ") || S.user?.email || ""; };
 
 function render() {
   if (!S.user) return renderLogin();
   const items = S.admin
-    ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["cursos", "Cursos y alumnos"], ["profes", "Profesores"]]
-    : [["materias", "Mis planillas"], ["libros", "Libros de temas"]];
+    ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ["profes", "Usuarios"]]
+    : S.preceptor
+      ? [["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ...(S.materias.length ? [["materias", "Mis planillas"]] : []), ...(S.libros.length ? [["libros", "Libros de temas"]] : [])]
+      : [["materias", "Mis planillas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"]];
+  const permitidas = new Set([...items.map(i => i[0]), "planilla", "libro"]);
+  if (!permitidas.has(S.view)) S.view = items[0][0];
   const activa = S.view === "planilla" ? "materias" : S.view === "libro" ? "libros" : S.view;
   const nav = items.map(([v, t]) => `<button class="${activa === v ? "act" : ""}" data-act="ir" data-v="${v}">${t}</button>`).join("");
-  const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias };
-  const body = (S.admin || !["cursos", "profes"].includes(S.view) ? vistas[S.view] : vistaMaterias)();
+  const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia };
+  const body = vistas[S.view]();
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
-      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin ? `<span class="badge">${S.superadmin ? "Superadmin" : "Admin"}</span> ` : "Prof. "}${esc(nombreProfe())}<small>${esc(S.user.email)}</small></span></button>
+      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "Prof. "}${esc(nombreProfe())}<small>${esc(S.user.email)}</small></span></button>
       <button class="salir" data-act="salir">Salir</button></header>
-    <main class="${["planilla", "libro"].includes(S.view) ? "ancho" : ""}">${body}</main>`;
+    <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}">${body}</main>`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
 }
 
@@ -683,21 +740,112 @@ function guardarClase(c) {
   }, 700);
 }
 
+// ---------- Asistencia (admin y preceptores) ----------
+const ymd = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+const LETRA = ["D", "L", "M", "X", "J", "V", "S"];
+function diasHabiles(ym) {
+  const [y, m] = ym.split("-").map(Number), out = [], d = new Date(y, m - 1, 1);
+  while (d.getMonth() === m - 1) { const w = d.getDay(); if (w > 0 && w < 6) out.push({ f: ymd(y, m, d.getDate()), dia: d.getDate(), w }); d.setDate(d.getDate() + 1); }
+  return out;
+}
+const cursosAsistencia = () => S.admin || S.preceptor ? S.cursos
+  : S.cursos.filter(c => [...S.materias, ...S.libros].some(x => x.cursoId === c.id));
+const docMes = ym => (S.asis.meses[ym] ||= { id: `${S.asis.cursoId}_${ym}`, cursoId: S.asis.cursoId, mes: ym, marcas: {} });
+function contar(aid, ym) {
+  const c = { P: 0, A: 0, J: 0 }, meses = ym ? [S.asis.meses[ym]] : Object.values(S.asis.meses);
+  meses.forEach(d => Object.values(d?.marcas?.[aid] || {}).forEach(v => { if (c[v] != null) c[v]++; }));
+  return c;
+}
+function vistaAsistencia() {
+  const edita = S.admin || S.preceptor;
+  if (!S.asis) {
+    const cards = cursosAsistencia().slice().sort((a, b) => (b.ciclo - a.ciclo) || a.nombre.localeCompare(b.nombre, "es")).map(c =>
+      `<div class="card mat asisc"><h3>${esc(c.nombre)}</h3><p>Ciclo ${esc(c.ciclo)} · ${c.alumnos?.length || 0} alumnos</p>
+      <div class="acc"><button class="pri" data-act="abrirAsis" data-id="${c.id}">${edita ? "Tomar asistencia" : "Ver asistencia"}</button></div></div>`).join("");
+    return `<div class="cabecera"><h2>Asistencia</h2></div>
+      ${edita ? "" : `<p class="muted">Acá ves la asistencia que cargan los preceptores en los cursos que tenés asignados. Solo lectura.</p>`}
+      ${cards ? `<div class="grid">${cards}</div>` : `<div class="card"><p class="muted">${edita ? `Todavía no hay cursos cargados. Crealos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : "Todavía no tenés cursos asignados."}</p></div>`}`;
+  }
+  const curso = S.cursos.find(c => c.id === S.asis.cursoId), ym = S.asis.mes, mesN = +ym.slice(5), y = +ym.slice(0, 4);
+  const dias = diasHabiles(ym), hoyF = hoy(), marcas = S.asis.meses[ym]?.marcas || {}, alumnos = ordenar(curso?.alumnos || []);
+  const tabs = MESES_CLASE.map(k => { const id = `${y}-${String(k).padStart(2, "0")}`; return `<button class="${id === ym ? "act" : ""}" data-act="mesAsis" data-m="${id}">${MESES[k - 1].slice(0, 3)}</button>`; }).join("");
+  const celda = (aid, f) => { const v = marcas[aid]?.[f] || ""; return `<td class="d ${v ? "as-" + v : ""}${f === hoyF ? " hoy" : ""}"><select class="as" data-f="${f}" aria-label="${f}" ${edita ? "" : "disabled"}><option value=""></option>${Object.keys(ESTADOS).map(k => `<option value="${k}" ${k === v ? "selected" : ""}>${k}</option>`).join("")}</select></td>`; };
+  const tot = aid => { const m = contar(aid, ym), a = contar(aid); return `<td class="t tP" data-k="mP">${m.P}</td><td class="t tA" data-k="mA">${m.A}</td><td class="t tJ" data-k="mJ">${m.J}</td><td class="t tA sep" data-k="aA">${a.A}</td><td class="t tJ" data-k="aJ">${a.J}</td>`; };
+  const filas = alumnos.map((a, i) => `<tr data-a="${a.id}"><td class="nro">${i + 1}</td><td class="name">${esc(nombreAl(a))}</td>${dias.map(d => celda(a.id, d.f)).join("")}${tot(a.id)}</tr>`).join("");
+  return `
+  <div class="toolbar noprint">
+    <button data-act="cerrarAsis">${S.asis.volver ? "← Volver a la planilla" : "← Cursos"}</button>
+    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</span>
+    <button data-act="imprimir">Imprimir</button>
+    <span class="sp"></span><span id="estado"></span>
+  </div>
+  <h3 class="soloprint">${esc(COLEGIO)} ${esc(COLEGIO_CODIGO)} · Asistencia ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</h3>
+  <div class="meses noprint">${tabs}</div>
+  ${alumnos.length ? `<div class="wrap"><table class="asis"><thead>
+    <tr><th class="nro" rowspan="2">Nº</th><th class="name" rowspan="2">Apellido y nombre</th>
+      ${dias.map(d => `<th class="dia${d.f === hoyF ? " hoy" : ""}">${LETRA[d.w]}<br>${d.dia}</th>`).join("")}
+      <th colspan="3" class="grp">${MESES[mesN - 1]}</th><th colspan="2" class="grp sep">Año</th></tr>
+    <tr>${dias.map(d => `<th class="dia2${d.f === hoyF ? " hoy" : ""}">${edita ? `<button class="todosP noprint" data-act="todosP" data-f="${d.f}" title="Poner Presente a todos los que están sin marcar este día">✓</button>` : ""}</th>`).join("")}
+      <th class="tP">P</th><th class="tA">A</th><th class="tJ">J</th><th class="tA sep">A</th><th class="tJ">J</th></tr>
+    </thead><tbody>${filas}</tbody></table></div>`
+    : `<div class="card"><p class="muted">Este curso no tiene alumnos cargados.</p></div>`}
+  <div class="leyenda noprint">
+    <span class="chip as-P">P</span> Presente &nbsp; <span class="chip as-A">A</span> Ausente &nbsp; <span class="chip as-J">J</span> Justificado.
+    ${edita ? `Tocá cada casilla para elegir. El botón <b>✓</b> de cada día pone <b>Presente</b> a todos los que están sin marcar; después cambiás solo a los que faltaron.` : `La carga la hace preceptoría.`}
+    Una casilla vacía es un día sin clase (feriado, asueto). A la derecha, los totales del mes y del año.
+  </div>`;
+}
+function actualizarFilaAsis(aid) {
+  const tr = app.querySelector(`table.asis tr[data-a="${aid}"]`); if (!tr) return;
+  const m = contar(aid, S.asis.mes), a = contar(aid), v = { mP: m.P, mA: m.A, mJ: m.J, aA: a.A, aJ: a.J };
+  tr.querySelectorAll("[data-k]").forEach(td => (td.textContent = v[td.dataset.k]));
+}
+function guardarAsis(ym) {
+  clearTimeout(timersAsis[ym]); estado("Guardando…");
+  timersAsis[ym] = setTimeout(() => {
+    delete timersAsis[ym];
+    api.guardarAsis(S.asis.meses[ym]).then(() => { if (!Object.keys(timersAsis).length) estado("✓ Guardado"); })
+      .catch(e => { estado("⚠ Error al guardar"); toast("No se pudo guardar: " + errAuth(e), true); });
+  }, 600);
+}
+
+async function abrirAsistencia(cursoId, volver) {
+  const c = S.cursos.find(x => x.id === cursoId);
+  app.querySelector("main").innerHTML = `<p class="cargando">Abriendo asistencia…</p>`;
+  const meses = {};
+  try { (await api.asistencia(cursoId)).forEach(d => (meses[d.mes] = { ...d, marcas: d.marcas || {} })); }
+  catch (e) { toast("No se pudo leer la asistencia: " + errAuth(e), true); }
+  const ahora = new Date(), m = ahora.getMonth() + 1;
+  const mes = `${c.ciclo}-${String(ahora.getFullYear() === +c.ciclo && MESES_CLASE.includes(m) ? m : MESES_CLASE[1]).padStart(2, "0")}`;
+  S.asis = { cursoId, meses, mes, volver }; S.view = "asistencia"; S.materia = null; render();
+}
+// Inasistencias del año por alumno, para mostrarlas en la planilla de notas
+async function cargarInas(cursoId) {
+  const t = {};
+  try {
+    (await api.asistencia(cursoId)).forEach(d => Object.entries(d.marcas || {}).forEach(([aid, dias]) =>
+      Object.values(dias).forEach(v => { const x = (t[aid] ||= { A: 0, J: 0 }); if (v === "A" || v === "J") x[v]++; })));
+  } catch {}
+  return t;
+}
+
 // ---------- Profesores (admin) ----------
-const ROLES = { superadmin: "Superadmin", admin: "Administrador", profesor: "Profesor" };
+const ROLES = { superadmin: "Superadmin", admin: "Administrador", preceptor: "Preceptor", profesor: "Profesor" };
 function vistaProfes() {
   const rolCelda = p => {
     const r = p.rol || "profesor";
-    if (!S.superadmin || r === "superadmin" || p.id === S.user.uid) return r === "profesor" ? "Profesor" : `<span class="badge">${ROLES[r]}</span>`;
-    return `<select class="rol" data-rol="${p.id}">${["profesor", "admin"].map(k => `<option value="${k}" ${k === r ? "selected" : ""}>${ROLES[k]}</option>`).join("")}</select>`;
+    const opciones = S.superadmin ? ["profesor", "preceptor", "admin"] : ["profesor", "preceptor"];
+    if (r === "superadmin" || p.id === S.user.uid || !opciones.includes(r)) return r === "profesor" ? "Profesor" : `<span class="badge">${ROLES[r]}</span>`;
+    return `<select class="rol" data-rol="${p.id}">${opciones.map(k => `<option value="${k}" ${k === r ? "selected" : ""}>${ROLES[k]}</option>`).join("")}</select>`;
   };
   const filas = ordenProfes().map(p => {
     const nm = S.materias.filter(m => m.profesores?.includes(p.id)).length, nl = S.libros.filter(l => l.profesores?.includes(p.id)).length;
     return `<tr><td><b>${esc(nomProfe(p))}</b></td><td>${rolCelda(p)}</td><td>${esc(p.dni)}</td><td>${esc(p.email)}</td><td>${esc(p.telefono)}</td><td class="der">${nm}</td><td class="der">${nl}</td></tr>`;
   }).join("");
-  return `<h2>Profesores registrados</h2>
+  return `<h2>Usuarios registrados</h2>
     <div class="card"><p class="muted" style="margin-top:0">Cada profesor crea su cuenta desde la página. Después, desde <b>Planillas de notas</b> o <b>Libros de temas</b>, tocá <b>Editar</b> para asignarle lo que corresponda.
-    ${S.superadmin ? `<br>Como <b>superadmin</b>, en la columna <b>Rol</b> podés nombrar <b>Administradores</b>: pueden crear cursos, planillas y libros, y asignarlos. Solo vos podés cambiar roles.` : ""}</p>
+    <br>En la columna <b>Rol</b> podés nombrar <b>Preceptores</b>: entran solo a <b>Asistencia</b>.
+    ${S.superadmin ? ` Como <b>superadmin</b>, también podés nombrar <b>Administradores</b>: crean cursos, planillas y libros, y los asignan.` : ""}</p>
     <div style="overflow:auto"><table class="simple"><thead><tr><th>Apellido y nombre</th><th>Rol</th><th>DNI</th><th>Email</th><th>Teléfono</th><th class="der">Planillas</th><th class="der">Libros</th></tr></thead>
     <tbody>${filas || `<tr><td colspan="7" class="muted">Nadie se registró todavía.</td></tr>`}</tbody></table></div></div>`;
 }
@@ -714,7 +862,7 @@ function vistaCursos() {
       <button class="chico peligro" data-act="borrarAlumno" data-id="${a.id}">Quitar</button></td></tr>`).join("");
     detalle = `<div class="card">
       <div class="toolbar"><span class="titulo">${esc(c.nombre)} · ${esc(c.ciclo)}</span><span class="sp"></span>
-        <button class="chico" data-act="editCurso">Renombrar</button><button class="chico peligro" data-act="borrarCurso">Eliminar curso</button></div>
+        <button class="chico" data-act="editCurso">Renombrar</button>${S.admin ? `<button class="chico peligro" data-act="borrarCurso">Eliminar curso</button>` : ""}</div>
       <form data-form="alumno" class="fila">
         <label>Apellido<input name="apellido" required></label><label>Nombre<input name="nombre"></label>
         <button class="pri" type="submit">Agregar alumno</button></form>
@@ -755,7 +903,8 @@ function vistaPlanilla() {
   h2 += `<th class="v"><span>Calif.Def</span></th><th class="v"><span>Intensif.</span></th><th class="v"><span>Acred.</span></th></tr>`;
   const filas = alumnos.map(a => {
     const r = calcular(m, a.id), n = m.notas?.[a.id] || {};
-    let t = `<tr data-a="${a.id}"><td class="name">${esc(nombreAl(a))}</td>`;
+    const fa = S.inas?.[a.id];
+    let t = `<tr data-a="${a.id}"><td class="name">${esc(nombreAl(a))}${fa && (fa.A || fa.J) ? `<span class="inas" title="Inasistencias del año: ${fa.A} ausente${fa.A === 1 ? "" : "s"}, ${fa.J} justificada${fa.J === 1 ? "" : "s"}">${fa.A}${fa.J ? `<small>+${fa.J}J</small>` : ""}</span>` : ""}</td>`;
     P.forEach((cols, i) => {
       const p = i + 1, dis = lk(p) ? "disabled" : "";
       cols.forEach(c => {
@@ -782,10 +931,11 @@ function vistaPlanilla() {
     <button data-act="nuevaCol" data-t="AP">+ AP</button>
     <button data-act="nuevaCol" data-t="INTEG">+ Integrador</button>
     <button class="verde" data-act="exportar">Exportar a Excel</button>
+    <button data-act="verAsis" title="Asistencia de este curso">Ver asistencia</button>
     <span class="sp"></span><span id="estado"></span>
   </div>
   ${alumnos.length ? `<div class="wrap"><table class="plan"><thead>${h1}${h2}</thead><tbody>${filas}</tbody></table></div>`
-    : `<div class="card"><p class="muted">Este curso todavía no tiene alumnos cargados.${S.admin ? ` Cargalos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : " Pedile a la administración que los cargue."}</p></div>`}
+    : `<div class="card"><p class="muted">Este curso todavía no tiene alumnos cargados.${S.admin ? ` Cargalos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : " La lista la carga preceptoría."}</p></div>`}
   <div class="leyenda"><details ${window.innerWidth > 640 ? "open" : ""}><summary>Cómo se calculan las notas</summary>
     Cargá las notas del 1 al 10 (Enter o ↓ baja a la fila siguiente). Hacé clic en el encabezado de una columna para editarla, moverla o borrarla.<br>
     <b class="ap">AP</b>: se calcula sola con las notas desde la AP anterior (en cursiva). Si escribís un valor, reemplaza al cálculo (en negrita); borralo para volver al cálculo.
@@ -793,6 +943,7 @@ function vistaPlanilla() {
     <b>Calificación final</b>: promedio de los dos CdP, con 2 decimales a la baja.
     <b>Acreditación</b>: la calificación final si está aprobada; si no, la intensificación aprobada.
     Notas ≥ ${REGLAS.aprobacion} en <span class="ok"><b>verde</b></span> y menores en <span class="bad"><b>rojo</b></span>.
+    El número rojo al lado del nombre son las <b>inasistencias del año</b> cargadas por preceptoría (pasá el mouse para ver el detalle).
   </details></div>`;
 }
 
@@ -875,7 +1026,7 @@ const guardarCurso = c => api.guardar("cursos", c).catch(e => toast("No se pudo 
 
 async function salirDeVista() {
   if (S.view === "planilla") await guardarMateria(true);
-  S.materia = null; S.libro = null; S.clases = []; S.filtro = "";
+  S.materia = null; S.libro = null; S.clases = []; S.filtro = ""; S.asis = null;
 }
 
 async function onClick(e) {
@@ -894,7 +1045,7 @@ async function onClick(e) {
       case "salir": await salirDeVista(); await api.logout(); break;
       case "ir": await salirDeVista(); S.view = b.dataset.v; render(); break;
       // planillas
-      case "abrir": S.materia = S.materias.find(m => m.id === id); S.view = "planilla"; render(); break;
+      case "abrir": S.materia = S.materias.find(m => m.id === id); S.inas = await cargarInas(S.materia.cursoId); S.view = "planilla"; render(); break;
       case "nuevaMateria": modalMateria(); break;
       case "editMateria": modalMateria(S.materias.find(m => m.id === id)); break;
       case "duplicar": modalMateria(S.materias.find(m => m.id === id), true); break;
@@ -981,6 +1132,21 @@ async function onClick(e) {
       }
       case "lock": { const m = S.materia, k = b.dataset.k; m.bloqueos[k] = !m.bloqueos[k]; render(); guardarMateria(); break; }
       case "exportar": exportarNotas(); break;
+      // asistencia
+      case "abrirAsis": await abrirAsistencia(id); break;
+      case "verAsis": { const m = S.materia; await guardarMateria(true); await abrirAsistencia(m.cursoId, m.id); break; }
+      case "mesAsis": S.asis.mes = b.dataset.m; render(); break;
+      case "cerrarAsis": {
+        const volver = S.asis?.volver; S.asis = null;
+        if (volver) { S.materia = S.materias.find(m => m.id === volver); S.view = "planilla"; S.inas = await cargarInas(S.materia.cursoId); }
+        render(); break;
+      }
+      case "todosP": {
+        const doc = docMes(S.asis.mes), curso = S.cursos.find(c => c.id === S.asis.cursoId); let n = 0;
+        (curso?.alumnos || []).forEach(a => { const mm = (doc.marcas[a.id] ||= {}); if (!mm[b.dataset.f]) { mm[b.dataset.f] = "P"; n++; } });
+        if (n) { render(); guardarAsis(S.asis.mes); }
+        toast(n ? `Se marcaron ${n} presentes.` : "Todos ya estaban marcados ese día."); break;
+      }
     }
   } catch (err) {
     const le = document.getElementById("loginErr");
@@ -1094,7 +1260,16 @@ app.addEventListener("input", e => {
   guardarClase(c);
 });
 
-// Cambio de rol (solo superadmin)
+// Asistencia: cambio de una casilla
+app.addEventListener("change", e => {
+  const sel = e.target.closest?.("select.as"); if (!sel) return;
+  const aid = sel.closest("tr").dataset.a, f = sel.dataset.f, doc = docMes(S.asis.mes), mm = (doc.marcas[aid] ||= {});
+  if (sel.value) mm[f] = sel.value; else delete mm[f];
+  const td = sel.closest("td"); td.classList.remove("as-P", "as-A", "as-J"); if (sel.value) td.classList.add("as-" + sel.value);
+  actualizarFilaAsis(aid); guardarAsis(S.asis.mes);
+});
+
+// Cambio de rol
 app.addEventListener("change", async e => {
   const sel = e.target.closest?.("select[data-rol]"); if (!sel) return;
   const p = S.profes.find(x => x.id === sel.dataset.rol), antes = p.rol || "profesor", rol = sel.value;
@@ -1134,7 +1309,7 @@ app.addEventListener("keydown", e => {
   inp.blur();
 });
 
-window.addEventListener("beforeunload", e => { if (guardarTimer || Object.keys(timersClase).length) e.preventDefault(); });
+window.addEventListener("beforeunload", e => { if (guardarTimer || Object.keys(timersClase).length || Object.keys(timersAsis).length) e.preventDefault(); });
 
 // =====================================================================
 //  INICIO
@@ -1143,15 +1318,16 @@ try {
   api = DEMO ? demoApi() : await supabaseApi();
   api.onAuth(async u => {
     S.user = u;
-    if (!u) { Object.assign(S, { materia: null, libro: null, perfil: null, admin: false, superadmin: false, cursos: [], materias: [], libros: [], profes: [], clases: [] }); return renderLogin(); }
+    if (!u) { Object.assign(S, { materia: null, libro: null, perfil: null, admin: false, superadmin: false, preceptor: false, asis: null, cursos: [], materias: [], libros: [], profes: [], clases: [] }); return renderLogin(); }
     app.innerHTML = `<p class="cargando">Cargando tus datos…</p>`;
     try {
       S.perfil = await api.perfil().catch(() => null);
       S.superadmin = S.perfil?.rol === "superadmin";
       S.admin = S.superadmin || S.perfil?.rol === "admin";
+      S.preceptor = S.perfil?.rol === "preceptor";
       await cargarTodo();
     } catch (err) { toast("Error al leer los datos: " + errAuth(err), true); }
-    S.view = "materias"; render();
+    S.view = S.preceptor ? "asistencia" : "materias"; S.asis = null; render();
     if (S.recuperar) modalNuevaClave();
   });
 } catch (err) {
