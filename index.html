@@ -220,6 +220,7 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+.mat p.vinc{font-size:.78rem;color:var(--verde2);margin:-6px 0 10px;font-weight:600}
 table.asis button.obs{position:absolute;top:0;right:0;width:14px;height:14px;padding:0;border:none;border-radius:0;background:linear-gradient(225deg,#cbd5e1 50%,transparent 50%);cursor:pointer}
 table.asis button.obs.tiene{background:linear-gradient(225deg,#c2410c 50%,transparent 50%)}
 table.asis button.obs:hover{filter:brightness(.85)}
@@ -272,6 +273,7 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
+const VERSION = "1.7";
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
@@ -302,7 +304,7 @@ const ESTADOS = { P: "Presente", A: "Ausente", J: "Justificado" };
 // =====================================================================
 const DEMO = !SUPABASE.url;
 const urlVuelta = () => location.origin + location.pathname;
-const separar = o => { const { id, profesores, libroId, ...datos } = o; return { id, profesores: profesores || [], libroId, datos }; };
+const separar = (o, sacarLibro) => { const { id, profesores, ...resto } = o; const { libroId, ...sinLibro } = resto; return { id, profesores: profesores || [], libroId, datos: sacarLibro ? sinLibro : resto }; };
 
 function demoApi() {
   const K = "planillaNotasDemo";
@@ -386,7 +388,7 @@ async function supabaseApi() {
     },
     async del(t, id) { ok(await sb.from(t).delete().eq("id", id)); },
     async clases(libroId) { return ok(await sb.from("clases").select("*").eq("libro_id", libroId)).map(r => ({ ...r.datos, id: r.id, libroId: r.libro_id })); },
-    async guardarClase(c) { const { id, libroId, datos } = separar(c); await upsert("clases", id, { libro_id: libroId, datos, actualizado: ahora() }); },
+    async guardarClase(c) { const { id, libroId, datos } = separar(c, true); await upsert("clases", id, { libro_id: libroId, datos, actualizado: ahora() }); },
     async delClase(id) { ok(await sb.from("clases").delete().eq("id", id)); },
     async asistencia(cursoId) { return ok(await sb.from("asistencia").select("*").eq("curso_id", cursoId)).map(r => ({ id: r.id, cursoId: r.curso_id, mes: r.mes, marcas: r.datos?.marcas || {}, obs: r.datos?.obs || {} })); },
     async guardarAsis(a) { await upsert("asistencia", a.id, { curso_id: a.cursoId, mes: a.mes, datos: { marcas: a.marcas, obs: a.obs || {} }, actualizado: ahora() }); }
@@ -571,7 +573,7 @@ function render() {
   const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia };
   const body = vistas[S.view]();
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
-    <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
+    <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar · v${VERSION}</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "Prof. "}${esc(nombreProfe())}<small>${esc(S.user.email)}</small></span></button>
       <button class="salir" data-act="salir">Salir</button></header>
@@ -583,7 +585,7 @@ function renderLogin(aviso) {
   const reg = S.tabLogin === "registro" && REGLAS.permitirRegistro;
   app.innerHTML = `<div class="fondo"><div class="login card">
     <img class="logo" src="${LOGO}" alt="Logo ${COLEGIO}">
-    <h1>${COLEGIO}</h1><p class="sub">Sistema escolar · Profesores</p>
+    <h1>${COLEGIO}</h1><p class="sub">Sistema escolar · Profesores <small style="font-weight:400;color:#94a3b8">v${VERSION}</small></p>
     ${DEMO ? `<div class="demo"><b>Modo demo:</b> sin conexión a Supabase. Los datos quedan solo en este navegador.</div>` : ""}
     ${REGLAS.permitirRegistro ? `<div class="tabs"><button class="${reg ? "" : "act"}" data-act="tab" data-t="entrar">Ingresar</button><button class="${reg ? "act" : ""}" data-act="tab" data-t="registro">Crear cuenta</button></div>` : ""}
     ${aviso ? `<div class="okmsg">${aviso}</div>` : reg ? `
@@ -648,13 +650,15 @@ function vistaMaterias() {
     return `<div class="card mat"><h3>${esc(m.nombre)}</h3>
       <p>${esc(c?.nombre || "Curso eliminado")} · ${esc(m.ciclo)} · ${c?.alumnos?.length || 0} alumnos<br>
       <span class="${profs.length ? "" : "falta"}">${profs.length ? "Prof. " + esc(profs.join(", ")) : "Sin profesor asignado"}</span></p>
+      ${m.libroId ? `<p class="vinc">Vinculada al libro de temas</p>` : ""}
       <div class="acc"><button class="pri" data-act="abrir" data-id="${m.id}">Abrir planilla</button>
-      ${S.admin ? `<button data-act="editMateria" data-id="${m.id}">Editar</button><button data-act="duplicar" data-id="${m.id}" title="Otra planilla con las mismas columnas">Duplicar</button>
+      ${S.admin ? `${m.libroId ? "" : `<button data-act="editMateria" data-id="${m.id}">Editar</button>`}
       <button class="peligro icono" data-act="borrarMateria" data-id="${m.id}" title="Eliminar planilla" aria-label="Eliminar planilla"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ""}</div></div>`;
   }).join("");
   if (!S.admin && !S.materias.length) return `<h2>Mis planillas de notas</h2>${vacioProfe("planillas de notas")}`;
   return `<div class="cabecera"><h2>${S.admin ? "Planillas de notas" : "Mis planillas de notas"}</h2>
-    ${S.admin ? (S.cursos.length ? `<button class="pri" data-act="nuevaMateria">+ Nueva planilla</button>` : sinCursos()) : ""}</div>
+    ${S.admin ? `<button data-act="ir" data-v="libros">Asignar docentes en Libros de temas →</button>` : ""}</div>
+    ${S.admin ? `<p class="muted" style="margin-top:-4px">Las planillas de notas se crean solas: al asignar docentes a un curso en un <b>libro de temas</b>, se genera la planilla de ese espacio curricular con los mismos docentes.</p>` : ""}
     ${buscador("Buscar materia, curso o profesor…", S.materias.length)}
     ${cards ? `<div class="grid">${cards}</div>` : `<p class="muted">${S.materias.length ? "No hay planillas que coincidan." : "Todavía no hay planillas."}</p>`}`;
 }
@@ -1058,6 +1062,25 @@ async function cargarTodo() {
   S.materias.forEach(m => { m.columnas ||= []; m.notas ||= {}; m.bloqueos ||= {}; m.profesores ||= []; });
   S.libros.forEach(l => { l.profesores ||= []; });
   S.cursos.forEach(c => { c.alumnos ||= []; });
+  if (S.admin) {
+    try { await sincronizarPlanillas(); } catch (err) { toast("No se pudieron sincronizar las planillas: " + errAuth(err), true); }
+  }
+}
+// Cada libro de temas tiene su planilla de notas con los mismos docentes (la crea o la actualiza)
+const mismos = (a = [], b = []) => a.length === b.length && a.every(x => b.includes(x));
+async function sincronizarPlanillas() {
+  if (!S.admin) return 0;
+  let n = 0;
+  for (const l of S.libros) {
+    let m = S.materias.find(x => x.libroId === l.id)
+      || S.materias.find(x => !x.libroId && x.cursoId === l.cursoId && norm(x.nombre) === norm(l.espacio));   // planilla vieja del mismo espacio y curso
+    const quiero = { libroId: l.id, nombre: l.espacio, cursoId: l.cursoId, ciclo: +l.ciclo, profesores: [...(l.profesores || [])] };
+    if (!m) { m = { id: nid(), ...quiero, columnas: [], notas: {}, bloqueos: {} }; S.materias.push(m); }
+    else if (m.libroId === l.id && m.nombre === quiero.nombre && m.cursoId === quiero.cursoId && +m.ciclo === quiero.ciclo && mismos(m.profesores, quiero.profesores)) continue;
+    else Object.assign(m, quiero);
+    await api.guardar("materias", m, true); n++;
+  }
+  return n;
 }
 const cursoActual = () => S.cursos.find(c => c.id === S.cursoSel);
 const guardarCurso = c => api.guardar("cursos", c).catch(e => toast("No se pudo guardar: " + errAuth(e), true));
@@ -1102,7 +1125,14 @@ async function onClick(e) {
       case "borrarLibro": {
         const l = S.libros.find(x => x.id === id);
         if (!confirm(`¿Eliminar el libro de temas de ${l.espacio} (${cursoDe(l)?.nombre || ""}) con todas sus clases? No se puede deshacer.`)) return;
-        await api.del("libros", id); S.libros = S.libros.filter(x => x.id !== id); render(); break;
+        await api.del("libros", id); S.libros = S.libros.filter(x => x.id !== id);
+        const pl = S.materias.find(m => m.libroId === id);
+        if (pl) {
+          if (confirm(`¿Eliminar también la planilla de notas de ${pl.nombre} (${cursoDe(pl)?.nombre || ""})?\n\nAceptar = eliminarla con sus notas · Cancelar = conservarla`)) {
+            await api.del("materias", pl.id); S.materias = S.materias.filter(m => m.id !== pl.id);
+          } else { delete pl.libroId; await api.guardar("materias", pl, true); }
+        }
+        render(); break;
       }
       case "abrirLibro": {
         S.libro = S.libros.find(l => l.id === id); S.view = "libro"; S.cuatri = 1;
@@ -1244,7 +1274,10 @@ document.addEventListener("submit", async e => {
         } else {
           const l = { id: nid(), ...datos }; await api.guardar("libros", l, true); S.libros.push(l); toast("Libro de temas creado.");
         }
-        closeModal(); render(); break;
+        closeModal();
+        try { const n = await sincronizarPlanillas(); if (n) toast("Libro guardado. Planilla de notas creada/actualizada con los mismos docentes."); }
+        catch (err) { toast("El libro se guardó, pero no se pudo crear la planilla de notas: " + errAuth(err), true); }
+        render(); break;
       }
       case "motivo": {
         const aid = f.dataset.a, dia = f.dataset.f, doc = docMes(S.asis.mes), txt = v.motivo.trim();
