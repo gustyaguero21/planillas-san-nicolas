@@ -219,6 +219,12 @@ table.asis select.as:focus{outline:2px solid var(--azul);outline-offset:-2px}
 table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
+table.asis td.d{position:relative}
+table.asis button.obs{position:absolute;top:0;right:0;width:14px;height:14px;padding:0;border:none;border-radius:0;background:linear-gradient(225deg,#cbd5e1 50%,transparent 50%);cursor:pointer}
+table.asis button.obs.tiene{background:linear-gradient(225deg,#c2410c 50%,transparent 50%)}
+table.asis button.obs:hover{filter:brightness(.85)}
+.motivo-txt{background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+@media print{table.asis button.obs{display:none}}
 table.asis td.t{font-weight:700;min-width:34px;padding:0 4px}
 table.asis .tP{color:#15803d}table.asis .tA{color:#b91c1c}table.asis .tJ{color:#c2410c}
 table.asis .sep{border-left:2px solid var(--borde)}
@@ -371,18 +377,19 @@ async function supabaseApi() {
     async profesores() { return ok(await sb.from("profesores").select("id,nombre,apellido,dni,telefono,email,rol")); },
     async setRol(id, rol) { const d = ok(await sb.from("profesores").update({ rol }).eq("id", id).select("id")); if (!d.length) throw new Error("Solo el superadmin puede cambiar roles"); },
     async list(t) { return ok(await sb.from(t).select("*")).map(r => ({ ...r.datos, id: r.id, ...(r.profesores ? { profesores: r.profesores } : {}) })); },
-    async guardar(t, o) {
+    // conAsignacion: solo al crear o editar desde "Nueva…/Editar". El autoguardado de notas no toca la asignación.
+    async guardar(t, o, conAsignacion = false) {
       const { id, profesores, datos } = separar(o);
       const fila = { datos, actualizado: ahora() };
-      if (t !== "cursos" && S.admin) fila.profesores = profesores;
+      if (t !== "cursos" && S.admin && conAsignacion) fila.profesores = profesores;
       await upsert(t, id, fila);
     },
     async del(t, id) { ok(await sb.from(t).delete().eq("id", id)); },
     async clases(libroId) { return ok(await sb.from("clases").select("*").eq("libro_id", libroId)).map(r => ({ ...r.datos, id: r.id, libroId: r.libro_id })); },
     async guardarClase(c) { const { id, libroId, datos } = separar(c); await upsert("clases", id, { libro_id: libroId, datos, actualizado: ahora() }); },
     async delClase(id) { ok(await sb.from("clases").delete().eq("id", id)); },
-    async asistencia(cursoId) { return ok(await sb.from("asistencia").select("*").eq("curso_id", cursoId)).map(r => ({ id: r.id, cursoId: r.curso_id, mes: r.mes, marcas: r.datos?.marcas || {} })); },
-    async guardarAsis(a) { await upsert("asistencia", a.id, { curso_id: a.cursoId, mes: a.mes, datos: { marcas: a.marcas }, actualizado: ahora() }); }
+    async asistencia(cursoId) { return ok(await sb.from("asistencia").select("*").eq("curso_id", cursoId)).map(r => ({ id: r.id, cursoId: r.curso_id, mes: r.mes, marcas: r.datos?.marcas || {}, obs: r.datos?.obs || {} })); },
+    async guardarAsis(a) { await upsert("asistencia", a.id, { curso_id: a.cursoId, mes: a.mes, datos: { marcas: a.marcas, obs: a.obs || {} }, actualizado: ahora() }); }
   };
 }
 
@@ -622,9 +629,9 @@ function modalNuevaClave() {
 
 // ---------- componentes comunes ----------
 const opcCursos = sel => S.cursos.slice().sort((a, b) => (b.ciclo - a.ciclo) || a.nombre.localeCompare(b.nombre, "es"))
-  .map(c => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)} (${esc(c.ciclo)})</option>`).join("");
+  .map(c => `<option value="${c.id}" data-ciclo="${esc(c.ciclo)}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}</option>`).join("");
 const checksProfes = (sel = []) => S.profes.length
-  ? `<div class="checks">${ordenProfes().map(p => `<label class="chk"><input type="checkbox" name="profes" value="${p.id}" ${sel.includes(p.id) ? "checked" : ""}> ${esc(nomProfe(p))}${p.rol !== "profesor" && p.rol ? " <small>(admin)</small>" : ""}</label>`).join("")}</div>`
+  ? `<div class="checks">${ordenProfes().map(p => `<label class="chk"><input type="checkbox" name="profes" value="${p.id}" ${sel.includes(p.id) ? "checked" : ""}> ${esc(nomProfe(p))}${p.rol && p.rol !== "profesor" ? ` <small>(${ROLES[p.rol]?.toLowerCase() || p.rol})</small>` : ""}</label>`).join("")}</div>`
   : `<p class="muted">Todavía no hay profesores registrados.</p>`;
 const sinCursos = () => `<p class="muted">Primero creá un curso en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.</p>`;
 const buscador = (ph, total) => total ? `<div class="filtros"><input data-filtro="texto" placeholder="${ph}" value="${esc(S.filtro)}"></div>` : "";
@@ -755,7 +762,7 @@ function diasHabiles(ym) {
 }
 const cursosAsistencia = () => S.admin || S.preceptor ? S.cursos
   : S.cursos.filter(c => [...S.materias, ...S.libros].some(x => x.cursoId === c.id));
-const docMes = ym => (S.asis.meses[ym] ||= { id: `${S.asis.cursoId}_${ym}`, cursoId: S.asis.cursoId, mes: ym, marcas: {} });
+const docMes = ym => (S.asis.meses[ym] ||= { id: `${S.asis.cursoId}_${ym}`, cursoId: S.asis.cursoId, mes: ym, marcas: {}, obs: {} });
 function contar(aid, ym) {
   const c = { P: 0, A: 0, J: 0 }, meses = ym ? [S.asis.meses[ym]] : Object.values(S.asis.meses);
   meses.forEach(d => Object.values(d?.marcas?.[aid] || {}).forEach(v => { if (c[v] != null) c[v]++; }));
@@ -774,7 +781,11 @@ function vistaAsistencia() {
   const curso = S.cursos.find(c => c.id === S.asis.cursoId), ym = S.asis.mes, mesN = +ym.slice(5), y = +ym.slice(0, 4);
   const dias = diasHabiles(ym), hoyF = hoy(), marcas = S.asis.meses[ym]?.marcas || {}, alumnos = ordenar(curso?.alumnos || []);
   const tabs = MESES_CLASE.map(k => { const id = `${y}-${String(k).padStart(2, "0")}`; return `<button class="${id === ym ? "act" : ""}" data-act="mesAsis" data-m="${id}">${MESES[k - 1].slice(0, 3)}</button>`; }).join("");
-  const celda = (aid, f) => { const v = marcas[aid]?.[f] || ""; return `<td class="d ${v ? "as-" + v : ""}${f === hoyF ? " hoy" : ""}"><select class="as" data-f="${f}" aria-label="${f}" ${edita ? "" : "disabled"}><option value=""></option>${Object.keys(ESTADOS).map(k => `<option value="${k}" ${k === v ? "selected" : ""}>${k}</option>`).join("")}</select></td>`; };
+  const obsMes = S.asis.meses[ym]?.obs || {};
+  const celda = (aid, f) => {
+    const v = marcas[aid]?.[f] || "", mot = v === "J" ? obsMes[aid]?.[f] || "" : "";
+    return `<td class="d ${v ? "as-" + v : ""}${f === hoyF ? " hoy" : ""}${mot ? " con-obs" : ""}"${mot ? ` title="Justificado: ${esc(mot)}"` : ""}><select class="as" data-f="${f}" aria-label="${f}" ${edita ? "" : "disabled"}${mot ? ` title="Justificado: ${esc(mot)}"` : ""}><option value=""></option>${Object.keys(ESTADOS).map(k => `<option value="${k}" ${k === v ? "selected" : ""}>${k}</option>`).join("")}</select>${v === "J" && (mot || edita) ? `<button class="obs${mot ? " tiene" : ""}" data-act="motivo" data-a="${aid}" data-f="${f}" title="${mot ? "Motivo: " + esc(mot) : "Agregar motivo"}" aria-label="Motivo de la justificación"></button>` : ""}</td>`;
+  };
   const tot = aid => { const m = contar(aid, ym), a = contar(aid); return `<td class="t tP" data-k="mP">${m.P}</td><td class="t tA" data-k="mA">${m.A}</td><td class="t tJ" data-k="mJ">${m.J}</td><td class="t tA sep" data-k="aA">${a.A}</td><td class="t tJ" data-k="aJ">${a.J}</td>`; };
   const filas = alumnos.map((a, i) => `<tr data-a="${a.id}"><td class="nro">${i + 1}</td><td class="name">${esc(nombreAl(a))}</td>${dias.map(d => celda(a.id, d.f)).join("")}${tot(a.id)}</tr>`).join("");
   return `
@@ -797,6 +808,7 @@ function vistaAsistencia() {
   <div class="leyenda noprint">
     <span class="chip as-P">P</span> Presente &nbsp; <span class="chip as-A">A</span> Ausente &nbsp; <span class="chip as-J">J</span> Justificado.
     ${edita ? `Tocá cada casilla para elegir. El botón <b>✓</b> de cada día pone <b>Presente</b> a todos los que están sin marcar; después cambiás solo a los que faltaron.` : `La carga la hace preceptoría.`}
+    Una <b>J</b> con marca en la esquina tiene motivo: pasá el mouse para leerlo o tocá la marca para abrirlo${edita ? " o editarlo" : ""}.
     Una casilla vacía es un día sin clase (feriado, asueto). A la derecha, los totales del mes y del año.
   </div>`;
 }
@@ -805,6 +817,27 @@ function actualizarFilaAsis(aid) {
   const m = contar(aid, S.asis.mes), a = contar(aid), v = { mP: m.P, mA: m.A, mJ: m.J, aA: a.A, aJ: a.J };
   tr.querySelectorAll("[data-k]").forEach(td => (td.textContent = v[td.dataset.k]));
 }
+// Redibuja una casilla de asistencia (color, marca y texto del motivo)
+function pintarCelda(aid, f) {
+  const td = app.querySelector(`table.asis tr[data-a="${aid}"] select[data-f="${f}"]`)?.closest("td"); if (!td) return;
+  const tmp = document.createElement("tbody");
+  tmp.innerHTML = `<tr>${vistaAsistenciaCelda(aid, f)}</tr>`;
+  td.replaceWith(tmp.querySelector("td"));
+}
+function vistaAsistenciaCelda(aid, f) {
+  const html = vistaAsistencia(), tmp = document.createElement("div"); tmp.innerHTML = html;
+  return tmp.querySelector(`tr[data-a="${aid}"] select[data-f="${f}"]`).closest("td").outerHTML;
+}
+function modalMotivo(aid, f) {
+  const doc = docMes(S.asis.mes), txt = doc.obs?.[aid]?.[f] || "", edita = S.admin || S.preceptor;
+  const curso = S.cursos.find(c => c.id === S.asis.cursoId), al = curso?.alumnos.find(a => a.id === aid);
+  const cab = `<h3>Justificación</h3><p class="muted" style="margin-top:-6px">${esc(al ? nombreAl(al) : "")} · ${dm(f)}</p>`;
+  if (!edita) return openModal(`${cab}<p class="motivo-txt">${txt ? esc(txt) : "<span class='muted'>Sin motivo cargado.</span>"}</p><div class="acc"><button class="pri" data-act="cerrar">Cerrar</button></div>`);
+  openModal(`${cab}<form data-form="motivo" data-a="${aid}" data-f="${f}">
+    <label>Motivo de la justificación<textarea name="motivo" rows="3" maxlength="300" placeholder="Ej: certificado médico, trámite familiar…">${esc(txt)}</textarea></label>
+    <div class="acc"><button class="pri" type="submit">Guardar</button><button type="button" data-act="cerrar">${txt ? "Cancelar" : "Sin motivo"}</button></div></form>`);
+}
+
 function guardarAsis(ym) {
   clearTimeout(timersAsis[ym]); estado("Guardando…");
   timersAsis[ym] = setTimeout(() => {
@@ -818,7 +851,7 @@ async function abrirAsistencia(cursoId, volver) {
   const c = S.cursos.find(x => x.id === cursoId);
   app.querySelector("main").innerHTML = `<p class="cargando">Abriendo asistencia…</p>`;
   const meses = {};
-  try { (await api.asistencia(cursoId)).forEach(d => (meses[d.mes] = { ...d, marcas: d.marcas || {} })); }
+  try { (await api.asistencia(cursoId)).forEach(d => (meses[d.mes] = { ...d, marcas: d.marcas || {}, obs: d.obs || {} })); }
   catch (e) { toast("No se pudo leer la asistencia: " + errAuth(e), true); }
   const ahora = new Date(), m = ahora.getMonth() + 1;
   const mes = `${c.ciclo}-${String(ahora.getFullYear() === +c.ciclo && MESES_CLASE.includes(m) ? m : MESES_CLASE[1]).padStart(2, "0")}`;
@@ -1145,6 +1178,7 @@ async function onClick(e) {
       case "abrirAsis": await abrirAsistencia(id); break;
       case "verAsis": { const m = S.materia; await guardarMateria(true); await abrirAsistencia(m.cursoId, m.id); break; }
       case "mesAsis": S.asis.mes = b.dataset.m; render(); break;
+      case "motivo": modalMotivo(b.dataset.a, b.dataset.f); break;
       case "cerrarAsis": {
         const volver = S.asis?.volver; S.asis = null;
         if (volver) { S.materia = S.materias.find(m => m.id === volver); S.view = "planilla"; S.inas = await cargarInas(S.materia.cursoId); }
@@ -1194,11 +1228,11 @@ document.addEventListener("submit", async e => {
         const datos = { nombre: v.nombre.trim(), cursoId: v.cursoId, ciclo: +v.ciclo, profesores: profes };
         if (f.dataset.id) {
           const m = S.materias.find(x => x.id === f.dataset.id); Object.assign(m, datos);
-          await api.guardar("materias", m); closeModal(); render(); toast("Planilla actualizada.");
+          await api.guardar("materias", m, true); closeModal(); render(); toast("Planilla actualizada.");
         } else {
           const base = f.dataset.dup ? S.materias.find(x => x.id === f.dataset.dup) : null;
           const m = { id: nid(), ...datos, columnas: base ? structuredClone(base.columnas) : [], notas: {}, bloqueos: {} };
-          await api.guardar("materias", m); S.materias.push(m); closeModal(); render(); toast("Planilla creada.");
+          await api.guardar("materias", m, true); S.materias.push(m); closeModal(); render(); toast("Planilla creada.");
         }
         break;
       }
@@ -1206,11 +1240,17 @@ document.addEventListener("submit", async e => {
         const datos = { espacio: v.espacio.trim(), cursoId: v.cursoId, turno: v.turno, ciclo: +v.ciclo, profesores: profes };
         if (f.dataset.id) {
           const l = S.libros.find(x => x.id === f.dataset.id); Object.assign(l, datos);
-          await api.guardar("libros", l); toast("Libro actualizado.");
+          await api.guardar("libros", l, true); toast("Libro actualizado.");
         } else {
-          const l = { id: nid(), ...datos }; await api.guardar("libros", l); S.libros.push(l); toast("Libro de temas creado.");
+          const l = { id: nid(), ...datos }; await api.guardar("libros", l, true); S.libros.push(l); toast("Libro de temas creado.");
         }
         closeModal(); render(); break;
+      }
+      case "motivo": {
+        const aid = f.dataset.a, dia = f.dataset.f, doc = docMes(S.asis.mes), txt = v.motivo.trim();
+        doc.obs ||= {}; const o = (doc.obs[aid] ||= {});
+        if (txt) o[dia] = txt; else delete o[dia];
+        closeModal(); pintarCelda(aid, dia); guardarAsis(S.asis.mes); break;
       }
       case "curso": {
         const c = { id: nid(), nombre: v.nombre.trim(), ciclo: +v.ciclo, alumnos: [] };
@@ -1269,13 +1309,21 @@ app.addEventListener("input", e => {
   guardarClase(c);
 });
 
+// Al elegir el curso en "Nueva planilla / Nuevo libro", completar el ciclo lectivo de ese curso
+document.addEventListener("change", e => {
+  const sel = e.target.closest?.('#modal-box select[name="cursoId"]'); if (!sel) return;
+  const ciclo = sel.selectedOptions[0]?.dataset.ciclo, inp = sel.form?.querySelector('input[name="ciclo"]');
+  if (ciclo && inp) inp.value = ciclo;
+});
+
 // Asistencia: cambio de una casilla
 app.addEventListener("change", e => {
   const sel = e.target.closest?.("select.as"); if (!sel) return;
   const aid = sel.closest("tr").dataset.a, f = sel.dataset.f, doc = docMes(S.asis.mes), mm = (doc.marcas[aid] ||= {});
   if (sel.value) mm[f] = sel.value; else delete mm[f];
-  const td = sel.closest("td"); td.classList.remove("as-P", "as-A", "as-J"); if (sel.value) td.classList.add("as-" + sel.value);
-  actualizarFilaAsis(aid); guardarAsis(S.asis.mes);
+  if (sel.value !== "J" && doc.obs?.[aid]) delete doc.obs[aid][f];
+  pintarCelda(aid, f); actualizarFilaAsis(aid); guardarAsis(S.asis.mes);
+  if (sel.value === "J") modalMotivo(aid, f);
 });
 
 // Cambio de rol
