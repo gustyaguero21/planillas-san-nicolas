@@ -171,6 +171,9 @@ table.lt textarea{resize:none;overflow:hidden;line-height:1.35;min-height:34px;d
 table.lt input:focus,table.lt select:focus,table.lt textarea:focus{outline:2px solid var(--azul);outline-offset:-2px;background:#fff}
 table.lt tbody tr:hover td{background:#fafbfd}
 table.lt td.x{text-align:center;vertical-align:middle}
+table.lt input:disabled,table.lt select:disabled{opacity:1;color:inherit;-webkit-text-fill-color:currentColor;appearance:none;-webkit-appearance:none;cursor:default}
+table.lt textarea[readonly]{cursor:default}
+.sololect{background:#fff7e6;color:#7a4b00;border:1px solid #f5c26b;border-radius:6px;padding:5px 10px;font-size:.85rem;font-weight:600}
 table.lt td.vacio{padding:22px;text-align:center;color:#64748b}
 .hojas{display:flex;gap:2px;margin-top:0;border-top:none}
 .hojas button{border-radius:0 0 8px 8px;border-top:none;font-weight:700;color:#475569;background:#e8edf3;padding:8px 22px}
@@ -319,7 +322,7 @@ function demoApi() {
     async guardarPerfil(p) { mem.perfil = { ...mem.perfil, ...p }; write(); },
     async profesores() { return [yo(), ...Object.values(mem.profesExtra || {})]; },
     async setRol(id, rol) { const p = (mem.profesExtra || {})[id]; if (p) { p.rol = rol; write(); } },
-    async list(t) { return Object.entries(col(t)).map(([id, d]) => ({ ...structuredClone(d), id })); },
+    async list(t) { try { mem = JSON.parse(localStorage.getItem(K)) || mem; } catch {} return Object.entries(col(t)).map(([id, d]) => ({ ...structuredClone(d), id })); },
     async guardar(t, o) { const { id, ...rest } = o; col(t)[id] = structuredClone(rest); write(); },
     async del(t, id) {
       delete col(t)[id];
@@ -529,7 +532,7 @@ function calcular(m, aid) {
     }
     const base = cols.some(c => c.tipo === "AP") ? aps : sueltas;
     const vals = integ != null ? [...base, integ] : base;
-    out.cdp[p] = vals.length ? redondear(prom(vals)) : null;
+    out.cdp[p] = vals.length ? trunc2(prom(vals)) : null;   // Cierre de Proceso: 2 decimales a la baja
   }
   if (out.cdp[1] != null && out.cdp[2] != null) out.final = trunc2((out.cdp[1] + out.cdp[2]) / 2);
   const inten = num(n.INT);
@@ -552,7 +555,7 @@ function render() {
   const items = S.admin
     ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ["profes", "Usuarios"]]
     : S.preceptor
-      ? [["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ...(S.materias.length ? [["materias", "Mis planillas"]] : []), ...(S.libros.length ? [["libros", "Libros de temas"]] : [])]
+      ? [["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ["libros", "Libros de temas"], ...(S.materias.length ? [["materias", "Mis planillas"]] : [])]
       : [["materias", "Mis planillas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"]];
   const permitidas = new Set([...items.map(i => i[0]), "planilla", "libro"]);
   if (!permitidas.has(S.view)) S.view = items[0][0];
@@ -672,12 +675,13 @@ function vistaLibros() {
     return `<div class="card mat libro"><h3>${esc(l.espacio)}</h3>
       <p>${esc(cursoDe(l)?.nombre || "Curso eliminado")} · Turno ${esc(l.turno.toLowerCase())} · ${esc(l.ciclo)}<br>
       <span class="${profs.length ? "" : "falta"}">${profs.length ? "Prof. " + esc(profs.join(", ")) : "Sin profesor asignado"}</span></p>
-      <div class="acc"><button class="pri" data-act="abrirLibro" data-id="${l.id}">Abrir libro</button>
+      <div class="acc"><button class="pri" data-act="abrirLibro" data-id="${l.id}">${puedeEditarLibro(l) ? "Abrir libro" : "Ver libro"}</button>
       ${S.admin ? `<button data-act="editLibro" data-id="${l.id}">Editar</button><button class="peligro icono" data-act="borrarLibro" data-id="${l.id}" title="Eliminar libro" aria-label="Eliminar libro"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ""}</div></div>`;
   }).join("");
-  if (!S.admin && !S.libros.length) return `<h2>Libros de temas</h2>${vacioProfe("libros de temas")}`;
+  if (!S.admin && !S.preceptor && !S.libros.length) return `<h2>Libros de temas</h2>${vacioProfe("libros de temas")}`;
   return `<div class="cabecera"><h2>Libros de temas</h2>
     ${S.admin ? (S.cursos.length ? `<button class="pri" data-act="nuevoLibro">+ Nuevo libro de temas</button>` : sinCursos()) : ""}</div>
+    ${S.preceptor ? `<p class="muted">Podés consultar los libros de temas de todos los cursos. Solo lectura: los completan los profesores.</p>` : ""}
     ${buscador("Buscar espacio curricular, curso o profesor…", S.libros.length)}
     ${cards ? `<div class="grid">${cards}</div>` : `<p class="muted">${S.libros.length ? "No hay libros que coincidan." : "Todavía no hay libros de temas."}</p>`}`;
 }
@@ -699,22 +703,23 @@ const clasesDe = p => S.clases.filter(c => c.cuatri === p)
 const profesLibro = l => nombresAsignados(l.profesores).map(n => n.toUpperCase()).join(" Y ");
 const cursoLibro = l => (cursoDe(l)?.nombre || "").toUpperCase();
 
+const puedeEditarLibro = l => S.admin || (l.profesores || []).includes(S.user.uid);
 function vistaLibro() {
-  const l = S.libro, p = S.cuatri, filas = clasesDe(p);
+  const l = S.libro, p = S.cuatri, filas = clasesDe(p), ed = puedeEditarLibro(l), dis = ed ? "" : "disabled";
   const opc = sel => [...new Set([...CARACTERES, sel].filter(Boolean))].map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join("");
   const rows = filas.map(c => `<tr data-c="${c.id}">
-    <td><input type="date" data-f="fecha" value="${esc(c.fecha)}"></td>
-    <td><input type="number" data-f="nro" min="1" value="${esc(c.nro)}"></td>
+    <td><input type="date" data-f="fecha" value="${esc(c.fecha)}" ${dis}></td>
+    <td><input type="number" data-f="nro" min="1" value="${esc(c.nro)}" ${dis}></td>
     <td class="cuatri">${CUATRI[p]}</td>
-    <td><select data-f="caracter">${opc(c.caracter)}</select></td>
-    <td><textarea data-f="tema" rows="1">${esc(c.tema)}</textarea></td>
-    <td><textarea data-f="actividades" rows="1">${esc(c.actividades)}</textarea></td>
-    <td class="x"><button class="chico peligro" data-act="borrarClase" data-id="${c.id}" title="Quitar esta clase">✕</button></td></tr>`).join("");
+    <td><select data-f="caracter" ${dis}>${opc(c.caracter)}</select></td>
+    <td><textarea data-f="tema" rows="1" ${ed ? "" : "readonly"}>${esc(c.tema)}</textarea></td>
+    <td><textarea data-f="actividades" rows="1" ${ed ? "" : "readonly"}>${esc(c.actividades)}</textarea></td>
+    ${ed ? `<td class="x"><button class="chico peligro" data-act="borrarClase" data-id="${c.id}" title="Quitar esta clase">✕</button></td>` : ""}</tr>`).join("");
   return `
   <div class="toolbar noprint">
     <button data-act="ir" data-v="libros">← Libros de temas</button>
-    <button class="pri" data-act="nuevaClase">+ Agregar clase</button>
-    <button data-act="nuevaClase" data-mismo="1" title="Otra clase con la misma fecha (módulo doble)">+ Misma fecha</button>
+    ${ed ? `<button class="pri" data-act="nuevaClase">+ Agregar clase</button>
+    <button data-act="nuevaClase" data-mismo="1" title="Otra clase con la misma fecha (módulo doble)">+ Misma fecha</button>` : `<span class="sololect">Solo lectura</span>`}
     <button data-act="imprimir">Imprimir</button>
     <span class="sp"></span><span id="estado"></span>
   </div>
@@ -723,8 +728,8 @@ function vistaLibro() {
     <div class="lt-info"><div class="c1">ESPACIO CURRICULAR: ${esc(l.espacio.toUpperCase())}</div><div class="c2">TURNO: ${esc(l.turno)}</div>
       <div class="c3">AÑO &amp; DIVISIÓN: ${esc(cursoLibro(l))}</div><div class="c4">PROFESOR: ${esc(profesLibro(l))}</div></div>
     <div class="lt-scroll"><table class="lt"><thead><tr><th class="w-f">FECHA</th><th class="w-n">Nº CLASE</th><th class="w-c">CUATRIMESTRE</th><th class="w-k">CARÁCTER DE LA CLASE</th>
-      <th>CONTENIDOS / TEMA DE LA CLASE</th><th>ACTIVIDADES</th><th class="x noprint"></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="7" class="vacio">Todavía no hay clases en el ${CUATRI[p].toLowerCase()} cuatrimestre. Tocá <b>+ Agregar clase</b>.</td></tr>`}</tbody></table></div>
+      <th>CONTENIDOS / TEMA DE LA CLASE</th><th>ACTIVIDADES</th>${ed ? `<th class="x noprint"></th>` : ""}</tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" class="vacio">Todavía no hay clases en el ${CUATRI[p].toLowerCase()} cuatrimestre.${ed ? " Tocá <b>+ Agregar clase</b>." : ""}</td></tr>`}</tbody></table></div>
   </div>
   <div class="hojas noprint">${[1, 2].map(k => `<button class="${k === p ? "act" : ""}" data-act="cuatri" data-p="${k}">${CUATRI[k]} <small>(${S.clases.filter(c => c.cuatri === k).length})</small></button>`).join("")}</div>`;
 }
@@ -939,7 +944,7 @@ function vistaPlanilla() {
   <div class="leyenda"><details ${window.innerWidth > 640 ? "open" : ""}><summary>Cómo se calculan las notas</summary>
     Cargá las notas del 1 al 10 (Enter o ↓ baja a la fila siguiente). Hacé clic en el encabezado de una columna para editarla, moverla o borrarla.<br>
     <b class="ap">AP</b>: se calcula sola con las notas desde la AP anterior (en cursiva). Si escribís un valor, reemplaza al cálculo (en negrita); borralo para volver al cálculo.
-    <b>CdP</b>: promedio de las AP del período (en el 2° período suma el integrador).
+    <b>CdP</b>: promedio de las AP del período (en el 2° período suma el integrador), con 2 decimales a la baja.
     <b>Calificación final</b>: promedio de los dos CdP, con 2 decimales a la baja.
     <b>Acreditación</b>: la calificación final si está aprobada; si no, la intensificación aprobada.
     Notas ≥ ${REGLAS.aprobacion} en <span class="ok"><b>verde</b></span> y menores en <span class="bad"><b>rojo</b></span>.
@@ -1016,7 +1021,7 @@ async function cargarTodo() {
   const [cursos, materias, libros, profes] = await Promise.all([api.list("cursos"), api.list("materias"), api.list("libros"), api.profesores()]);
   const mio = x => S.admin || (x.profesores || []).includes(S.user.uid);
   S.cursos = cursos; S.profes = profes || [];
-  S.materias = materias.filter(mio); S.libros = libros.filter(mio);
+  S.materias = materias.filter(mio); S.libros = S.preceptor ? libros : libros.filter(mio);
   S.materias.forEach(m => { m.columnas ||= []; m.notas ||= {}; m.bloqueos ||= {}; m.profesores ||= []; });
   S.libros.forEach(l => { l.profesores ||= []; });
   S.cursos.forEach(c => { c.alumnos ||= []; });
@@ -1043,7 +1048,11 @@ async function onClick(e) {
       }
       case "perfil": modalPerfil(); break;
       case "salir": await salirDeVista(); await api.logout(); break;
-      case "ir": await salirDeVista(); S.view = b.dataset.v; render(); break;
+      case "ir": {
+        await salirDeVista(); S.view = b.dataset.v;
+        try { await cargarTodo(); } catch (err) { toast("No se pudieron actualizar los datos: " + errAuth(err), true); }
+        render(); break;
+      }
       // planillas
       case "abrir": S.materia = S.materias.find(m => m.id === id); S.inas = await cargarInas(S.materia.cursoId); S.view = "planilla"; render(); break;
       case "nuevaMateria": modalMateria(); break;
@@ -1252,7 +1261,7 @@ app.addEventListener("input", e => {
     return;
   }
   // Libro de temas: edición de filas
-  const campo = e.target.closest?.(".lt [data-f]"); if (!campo) return;
+  const campo = e.target.closest?.(".lt [data-f]"); if (!campo || !puedeEditarLibro(S.libro)) return;
   const c = S.clases.find(x => x.id === campo.closest("tr").dataset.c); if (!c) return;
   const f = campo.dataset.f;
   c[f] = f === "nro" ? (campo.value === "" ? "" : +campo.value) : campo.value;
