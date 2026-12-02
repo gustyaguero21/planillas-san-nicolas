@@ -118,10 +118,15 @@ button.lock{border:none;background:none;padding:0 4px;font-size:.95rem}
   .top{position:static;gap:8px;padding:8px 12px}
   .top .brand img{width:34px;height:34px}
   .top .brand small,.top .mail small{display:none}
-  .top nav{order:3;width:100%}
-  .top nav button{flex:1;padding:6px 4px;font-size:.9rem}
+  .top nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav button{flex:1 0 auto;padding:7px 10px;font-size:.9rem;white-space:nowrap}
   .top .mail{font-size:.8rem}
   .top button.salir{padding:5px 10px}
+  .top .brand{flex:1;min-width:0}
+  .top .brand>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
+  .top .mail .nm{display:none}
+  .top button.perfil{padding:2px 4px}
   main{padding:12px}
   .card{padding:14px}
   .toolbar{gap:6px}
@@ -220,6 +225,55 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+button.todosP.deshacer{color:#64748b}
+/* Asistencia: vista por día (celular) */
+.vista-sw{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
+.vista-sw button{border:none;border-radius:0;padding:6px 14px;font-weight:600}
+.vista-sw button.act{background:var(--azul);color:#fff}
+.ad-nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.ad-flecha{font-size:1.7rem;line-height:1;width:48px;height:48px;padding:0 0 4px;font-weight:700;color:var(--azul);flex:none}
+.ad-fecha{flex:1;position:relative;margin:0;background:#fff;border:1px solid #cbd5e1;border-radius:10px;height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--azul);font-size:1rem;text-align:center;padding:0 6px}
+.ad-fecha input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.ad-resumen{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;position:sticky;top:0;z-index:6;background:#f2f5fa;padding:6px 0}
+.ad-resumen .sp{flex:1}
+.ad-resumen .chip{padding:2px 8px}
+.ad-lista{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden}
+.ad-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #eef2f7}
+.ad-row:last-child{border-bottom:none}
+.ad-row.m-P{background:#f0fdf4}.ad-row.m-A{background:#fef2f2}.ad-row.m-J{background:#fff7ed}
+.ad-n{width:22px;color:#94a3b8;font-size:.8rem;text-align:right;flex:none}
+.ad-info{flex:1;min-width:0}
+.ad-info b{display:block;font-size:.9rem;line-height:1.2}
+.ad-info small{color:#64748b;font-size:.75rem}
+.ad-mot{display:block;margin-top:3px;border:none;background:#ffedd5;color:#c2410c;font-size:.75rem;padding:2px 6px;border-radius:4px;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ad-mot.vacio{background:none;text-decoration:underline;padding:2px 0}
+.ad-btns{display:flex;gap:6px;flex:none}
+.ad-b{width:46px;height:46px;padding:0;font-weight:800;font-size:1.05rem;border-radius:10px;border:2px solid #e2e8f0;background:#f8fafc;color:#94a3b8;touch-action:manipulation}
+.ad-b.bP.on{background:#16a34a;border-color:#16a34a;color:#fff}
+.ad-b.bA.on{background:#dc2626;border-color:#dc2626;color:#fff}
+.ad-b.bJ.on{background:#ea580c;border-color:#ea580c;color:#fff}
+.ad-b:disabled{opacity:1;cursor:default}
+@media(max-width:640px){
+  .ad-row{gap:8px;padding:8px}
+  .ad-b{width:44px;height:44px}
+  .ad-btns{gap:5px}
+  .toolbar .vista-sw{margin-left:auto}
+  /* Libro de temas como tarjetas */
+  table.lt{min-width:0}
+  table.lt thead{display:none}
+  table.lt,table.lt tbody{display:block}
+  table.lt tr{display:grid;grid-template-columns:1fr 90px;gap:0 8px;border:1px solid #9aa5b1;border-radius:10px;margin:10px;background:#fff;position:relative;padding:6px 4px 8px}
+  table.lt td{display:block;border:none;padding:0 4px}
+  table.lt td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:700;color:#64748b;text-transform:uppercase;margin-top:6px}
+  table.lt td.cuatri{display:none}
+  table.lt td.c-k,table.lt td.c-t,table.lt td.c-a{grid-column:1/-1}
+  table.lt td.c-n{padding-right:34px}
+  table.lt td.x{position:absolute;top:8px;right:8px;padding:0}
+  table.lt td.x::before,table.lt td.vacio::before{display:none}
+  table.lt td.vacio{grid-column:1/-1}
+  table.lt input,table.lt select,table.lt textarea{border:1px solid #e2e8f0;border-radius:6px;font-size:16px}
+  .lt-scroll{overflow:visible}
+}
 .codigo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.05rem;letter-spacing:.14em;color:var(--azul);background:var(--celeste);padding:2px 8px;border-radius:6px}
 .est{font-size:.78rem;font-weight:700;border-radius:10px;padding:1px 8px}.est.on{background:#dcfce7;color:#15803d}.est.off{background:#f1f5f9;color:#64748b}
 button:disabled{opacity:.45;cursor:not-allowed}
@@ -276,7 +330,7 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
-const VERSION = "1.9";
+const VERSION = "2.0";
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
@@ -532,7 +586,7 @@ document.getElementById("modal").addEventListener("click", e => { if (e.target.i
 function errAuth(e) {
   const m = (e?.message || "").toLowerCase();
   if (m.includes("invalid login")) return "Email o contraseña incorrectos.";
-  if (m.includes("database error saving new user") || m.includes("código de invitación")) return "El código de invitación no es válido, venció o ya se usó. Pedile uno nuevo a la administración.";
+  if (m.includes("database error saving new user") || m.includes("código de invitación")) return "Supabase no dejó crear la cuenta con ese código. Avisale a la administración (puede faltar actualizar la base con supabase.sql).";
   if (m.includes("email not confirmed")) return "Todavía no confirmaste tu email. Revisá tu correo (y la carpeta de spam).";
   if (m.includes("already registered") || m.includes("already been registered")) return "Ya existe una cuenta con ese email.";
   if (m.includes("password should be") || m.includes("weak")) return "La contraseña debe tener al menos 6 caracteres.";
@@ -602,7 +656,7 @@ function render() {
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar · v${VERSION}</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
-      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "Prof. "}${esc(nombreProfe())}<small>${esc(S.user.email)}</small></span></button>
+      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "<span class='nm'>Prof. </span>"}<span class="nm">${esc(nombreProfe())}</span><small>${esc(S.user.email)}</small></span></button>
       <button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}">${body}</main>`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
@@ -747,12 +801,12 @@ function vistaLibro() {
   const l = S.libro, p = S.cuatri, filas = clasesDe(p), ed = puedeEditarLibro(l), dis = ed ? "" : "disabled";
   const opc = sel => [...new Set([...CARACTERES, sel].filter(Boolean))].map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join("");
   const rows = filas.map(c => `<tr data-c="${c.id}">
-    <td><input type="date" data-f="fecha" value="${esc(c.fecha)}" ${dis}></td>
-    <td><input type="number" data-f="nro" min="1" value="${esc(c.nro)}" ${dis}></td>
+    <td class="c-f" data-label="Fecha"><input type="date" data-f="fecha" value="${esc(c.fecha)}" ${dis}></td>
+    <td class="c-n" data-label="Nº clase"><input type="number" data-f="nro" min="1" value="${esc(c.nro)}" ${dis}></td>
     <td class="cuatri">${CUATRI[p]}</td>
-    <td><select data-f="caracter" ${dis}>${opc(c.caracter)}</select></td>
-    <td><textarea data-f="tema" rows="1" ${ed ? "" : "readonly"}>${esc(c.tema)}</textarea></td>
-    <td><textarea data-f="actividades" rows="1" ${ed ? "" : "readonly"}>${esc(c.actividades)}</textarea></td>
+    <td class="c-k" data-label="Carácter"><select data-f="caracter" ${dis}>${opc(c.caracter)}</select></td>
+    <td class="c-t" data-label="Contenidos / tema"><textarea data-f="tema" rows="1" ${ed ? "" : "readonly"}>${esc(c.tema)}</textarea></td>
+    <td class="c-a" data-label="Actividades"><textarea data-f="actividades" rows="1" ${ed ? "" : "readonly"}>${esc(c.actividades)}</textarea></td>
     ${ed ? `<td class="x"><button class="chico peligro" data-act="borrarClase" data-id="${c.id}" title="Quitar esta clase">✕</button></td>` : ""}</tr>`).join("");
   return `
   <div class="toolbar noprint">
@@ -800,6 +854,59 @@ function contar(aid, ym) {
   meses.forEach(d => Object.values(d?.marcas?.[aid] || {}).forEach(v => { if (c[v] != null) c[v]++; }));
   return c;
 }
+const mesDe = f => f.slice(0, 7);
+const esHabil = f => { const w = new Date(f + "T12:00").getDay(); return w > 0 && w < 6; };
+function moverDia(f, d) {
+  const x = new Date(f + "T12:00");
+  do { x.setDate(x.getDate() + d); } while (x.getDay() === 0 || x.getDay() === 6);
+  return ymd(x.getFullYear(), x.getMonth() + 1, x.getDate());
+}
+function diaValido(f) {
+  const c = S.cursos.find(x => x.id === S.asis.cursoId);
+  return +f.slice(0, 4) === +c?.ciclo && MESES_CLASE.includes(+f.slice(5, 7));
+}
+// Vuelve a dibujar sin perder el lugar de la pantalla (scroll vertical y horizontal)
+function renderQuieto() {
+  const y = window.scrollY, x = app.querySelector(".wrap")?.scrollLeft;
+  render(); window.scrollTo(0, y);
+  const w = app.querySelector(".wrap"); if (w && x != null) w.scrollLeft = x;
+}
+// ✓ marca Presente a los que no tienen marca; si el día ya está completo, ofrece borrarlo (deshacer)
+function marcarTodosDia(f) {
+  const ym = mesDe(f), doc = docMes(ym), al = S.cursos.find(c => c.id === S.asis.cursoId)?.alumnos || [];
+  const sin = al.filter(a => !doc.marcas[a.id]?.[f]);
+  if (sin.length) {
+    sin.forEach(a => ((doc.marcas[a.id] ||= {})[f] = "P"));
+    guardarAsis(ym); toast(`Se marcaron ${sin.length} presentes. Cambiá solo a los que faltaron.`); return true;
+  }
+  if (!confirm(`¿Borrar todas las marcas del ${dm(f)}? (P, A y J de ese día)`)) return false;
+  al.forEach(a => { if (doc.marcas[a.id]) delete doc.marcas[a.id][f]; if (doc.obs?.[a.id]) delete doc.obs[a.id][f]; });
+  guardarAsis(ym); toast(`Se borraron las marcas del ${dm(f)}.`); return true;
+}
+function vistaAsisDia(alumnos, edita) {
+  const f = S.asis.dia, doc = S.asis.meses[mesDe(f)] || {}, marcas = doc.marcas || {}, obs = doc.obs || {};
+  const n = { P: 0, A: 0, J: 0, sin: 0 };
+  alumnos.forEach(a => { const v = marcas[a.id]?.[f]; v ? n[v]++ : n.sin++; });
+  const fecha = new Date(f + "T12:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase());
+  const filas = alumnos.map((a, i) => {
+    const v = marcas[a.id]?.[f] || "", mot = v === "J" ? obs[a.id]?.[f] || "" : "", t = contar(a.id);
+    return `<li class="ad-row ${v ? "m-" + v : ""}" data-a="${a.id}"><span class="ad-n">${i + 1}</span>
+      <div class="ad-info"><b>${esc(nombreAl(a))}</b>
+        <small>${t.A ? `${t.A} falta${t.A > 1 ? "s" : ""}` : "Sin faltas"}${t.J ? ` · ${t.J} just.` : ""} en el año</small>
+        ${v === "J" && (mot || edita) ? `<button class="ad-mot${mot ? "" : " vacio"}" data-act="motivo" data-a="${a.id}" data-f="${f}">${mot ? "Motivo: " + esc(mot) : "+ Agregar motivo"}</button>` : ""}</div>
+      <div class="ad-btns">${["P", "A", "J"].map(k => `<button class="ad-b b${k}${v === k ? " on" : ""}" data-act="marcarDia" data-a="${a.id}" data-k="${k}" aria-pressed="${v === k}" aria-label="${ESTADOS[k]}" ${edita ? "" : "disabled"}>${k}</button>`).join("")}</div></li>`;
+  }).join("");
+  return `<div class="ad-nav">
+      <button class="ad-flecha" data-act="diaAsis" data-d="-1" aria-label="Día anterior">‹</button>
+      <label class="ad-fecha"><span>${fecha}${f === hoy() ? " · hoy" : ""}</span><input type="date" data-diaasis value="${f}" aria-label="Elegir fecha"></label>
+      <button class="ad-flecha" data-act="diaAsis" data-d="1" aria-label="Día siguiente">›</button>
+    </div>
+    <div class="ad-resumen"><span class="chip as-P">P ${n.P}</span><span class="chip as-A">A ${n.A}</span><span class="chip as-J">J ${n.J}</span><span class="muted">${n.sin} sin marcar</span>
+      <span class="sp"></span>${f !== hoy() ? `<button class="chico" data-act="hoyAsis">Hoy</button>` : ""}
+      ${edita && alumnos.length ? (n.sin ? `<button class="verde" data-act="todosP" data-f="${f}">✓ Todos presentes</button>` : `<button data-act="todosP" data-f="${f}">↺ Borrar día</button>`) : ""}</div>
+    ${alumnos.length ? `<ul class="ad-lista">${filas}</ul>` : `<div class="card"><p class="muted">Este curso no tiene alumnos cargados.</p></div>`}
+    <p class="leyenda">${edita ? "Tocá <b>P</b>, <b>A</b> o <b>J</b> en cada alumno; tocá de nuevo la misma letra para desmarcar. Con <b>J</b> podés cargar el motivo." : "La carga la hace preceptoría."} Los cambios se guardan solos.</p>`;
+}
 function vistaAsistencia() {
   const edita = S.admin || S.preceptor;
   if (!S.asis) {
@@ -820,10 +927,17 @@ function vistaAsistencia() {
   };
   const tot = aid => { const m = contar(aid, ym), a = contar(aid); return `<td class="t tP" data-k="mP">${m.P}</td><td class="t tA" data-k="mA">${m.A}</td><td class="t tJ" data-k="mJ">${m.J}</td><td class="t tA sep" data-k="aA">${a.A}</td><td class="t tJ" data-k="aJ">${a.J}</td>`; };
   const filas = alumnos.map((a, i) => `<tr data-a="${a.id}"><td class="nro">${i + 1}</td><td class="name">${esc(nombreAl(a))}</td>${dias.map(d => celda(a.id, d.f)).join("")}${tot(a.id)}</tr>`).join("");
+  const sw = `<span class="vista-sw" role="group" aria-label="Vista"><button class="${S.asis.vista === "dia" ? "act" : ""}" data-act="vistaAsis" data-v="dia">Día</button><button class="${S.asis.vista === "mes" ? "act" : ""}" data-act="vistaAsis" data-v="mes">Mes</button></span>`;
+  if (S.asis.vista === "dia") return `
+  <div class="toolbar noprint">
+    <button data-act="cerrarAsis">${S.asis.volver ? "← Planilla" : "← Cursos"}</button>
+    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")}</span>${sw}
+    <span class="sp"></span><span id="estado"></span>
+  </div>${vistaAsisDia(alumnos, edita)}`;
   return `
   <div class="toolbar noprint">
     <button data-act="cerrarAsis">${S.asis.volver ? "← Volver a la planilla" : "← Cursos"}</button>
-    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</span>
+    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</span>${sw}
     <button data-act="imprimir">Imprimir</button>
     <span class="sp"></span><span id="estado"></span>
   </div>
@@ -833,13 +947,16 @@ function vistaAsistencia() {
     <tr><th class="nro" rowspan="2">Nº</th><th class="name" rowspan="2">Apellido y nombre</th>
       ${dias.map(d => `<th class="dia${d.f === hoyF ? " hoy" : ""}">${LETRA[d.w]}<br>${d.dia}</th>`).join("")}
       <th colspan="3" class="grp">${MESES[mesN - 1]}</th><th colspan="2" class="grp sep">Año</th></tr>
-    <tr>${dias.map(d => `<th class="dia2${d.f === hoyF ? " hoy" : ""}">${edita ? `<button class="todosP noprint" data-act="todosP" data-f="${d.f}" title="Poner Presente a todos los que están sin marcar este día">✓</button>` : ""}</th>`).join("")}
+    <tr>${dias.map(d => { const lleno = alumnos.length && alumnos.every(a => marcas[a.id]?.[d.f]);
+      return `<th class="dia2${d.f === hoyF ? " hoy" : ""}">${edita ? (lleno
+        ? `<button class="todosP deshacer noprint" data-act="todosP" data-f="${d.f}" title="Borrar las marcas de este día">↺</button>`
+        : `<button class="todosP noprint" data-act="todosP" data-f="${d.f}" title="Poner Presente a todos los que están sin marcar este día">✓</button>`) : ""}</th>`; }).join("")}
       <th class="tP">P</th><th class="tA">A</th><th class="tJ">J</th><th class="tA sep">A</th><th class="tJ">J</th></tr>
     </thead><tbody>${filas}</tbody></table></div>`
     : `<div class="card"><p class="muted">Este curso no tiene alumnos cargados.</p></div>`}
   <div class="leyenda noprint">
     <span class="chip as-P">P</span> Presente &nbsp; <span class="chip as-A">A</span> Ausente &nbsp; <span class="chip as-J">J</span> Justificado.
-    ${edita ? `Tocá cada casilla para elegir. El botón <b>✓</b> de cada día pone <b>Presente</b> a todos los que están sin marcar; después cambiás solo a los que faltaron.` : `La carga la hace preceptoría.`}
+    ${edita ? `Tocá cada casilla para elegir. El botón <b>✓</b> de cada día pone <b>Presente</b> a todos los que están sin marcar; después cambiás solo a los que faltaron. Si el día ya está completo, el botón pasa a <b>↺</b> y borra las marcas de ese día.` : `La carga la hace preceptoría.`}
     Una <b>J</b> con marca en la esquina tiene motivo: pasá el mouse para leerlo o tocá la marca para abrirlo${edita ? " o editarlo" : ""}.
     Una casilla vacía es un día sin clase (feriado, asueto). A la derecha, los totales del mes y del año.
   </div>`;
@@ -887,7 +1004,9 @@ async function abrirAsistencia(cursoId, volver) {
   catch (e) { toast("No se pudo leer la asistencia: " + errAuth(e), true); }
   const ahora = new Date(), m = ahora.getMonth() + 1;
   const mes = `${c.ciclo}-${String(ahora.getFullYear() === +c.ciclo && MESES_CLASE.includes(m) ? m : MESES_CLASE[1]).padStart(2, "0")}`;
-  S.asis = { cursoId, meses, mes, volver }; S.view = "asistencia"; S.materia = null; render();
+  const h = hoy(), dia = mesDe(h) === mes && esHabil(h) ? h : diasHabiles(mes)[0]?.f;
+  S.asis = { cursoId, meses, mes, volver, dia, vista: window.innerWidth < 760 ? "dia" : "mes" };
+  S.view = "asistencia"; S.materia = null; render();
 }
 // Inasistencias del año por alumno, para mostrarlas en la planilla de notas
 async function cargarInas(cursoId) {
@@ -1188,7 +1307,7 @@ async function onClick(e) {
       }
       case "abrirLibro": {
         S.libro = S.libros.find(l => l.id === id); S.view = "libro"; S.cuatri = 1;
-        app.innerHTML = `<p class="cargando">Abriendo libro de temas…</p>`;
+        app.querySelector("main").innerHTML = `<p class="cargando">Abriendo libro de temas…</p>`;
         S.clases = (await api.clases(id)).map(c => ({ ...c, cuatri: +c.cuatri || 1 }));
         if (S.clases.length && !S.clases.some(c => c.cuatri === 1)) S.cuatri = 2;
         render(); break;
@@ -1259,7 +1378,7 @@ async function onClick(e) {
       // asistencia
       case "abrirAsis": await abrirAsistencia(id); break;
       case "verAsis": { const m = S.materia; await guardarMateria(true); await abrirAsistencia(m.cursoId, m.id); break; }
-      case "mesAsis": S.asis.mes = b.dataset.m; render(); break;
+      case "mesAsis": S.asis.mes = b.dataset.m; S.asis.dia = diasHabiles(b.dataset.m)[0]?.f || S.asis.dia; render(); break;
       case "motivo": modalMotivo(b.dataset.a, b.dataset.f); break;
       case "nuevoCod": modalCodigo(); break;
       case "copiarInv": await copiarInvitacion(b.dataset.c); break;
@@ -1276,12 +1395,23 @@ async function onClick(e) {
         if (volver) { S.materia = S.materias.find(m => m.id === volver); S.view = "planilla"; S.inas = await cargarInas(S.materia.cursoId); }
         render(); break;
       }
-      case "todosP": {
-        const doc = docMes(S.asis.mes), curso = S.cursos.find(c => c.id === S.asis.cursoId); let n = 0;
-        (curso?.alumnos || []).forEach(a => { const mm = (doc.marcas[a.id] ||= {}); if (!mm[b.dataset.f]) { mm[b.dataset.f] = "P"; n++; } });
-        if (n) { render(); guardarAsis(S.asis.mes); }
-        toast(n ? `Se marcaron ${n} presentes.` : "Todos ya estaban marcados ese día."); break;
+      case "todosP": if (marcarTodosDia(b.dataset.f)) renderQuieto(); break;
+      case "marcarDia": {
+        const f = S.asis.dia, ym = mesDe(f), doc = docMes(ym), aid = b.dataset.a, k = b.dataset.k, mm = (doc.marcas[aid] ||= {});
+        const quedaJ = mm[f] !== k && k === "J";
+        if (mm[f] === k) delete mm[f]; else mm[f] = k;           // tocar de nuevo la misma letra la desmarca
+        if (mm[f] !== "J" && doc.obs?.[aid]) delete doc.obs[aid][f];
+        guardarAsis(ym); renderQuieto();
+        if (quedaJ) modalMotivo(aid, f);
+        break;
       }
+      case "diaAsis": {
+        const nf = moverDia(S.asis.dia, +b.dataset.d);
+        if (!diaValido(nf)) { toast("No hay más días hábiles en este ciclo lectivo."); break; }
+        S.asis.dia = nf; S.asis.mes = mesDe(nf); render(); break;
+      }
+      case "hoyAsis": { const h = hoy(); if (diaValido(h) && esHabil(h)) { S.asis.dia = h; S.asis.mes = mesDe(h); render(); } else toast("Hoy no es un día de clase de este ciclo."); break; }
+      case "vistaAsis": S.asis.vista = b.dataset.v; if (b.dataset.v === "mes") S.asis.mes = mesDe(S.asis.dia); render(); break;
     }
   } catch (err) {
     const le = document.getElementById("loginErr");
@@ -1301,7 +1431,10 @@ document.addEventListener("submit", async e => {
         const err = document.getElementById("loginErr"); err.textContent = "";
         if (v.pass !== v.pass2) { err.textContent = "Las contraseñas no coinciden."; return; }
         const codigo = v.codigo.trim().toUpperCase();
-        if (!(await api.validarCodigo(codigo))) { err.textContent = "El código de invitación no es válido, venció o ya se usó. Pedile uno nuevo a la administración."; return; }
+        let rolCod;
+        try { rolCod = await api.validarCodigo(codigo); }
+        catch (e2) { err.textContent = "No se pudo verificar el código (" + (e2?.message || "error") + "). Avisale a la administración."; return; }
+        if (!rolCod) { err.textContent = `El código ${codigo} no existe o no está vigente (desactivado, vencido o sin usos disponibles). Pedile uno nuevo a la administración.`; return; }
         const perfil = { nombre: v.nombre.trim(), apellido: v.apellido.trim(), dni: v.dni.replace(/\D/g, ""), telefono: v.telefono.trim(), codigo };
         const r = await api.register(v.email.trim(), v.pass, perfil);
         if (r?.confirmar) { S.tabLogin = "entrar"; renderLogin(`<b>¡Cuenta creada!</b><br>Te enviamos un email a <b>${esc(v.email.trim())}</b>. Abrí el enlace para confirmarla y después ingresá.<br><br><button type="button" class="link" data-act="tab" data-t="entrar">Ir a ingresar</button>`); }
@@ -1352,7 +1485,7 @@ document.addEventListener("submit", async e => {
         const aid = f.dataset.a, dia = f.dataset.f, doc = docMes(S.asis.mes), txt = v.motivo.trim();
         doc.obs ||= {}; const o = (doc.obs[aid] ||= {});
         if (txt) o[dia] = txt; else delete o[dia];
-        closeModal(); pintarCelda(aid, dia); guardarAsis(S.asis.mes); break;
+        closeModal(); if (S.asis.vista === "dia") renderQuieto(); else pintarCelda(aid, dia); guardarAsis(S.asis.mes); break;
       }
       case "curso": {
         const c = { id: nid(), nombre: v.nombre.trim(), ciclo: +v.ciclo, alumnos: [] };
@@ -1416,6 +1549,15 @@ document.addEventListener("change", e => {
   const sel = e.target.closest?.('#modal-box select[name="cursoId"]'); if (!sel) return;
   const ciclo = sel.selectedOptions[0]?.dataset.ciclo, inp = sel.form?.querySelector('input[name="ciclo"]');
   if (ciclo && inp) inp.value = ciclo;
+});
+
+// Asistencia, vista día: elegir fecha con el calendario
+document.addEventListener("change", e => {
+  const inp = e.target.closest?.("input[data-diaasis]"); if (!inp || !inp.value) return;
+  const f = inp.value;
+  if (!esHabil(f)) { toast("Ese día es fin de semana."); inp.value = S.asis.dia; return; }
+  if (!diaValido(f)) { toast("Esa fecha no está dentro del ciclo lectivo (febrero a diciembre)."); inp.value = S.asis.dia; return; }
+  S.asis.dia = f; S.asis.mes = mesDe(f); render();
 });
 
 // Asistencia: cambio de una casilla
