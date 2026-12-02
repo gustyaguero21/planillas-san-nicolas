@@ -240,6 +240,15 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+.modal.conf{z-index:70}
+.conf-box{width:min(400px,92vw);text-align:center;padding:24px 22px 20px}
+.conf-box h3{font-size:1.05rem;margin:6px 0 8px;line-height:1.35}
+.conf-txt{white-space:pre-line;color:#475569;font-size:.9rem;margin:0 0 6px;line-height:1.45}
+.conf-box .acc{justify-content:center;margin-top:14px}
+.conf-box .acc button{min-width:120px;padding:9px 16px}
+.conf-ico{width:44px;height:44px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;background:var(--celeste);color:var(--azul)}
+.conf-ico.peligro{background:#fee2e2;color:var(--bad)}
+button.rojo{background:var(--bad);color:#fff;border-color:var(--bad)}
 .pie{position:fixed;left:0;right:0;bottom:0;z-index:15;text-align:center;font-size:.72rem;color:#64748b;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:rgba(242,245,250,.96);border-top:1px solid #e2e8f0;backdrop-filter:blur(4px)}
 body{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
 .fondo .pie{background:transparent;border:none;color:rgba(255,255,255,.85);backdrop-filter:none}
@@ -335,6 +344,7 @@ table.asis select.as:disabled{cursor:default;opacity:1;-webkit-text-fill-color:c
 <body>
 <div id="app"><p class="cargando">Cargando…</p></div>
 <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+<div id="conf" class="modal conf hidden" role="alertdialog" aria-modal="true"><div class="modal-box conf-box" id="conf-box"></div></div>
 <div id="toast"></div>
 
 <script type="module">
@@ -608,6 +618,26 @@ function openModal(html) {
   document.getElementById("modal-box").innerHTML = html;
   document.getElementById("modal").classList.remove("hidden");
   document.querySelector("#modal-box input:not([type=checkbox]), #modal-box select")?.focus();
+}
+// Cuadro de confirmación propio (reemplaza el "… dice" del navegador)
+function confirmar(msg, op = {}) {
+  const corte = msg.indexOf("?") + 1 || msg.length;
+  const pregunta = msg.slice(0, corte).trim(), detalle = msg.slice(corte).trim();
+  const verbo = (pregunta.match(/^¿\s*(\p{L}+)/u) || [])[1] || "";
+  const peligro = op.peligro ?? /^(eliminar|quitar|borrar)/i.test(verbo);
+  const si = op.si || (verbo ? verbo[0].toUpperCase() + verbo.slice(1).toLowerCase() : "Aceptar"), no = op.no || "Cancelar";
+  const caja = document.getElementById("conf"), box = document.getElementById("conf-box");
+  box.innerHTML = `<div class="conf-ico ${peligro ? "peligro" : ""}">${peligro ? "!" : "?"}</div>
+    <h3>${esc(pregunta)}</h3>${detalle ? `<p class="conf-txt">${esc(detalle)}</p>` : ""}
+    <div class="acc"><button type="button" class="${peligro ? "rojo" : "pri"}" data-conf="1">${esc(si)}</button><button type="button" data-conf="0">${esc(no)}</button></div>`;
+  caja.classList.remove("hidden");
+  return new Promise(res => {
+    const fin = v => { caja.classList.add("hidden"); caja.onclick = null; document.removeEventListener("keydown", tecla, true); res(v); };
+    const tecla = e => { if (e.key === "Escape") { e.preventDefault(); fin(false); } else if (e.key === "Enter") { e.preventDefault(); fin(true); } };
+    caja.onclick = e => { const b = e.target.closest("[data-conf]"); if (b) fin(b.dataset.conf === "1"); else if (e.target === caja) fin(false); };
+    document.addEventListener("keydown", tecla, true);
+    box.querySelector('[data-conf="1"]').focus();
+  });
 }
 function closeModal() { document.getElementById("modal").classList.add("hidden"); }
 document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.dataset.act === "cerrar") closeModal(); });
@@ -924,14 +954,14 @@ function renderQuieto() {
   const w = app.querySelector(".wrap"); if (w && x != null) w.scrollLeft = x;
 }
 // ✓ marca Presente a los que no tienen marca; si el día ya está completo, ofrece borrarlo (deshacer)
-function marcarTodosDia(f) {
+async function marcarTodosDia(f) {
   const ym = mesDe(f), doc = docMes(ym), al = S.cursos.find(c => c.id === S.asis.cursoId)?.alumnos || [];
   const sin = al.filter(a => !doc.marcas[a.id]?.[f]);
   if (sin.length) {
     sin.forEach(a => ((doc.marcas[a.id] ||= {})[f] = "P"));
     guardarAsis(ym); toast(`Se marcaron ${sin.length} presentes. Cambiá solo a los que faltaron.`); return true;
   }
-  if (!confirm(`¿Borrar todas las marcas del ${dm(f)}? (P, A y J de ese día)`)) return false;
+  if (!(await confirmar(`¿Borrar todas las marcas del ${dm(f)}? (P, A y J de ese día)`))) return false;
   al.forEach(a => { if (doc.marcas[a.id]) delete doc.marcas[a.id][f]; if (doc.obs?.[a.id]) delete doc.obs[a.id][f]; });
   guardarAsis(ym); toast(`Se borraron las marcas del ${dm(f)}.`); return true;
 }
@@ -1345,7 +1375,7 @@ async function onClick(e) {
       case "duplicar": modalMateria(S.materias.find(m => m.id === id), true); break;
       case "borrarMateria": {
         const m = S.materias.find(x => x.id === id);
-        if (!confirm(`¿Eliminar la planilla "${m.nombre}" y todas sus notas? No se puede deshacer.`)) return;
+        if (!(await confirmar(`¿Eliminar la planilla "${m.nombre}" y todas sus notas? No se puede deshacer.`))) return;
         await api.del("materias", id); S.materias = S.materias.filter(x => x.id !== id); render(); break;
       }
       // libros
@@ -1353,11 +1383,11 @@ async function onClick(e) {
       case "editLibro": modalLibro(S.libros.find(l => l.id === id)); break;
       case "borrarLibro": {
         const l = S.libros.find(x => x.id === id);
-        if (!confirm(`¿Eliminar el libro de temas de ${l.espacio} (${cursoDe(l)?.nombre || ""}) con todas sus clases? No se puede deshacer.`)) return;
+        if (!(await confirmar(`¿Eliminar el libro de temas de ${l.espacio} (${cursoDe(l)?.nombre || ""}) con todas sus clases? No se puede deshacer.`))) return;
         await api.del("libros", id); S.libros = S.libros.filter(x => x.id !== id);
         const pl = S.materias.find(m => m.libroId === id);
         if (pl) {
-          if (confirm(`¿Eliminar también la planilla de notas de ${pl.nombre} (${cursoDe(pl)?.nombre || ""})?\n\nAceptar = eliminarla con sus notas · Cancelar = conservarla`)) {
+          if (await confirmar(`¿Eliminar también la planilla de notas de ${pl.nombre} (${cursoDe(pl)?.nombre || ""})?\nSi la conservás, queda con sus notas pero sin libro de temas.`, { si: "Eliminar planilla", no: "Conservarla" })) {
             await api.del("materias", pl.id); S.materias = S.materias.filter(m => m.id !== pl.id);
           } else { delete pl.libroId; await api.guardar("materias", pl, true); }
         }
@@ -1383,7 +1413,7 @@ async function onClick(e) {
       }
       case "borrarClase": {
         const c = S.clases.find(x => x.id === id);
-        if (!confirm(`¿Quitar la clase Nº ${c.nro || ""} del ${dm(c.fecha)}?`)) return;
+        if (!(await confirmar(`¿Quitar la clase Nº ${c.nro || ""} del ${dm(c.fecha)}?`))) return;
         clearTimeout(timersClase[id]); delete timersClase[id];
         await api.delClase(id); S.clases = S.clases.filter(x => x.id !== id); render(); estado("✓ Guardado"); break;
       }
@@ -1399,7 +1429,7 @@ async function onClick(e) {
       case "borrarCurso": {
         const c = cursoActual();
         if (S.materias.some(m => m.cursoId === c.id) || S.libros.some(l => l.cursoId === c.id)) return toast("Este curso tiene planillas o libros de temas. Eliminalos primero.", true);
-        if (!confirm(`¿Eliminar el curso "${c.nombre}" con sus alumnos?`)) return;
+        if (!(await confirmar(`¿Eliminar el curso "${c.nombre}" con sus alumnos?`))) return;
         await api.del("cursos", c.id); S.cursos = S.cursos.filter(x => x.id !== c.id); S.cursoSel = null; render(); break;
       }
       case "editAlumno": {
@@ -1410,7 +1440,7 @@ async function onClick(e) {
       }
       case "borrarAlumno": {
         const c = cursoActual(), a = c.alumnos.find(x => x.id === id);
-        if (!confirm(`¿Quitar a ${nombreAl(a)} del curso?`)) return;
+        if (!(await confirmar(`¿Quitar a ${nombreAl(a)} del curso?`))) return;
         c.alumnos = c.alumnos.filter(x => x.id !== id); await guardarCurso(c); render(); break;
       }
       // columnas de notas
@@ -1420,7 +1450,7 @@ async function onClick(e) {
         const m = S.materia, cid = document.querySelector('[data-form="columna"]').dataset.id;
         const i = m.columnas.findIndex(c => c.id === cid), col = m.columnas[i];
         if (act === "borrarCol") {
-          if (!confirm(`¿Eliminar la columna ${etiqueta(col)} y las notas cargadas en ella?`)) return;
+          if (!(await confirmar(`¿Eliminar la columna ${etiqueta(col)} y las notas cargadas en ella?`))) return;
           m.columnas.splice(i, 1); Object.values(m.notas).forEach(n => delete n[cid]);
           closeModal();
         } else {
@@ -1441,13 +1471,13 @@ async function onClick(e) {
       case "nuevoCod": modalCodigo(); break;
       case "pausarUsr": {
         const p = S.profes.find(x => x.id === id), pausar = p.activo !== false;
-        if (!confirm(pausar ? `¿Pausar a ${nomProfe(p)}?\n\nNo va a poder entrar al sistema. Su cuenta y todo lo que cargó quedan guardados, y la podés reactivar cuando quieras.` : `¿Reactivar a ${nomProfe(p)}? Va a poder volver a entrar.`)) return;
+        if (!(await confirmar(pausar ? `¿Pausar a ${nomProfe(p)}?\n\nNo va a poder entrar al sistema. Su cuenta y todo lo que cargó quedan guardados, y la podés reactivar cuando quieras.` : `¿Reactivar a ${nomProfe(p)}? Va a poder volver a entrar.`))) return;
         await api.pausarUsuario(id, pausar); p.activo = !pausar; render();
         toast(pausar ? `${nomProfe(p)} quedó pausado.` : `${nomProfe(p)} fue reactivado.`); break;
       }
       case "eliminarUsr": {
         const p = S.profes.find(x => x.id === id);
-        if (!confirm(`¿Eliminar la cuenta de ${nomProfe(p)} (${p.email})?\n\nSe borra su usuario y se lo quita de las planillas y libros asignados. Las notas, temas y asistencia que cargó se conservan.\n\nNo se puede deshacer. Si solo querés que no entre por un tiempo, usá "Pausar".`)) return;
+        if (!(await confirmar(`¿Eliminar la cuenta de ${nomProfe(p)} (${p.email})?\n\nSe borra su usuario y se lo quita de las planillas y libros asignados. Las notas, temas y asistencia que cargó se conservan.\n\nNo se puede deshacer. Si solo querés que no entre por un tiempo, usá "Pausar".`))) return;
         await api.eliminarUsuario(id); await cargarTodo(); render(); toast(`Se eliminó la cuenta de ${nomProfe(p)}.`); break;
       }
       case "copiarInv": await copiarInvitacion(b.dataset.c); break;
@@ -1456,7 +1486,7 @@ async function onClick(e) {
         await api.guardarCodigo({ codigo: c.codigo, activo: c.activo }); render(); toast(c.activo ? "Código activado." : "Código desactivado: ya no sirve para crear cuentas."); break;
       }
       case "borrarCod": {
-        if (!confirm(`¿Eliminar el código ${b.dataset.c}? Las cuentas creadas con él siguen funcionando.`)) return;
+        if (!(await confirmar(`¿Eliminar el código ${b.dataset.c}? Las cuentas creadas con él siguen funcionando.`))) return;
         await api.borrarCodigo(b.dataset.c); S.codigos = S.codigos.filter(x => x.codigo !== b.dataset.c); render(); break;
       }
       case "cerrarAsis": {
@@ -1464,7 +1494,7 @@ async function onClick(e) {
         if (volver) { S.materia = S.materias.find(m => m.id === volver); S.view = "planilla"; S.inas = await cargarInas(S.materia.cursoId); }
         render(); break;
       }
-      case "todosP": if (marcarTodosDia(b.dataset.f)) renderQuieto(); break;
+      case "todosP": if (await marcarTodosDia(b.dataset.f)) renderQuieto(); break;
       case "marcarDia": {
         const f = S.asis.dia, ym = mesDe(f), doc = docMes(ym), aid = b.dataset.a, k = b.dataset.k, mm = (doc.marcas[aid] ||= {});
         const quedaJ = mm[f] !== k && k === "J";
@@ -1646,7 +1676,7 @@ app.addEventListener("change", e => {
 app.addEventListener("change", async e => {
   const sel = e.target.closest?.("select[data-rol]"); if (!sel) return;
   const p = S.profes.find(x => x.id === sel.dataset.rol), antes = p.rol || "profesor", rol = sel.value;
-  if (!confirm(`¿Cambiar a ${nomProfe(p)} de ${ROLES[antes]} a ${ROLES[rol]}?`)) { sel.value = antes; return; }
+  if (!(await confirmar(`¿Cambiar a ${nomProfe(p)} de ${ROLES[antes]} a ${ROLES[rol]}?`))) { sel.value = antes; return; }
   try { await api.setRol(p.id, rol); p.rol = rol; toast(`${nomProfe(p)} ahora es ${ROLES[rol]}.`); render(); }
   catch (err) { sel.value = antes; toast(errAuth(err), true); }
 });
