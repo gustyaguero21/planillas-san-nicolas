@@ -220,6 +220,9 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+.codigo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.05rem;letter-spacing:.14em;color:var(--azul);background:var(--celeste);padding:2px 8px;border-radius:6px}
+.est{font-size:.78rem;font-weight:700;border-radius:10px;padding:1px 8px}.est.on{background:#dcfce7;color:#15803d}.est.off{background:#f1f5f9;color:#64748b}
+button:disabled{opacity:.45;cursor:not-allowed}
 .mat p.vinc{font-size:.78rem;color:var(--verde2);margin:-6px 0 10px;font-weight:600}
 table.asis button.obs{position:absolute;top:0;right:0;width:14px;height:14px;padding:0;border:none;border-radius:0;background:linear-gradient(225deg,#cbd5e1 50%,transparent 50%);cursor:pointer}
 table.asis button.obs.tiene{background:linear-gradient(225deg,#c2410c 50%,transparent 50%)}
@@ -273,7 +276,7 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
-const VERSION = "1.7";
+const VERSION = "1.9";
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
@@ -323,7 +326,16 @@ function demoApi() {
   return {
     onAuth(f) { cb = f; f(user); },
     async login(email) { entrar(email); },
-    async register(email, pass, perfil) { mem.perfil = { ...perfil, email }; write(); entrar(email); return {}; },
+    async register(email, pass, perfil) {
+      const c = (mem.codigos || {})[perfil.codigo];
+      if (Object.keys(mem.codigos || {}).length && !c) throw new Error("Database error saving new user");
+      if (c) c.usos = (c.usos || 0) + 1;
+      const { codigo, ...p } = perfil; mem.perfil = { ...p, email, rol: c?.rol || mem.perfil?.rol }; write(); entrar(email); return {};
+    },
+    async validarCodigo(cod) { const c = (mem.codigos || {})[String(cod || "").trim().toUpperCase()]; return c && c.activo !== false ? c.rol : (Object.keys(mem.codigos || {}).length ? null : "profesor"); },
+    async codigos() { return Object.entries(mem.codigos || {}).map(([codigo, c]) => ({ ...c, codigo })); },
+    async guardarCodigo(c) { const { codigo, ...r } = c; (mem.codigos ||= {})[codigo] = { ...(mem.codigos[codigo] || {}), ...r }; write(); },
+    async borrarCodigo(cod) { delete (mem.codigos || {})[cod]; write(); },
     async reset() {}, async nuevaClave() {},
     async logout() { user = null; try { sessionStorage.removeItem(K + "_u"); } catch {} cb(null); },
     async perfil() { return yo(); },
@@ -331,7 +343,16 @@ function demoApi() {
     async profesores() { return [yo(), ...Object.values(mem.profesExtra || {})]; },
     async setRol(id, rol) { const p = (mem.profesExtra || {})[id]; if (p) { p.rol = rol; write(); } },
     async list(t) { try { mem = JSON.parse(localStorage.getItem(K)) || mem; } catch {} return Object.entries(col(t)).map(([id, d]) => ({ ...structuredClone(d), id })); },
-    async guardar(t, o) { const { id, ...rest } = o; col(t)[id] = structuredClone(rest); write(); },
+    async guardar(t, o) {
+      const { id, ...rest } = o; col(t)[id] = structuredClone(rest);
+      if (t === "libros") {  // igual que el trigger sincronizar_planilla de Supabase
+        const ms = col("materias"), k = Object.keys(ms).find(x => ms[x].libroId === id)
+          || Object.keys(ms).find(x => !ms[x].libroId && ms[x].cursoId === rest.cursoId && norm(ms[x].nombre) === norm(rest.espacio));
+        const base = { libroId: id, nombre: rest.espacio, cursoId: rest.cursoId, ciclo: rest.ciclo, profesores: [...(rest.profesores || [])] };
+        if (k) Object.assign(ms[k], base); else ms[nid()] = { ...base, columnas: [], notas: {}, bloqueos: {} };
+      }
+      write();
+    },
     async del(t, id) {
       delete col(t)[id];
       if (t === "libros") Object.entries(col("clases")).forEach(([k, c]) => { if (c.libroId === id) delete col("clases")[k]; });
@@ -372,6 +393,10 @@ async function supabaseApi() {
       return { confirmar: !d.session };
     },
     async reset(email) { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: urlVuelta() })); },
+    async validarCodigo(cod) { return ok(await sb.rpc("codigo_vigente", { cod })); },
+    async codigos() { return ok(await sb.from("codigos").select("*").order("creado", { ascending: false })); },
+    async guardarCodigo(c) { const { codigo, ...r } = c; const d = ok(await sb.from("codigos").update(r).eq("codigo", codigo).select("codigo")); if (!d.length) ok(await sb.from("codigos").insert(c)); },
+    async borrarCodigo(cod) { ok(await sb.from("codigos").delete().eq("codigo", cod)); },
     async nuevaClave(p) { ok(await sb.auth.updateUser({ password: p })); },
     async logout() { await sb.auth.signOut(); },
     async perfil() { return ok(await sb.from("profesores").select("*").eq("id", uid).maybeSingle()); },
@@ -507,6 +532,7 @@ document.getElementById("modal").addEventListener("click", e => { if (e.target.i
 function errAuth(e) {
   const m = (e?.message || "").toLowerCase();
   if (m.includes("invalid login")) return "Email o contraseña incorrectos.";
+  if (m.includes("database error saving new user") || m.includes("código de invitación")) return "El código de invitación no es válido, venció o ya se usó. Pedile uno nuevo a la administración.";
   if (m.includes("email not confirmed")) return "Todavía no confirmaste tu email. Revisá tu correo (y la carpeta de spam).";
   if (m.includes("already registered") || m.includes("already been registered")) return "Ya existe una cuenta con ese email.";
   if (m.includes("password should be") || m.includes("weak")) return "La contraseña debe tener al menos 6 caracteres.";
@@ -553,8 +579,9 @@ function calcular(m, aid) {
 // =====================================================================
 //  ESTADO Y VISTAS
 // =====================================================================
-const S = { user: null, perfil: null, admin: false, superadmin: false, preceptor: false, asis: null, inas: {}, view: "materias", cursos: [], materias: [], libros: [], profes: [],
-  cursoSel: null, materia: null, libro: null, clases: [], cuatri: 1, tabLogin: "entrar", filtro: "", recuperar: false };
+const codigoURL = (new URLSearchParams(location.search).get("codigo") || "").trim().toUpperCase();
+const S = { user: null, perfil: null, codigos: [], admin: false, superadmin: false, preceptor: false, asis: null, inas: {}, view: "materias", cursos: [], materias: [], libros: [], profes: [],
+  cursoSel: null, materia: null, libro: null, clases: [], cuatri: 1, tabLogin: codigoURL ? "registro" : "entrar", filtro: "", recuperar: false };
 let api, guardarTimer = null;
 const timersClase = {}, timersAsis = {};
 const nombreProfe = () => { const p = S.perfil || S.user?.meta || {}; return [p.nombre, p.apellido].filter(Boolean).join(" ") || S.user?.email || ""; };
@@ -590,6 +617,7 @@ function renderLogin(aviso) {
     ${REGLAS.permitirRegistro ? `<div class="tabs"><button class="${reg ? "" : "act"}" data-act="tab" data-t="entrar">Ingresar</button><button class="${reg ? "act" : ""}" data-act="tab" data-t="registro">Crear cuenta</button></div>` : ""}
     ${aviso ? `<div class="okmsg">${aviso}</div>` : reg ? `
     <form data-form="registro">
+      <label>Código de invitación<input name="codigo" required autocomplete="off" value="${esc(codigoURL)}" placeholder="Te lo da la administración del colegio" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></label>
       <div class="dos-campos"><label>Nombre<input name="nombre" required autocomplete="given-name"></label>
       <label>Apellido<input name="apellido" required autocomplete="family-name"></label></div>
       <div class="dos-campos"><label>DNI<input name="dni" required inputmode="numeric" pattern="[0-9.]{7,10}" title="Solo números"></label>
@@ -884,12 +912,53 @@ function vistaProfes() {
     const nm = S.materias.filter(m => m.profesores?.includes(p.id)).length, nl = S.libros.filter(l => l.profesores?.includes(p.id)).length;
     return `<tr><td><b>${esc(nomProfe(p))}</b></td><td>${rolCelda(p)}</td><td>${esc(p.dni)}</td><td>${esc(p.email)}</td><td>${esc(p.telefono)}</td><td class="der">${nm}</td><td class="der">${nl}</td></tr>`;
   }).join("");
-  return `<h2>Usuarios registrados</h2>
-    <div class="card"><p class="muted" style="margin-top:0">Cada profesor crea su cuenta desde la página. Después, desde <b>Planillas de notas</b> o <b>Libros de temas</b>, tocá <b>Editar</b> para asignarle lo que corresponda.
+  return `${vistaCodigos()}<h2>Usuarios registrados</h2>
+    <div class="card"><p class="muted" style="margin-top:0">Cada persona crea su cuenta con un <b>código de invitación</b> y entra con el rol de ese código. Después, desde <b>Planillas de notas</b> o <b>Libros de temas</b>, tocá <b>Editar</b> para asignarle lo que corresponda.
     <br>En la columna <b>Rol</b> podés nombrar <b>Preceptores</b>: entran solo a <b>Asistencia</b>.
     ${S.superadmin ? ` Como <b>superadmin</b>, también podés nombrar <b>Administradores</b>: crean cursos, planillas y libros, y los asignan.` : ""}</p>
     <div style="overflow:auto"><table class="simple"><thead><tr><th>Apellido y nombre</th><th>Rol</th><th>DNI</th><th>Email</th><th>Teléfono</th><th class="der">Planillas</th><th class="der">Libros</th></tr></thead>
     <tbody>${filas || `<tr><td colspan="7" class="muted">Nadie se registró todavía.</td></tr>`}</tbody></table></div></div>`;
+}
+
+// ---------- Códigos de invitación (admins) ----------
+const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";   // sin letras/números que se confunden (O/0, I/1, L)
+const nuevoCodigo = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), n => ALFABETO[n % ALFABETO.length]).join("");
+const linkInvitacion = cod => `${urlVuelta()}?codigo=${cod}`;
+function estadoCodigo(c) {
+  if (!c.activo) return ["Desactivado", "off"];
+  if (c.vence && c.vence < hoy()) return ["Vencido", "off"];
+  if (c.usos_max && c.usos >= c.usos_max) return ["Agotado", "off"];
+  return ["Activo", "on"];
+}
+function vistaCodigos() {
+  const filas = S.codigos.map(c => {
+    const [est, k] = estadoCodigo(c);
+    return `<tr><td><span class="codigo">${esc(c.codigo)}</span>${c.descripcion ? `<br><small class="muted">${esc(c.descripcion)}</small>` : ""}</td>
+      <td>${ROLES[c.rol]}</td><td>${c.usos || 0}${c.usos_max ? ` / ${c.usos_max}` : ""}</td><td>${c.vence ? dm(c.vence) + "/" + c.vence.slice(0, 4) : "—"}</td>
+      <td><span class="est ${k}">${est}</span></td>
+      <td class="der"><button class="chico" data-act="copiarInv" data-c="${esc(c.codigo)}" ${k === "off" ? "disabled" : ""}>Copiar invitación</button>
+      <button class="chico" data-act="toggleCod" data-c="${esc(c.codigo)}">${c.activo ? "Desactivar" : "Activar"}</button>
+      <button class="chico peligro" data-act="borrarCod" data-c="${esc(c.codigo)}">Eliminar</button></td></tr>`;
+  }).join("");
+  return `<div class="cabecera"><h2>Códigos de invitación</h2><button class="pri" data-act="nuevoCod">+ Generar código</button></div>
+    <div class="card"><p class="muted" style="margin-top:0">Para crear una cuenta hace falta un código vigente. Compartí la invitación (trae el código cargado) solo con el personal del colegio.
+    Si un código se filtra, <b>desactivalo</b>: las cuentas ya creadas siguen funcionando.</p>
+    <div style="overflow:auto"><table class="simple"><thead><tr><th>Código</th><th>Da el rol</th><th>Usos</th><th>Vence</th><th>Estado</th><th></th></tr></thead>
+    <tbody>${filas || `<tr><td colspan="6" class="muted">Todavía no generaste códigos. Sin un código nadie puede crear cuenta.</td></tr>`}</tbody></table></div></div>`;
+}
+function modalCodigo() {
+  openModal(`<h3>Generar código de invitación</h3><form data-form="codigo">
+    <div class="dos-campos"><label>Da el rol<select name="rol"><option value="profesor">Profesor</option><option value="preceptor">Preceptor</option></select></label>
+    <label>Usos máximos (opcional)<input name="usos_max" type="number" min="1" placeholder="Sin límite"></label></div>
+    <div class="dos-campos"><label>Vence el (opcional)<input name="vence" type="date"></label>
+    <label>Descripción (opcional)<input name="descripcion" maxlength="60" placeholder="Ej: Docentes 2027"></label></div>
+    <div class="acc"><button class="pri" type="submit">Generar</button><button type="button" data-act="cerrar">Cancelar</button></div></form>`);
+}
+async function copiarInvitacion(cod) {
+  const c = S.codigos.find(x => x.codigo === cod);
+  const txt = `Te invito al sistema escolar del ${COLEGIO}.\nCreá tu cuenta acá: ${linkInvitacion(cod)}\nCódigo de invitación: ${cod}${c?.rol === "preceptor" ? " (preceptor)" : ""}`;
+  try { await navigator.clipboard.writeText(txt); toast("Invitación copiada. Pegala en WhatsApp o en un mail."); }
+  catch { openModal(`<h3>Invitación</h3><p class="muted">Copiá este texto:</p><textarea rows="5" readonly onfocus="this.select()">${esc(txt)}</textarea><div class="acc"><button class="pri" data-act="cerrar">Listo</button></div>`); }
 }
 
 // ---------- Cursos y alumnos (admin) ----------
@@ -1058,30 +1127,13 @@ async function cargarTodo() {
   const [cursos, materias, libros, profes] = await Promise.all([api.list("cursos"), api.list("materias"), api.list("libros"), api.profesores()]);
   const mio = x => S.admin || (x.profesores || []).includes(S.user.uid);
   S.cursos = cursos; S.profes = profes || [];
+  S.codigos = S.admin ? await api.codigos().catch(() => []) : [];
   S.materias = materias.filter(mio); S.libros = S.preceptor ? libros : libros.filter(mio);
   S.materias.forEach(m => { m.columnas ||= []; m.notas ||= {}; m.bloqueos ||= {}; m.profesores ||= []; });
   S.libros.forEach(l => { l.profesores ||= []; });
   S.cursos.forEach(c => { c.alumnos ||= []; });
-  if (S.admin) {
-    try { await sincronizarPlanillas(); } catch (err) { toast("No se pudieron sincronizar las planillas: " + errAuth(err), true); }
-  }
 }
-// Cada libro de temas tiene su planilla de notas con los mismos docentes (la crea o la actualiza)
-const mismos = (a = [], b = []) => a.length === b.length && a.every(x => b.includes(x));
-async function sincronizarPlanillas() {
-  if (!S.admin) return 0;
-  let n = 0;
-  for (const l of S.libros) {
-    let m = S.materias.find(x => x.libroId === l.id)
-      || S.materias.find(x => !x.libroId && x.cursoId === l.cursoId && norm(x.nombre) === norm(l.espacio));   // planilla vieja del mismo espacio y curso
-    const quiero = { libroId: l.id, nombre: l.espacio, cursoId: l.cursoId, ciclo: +l.ciclo, profesores: [...(l.profesores || [])] };
-    if (!m) { m = { id: nid(), ...quiero, columnas: [], notas: {}, bloqueos: {} }; S.materias.push(m); }
-    else if (m.libroId === l.id && m.nombre === quiero.nombre && m.cursoId === quiero.cursoId && +m.ciclo === quiero.ciclo && mismos(m.profesores, quiero.profesores)) continue;
-    else Object.assign(m, quiero);
-    await api.guardar("materias", m, true); n++;
-  }
-  return n;
-}
+// La planilla de notas de cada libro de temas la crea y actualiza Supabase (ver supabase.sql: sincronizar_planilla)
 const cursoActual = () => S.cursos.find(c => c.id === S.cursoSel);
 const guardarCurso = c => api.guardar("cursos", c).catch(e => toast("No se pudo guardar: " + errAuth(e), true));
 
@@ -1209,6 +1261,16 @@ async function onClick(e) {
       case "verAsis": { const m = S.materia; await guardarMateria(true); await abrirAsistencia(m.cursoId, m.id); break; }
       case "mesAsis": S.asis.mes = b.dataset.m; render(); break;
       case "motivo": modalMotivo(b.dataset.a, b.dataset.f); break;
+      case "nuevoCod": modalCodigo(); break;
+      case "copiarInv": await copiarInvitacion(b.dataset.c); break;
+      case "toggleCod": {
+        const c = S.codigos.find(x => x.codigo === b.dataset.c); c.activo = !c.activo;
+        await api.guardarCodigo({ codigo: c.codigo, activo: c.activo }); render(); toast(c.activo ? "Código activado." : "Código desactivado: ya no sirve para crear cuentas."); break;
+      }
+      case "borrarCod": {
+        if (!confirm(`¿Eliminar el código ${b.dataset.c}? Las cuentas creadas con él siguen funcionando.`)) return;
+        await api.borrarCodigo(b.dataset.c); S.codigos = S.codigos.filter(x => x.codigo !== b.dataset.c); render(); break;
+      }
       case "cerrarAsis": {
         const volver = S.asis?.volver; S.asis = null;
         if (volver) { S.materia = S.materias.find(m => m.id === volver); S.view = "planilla"; S.inas = await cargarInas(S.materia.cursoId); }
@@ -1238,7 +1300,9 @@ document.addEventListener("submit", async e => {
       case "registro": {
         const err = document.getElementById("loginErr"); err.textContent = "";
         if (v.pass !== v.pass2) { err.textContent = "Las contraseñas no coinciden."; return; }
-        const perfil = { nombre: v.nombre.trim(), apellido: v.apellido.trim(), dni: v.dni.replace(/\D/g, ""), telefono: v.telefono.trim() };
+        const codigo = v.codigo.trim().toUpperCase();
+        if (!(await api.validarCodigo(codigo))) { err.textContent = "El código de invitación no es válido, venció o ya se usó. Pedile uno nuevo a la administración."; return; }
+        const perfil = { nombre: v.nombre.trim(), apellido: v.apellido.trim(), dni: v.dni.replace(/\D/g, ""), telefono: v.telefono.trim(), codigo };
         const r = await api.register(v.email.trim(), v.pass, perfil);
         if (r?.confirmar) { S.tabLogin = "entrar"; renderLogin(`<b>¡Cuenta creada!</b><br>Te enviamos un email a <b>${esc(v.email.trim())}</b>. Abrí el enlace para confirmarla y después ingresá.<br><br><button type="button" class="link" data-act="tab" data-t="entrar">Ir a ingresar</button>`); }
         break;
@@ -1275,9 +1339,14 @@ document.addEventListener("submit", async e => {
           const l = { id: nid(), ...datos }; await api.guardar("libros", l, true); S.libros.push(l); toast("Libro de temas creado.");
         }
         closeModal();
-        try { const n = await sincronizarPlanillas(); if (n) toast("Libro guardado. Planilla de notas creada/actualizada con los mismos docentes."); }
-        catch (err) { toast("El libro se guardó, pero no se pudo crear la planilla de notas: " + errAuth(err), true); }
+        try { await cargarTodo(); } catch {}
+        toast("Libro guardado. La planilla de notas quedó asignada a los mismos docentes.");
         render(); break;
+      }
+      case "codigo": {
+        const c = { codigo: nuevoCodigo(), rol: v.rol, usos_max: v.usos_max ? +v.usos_max : null, vence: v.vence || null, descripcion: v.descripcion.trim() || null, activo: true, usos: 0 };
+        await api.guardarCodigo(c); S.codigos.unshift(c); closeModal(); render();
+        toast(`Código ${c.codigo} generado. Tocá "Copiar invitación" para compartirlo.`); break;
       }
       case "motivo": {
         const aid = f.dataset.a, dia = f.dataset.f, doc = docMes(S.asis.mes), txt = v.motivo.trim();
