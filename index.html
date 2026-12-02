@@ -254,6 +254,7 @@ body{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
 .fondo .pie{background:transparent;border:none;color:rgba(255,255,255,.85);backdrop-filter:none}
 #toast{bottom:48px!important}
 @media(max-width:640px){.pie-der{display:none}button[data-act="imprimir"]{display:none!important}}
+@media(pointer:coarse),(hover:none){button[data-act="imprimir"]{display:none!important}}
 @media print{.pie{position:static;background:none;border:none;padding:6px 0;font-size:7pt}body{padding-bottom:0}}
 tr.pausado td{color:#94a3b8}
 small.pausa{background:#f1f5f9;color:#64748b;border-radius:8px;padding:0 6px}
@@ -365,6 +366,8 @@ const SUPABASE = {
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
 const AUTOR = "Gustavo Aguero Ferrari MCC";
+// Celulares y tablets: sin botón Imprimir (en algunos navegadores de Android cierra la página)
+const ES_TACTIL = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches || window.innerWidth <= 760;
 const PIE = () => `<footer class="pie">© ${new Date().getFullYear()} ${AUTOR}<span class="pie-der"> · Todos los derechos reservados</span></footer>`;
 
 const REGLAS = {
@@ -895,7 +898,7 @@ function vistaLibro() {
     <button data-act="ir" data-v="libros">← Libros de temas</button>
     ${ed ? `<button class="pri" data-act="nuevaClase">+ Agregar clase</button>
     <button data-act="nuevaClase" data-mismo="1" title="Otra clase con la misma fecha (módulo doble)">+ Misma fecha</button>` : `<span class="sololect">Solo lectura</span>`}
-    <button data-act="imprimir">Imprimir</button>
+    ${ES_TACTIL ? "" : `<button data-act="imprimir">Imprimir</button>`}
     <span class="sp"></span><span id="estado"></span>
   </div>
   <div class="lt-wrap">
@@ -1020,7 +1023,7 @@ function vistaAsistencia() {
   <div class="toolbar noprint">
     <button data-act="cerrarAsis">${S.asis.volver ? "← Volver a la planilla" : "← Cursos"}</button>
     <span class="titulo">Asistencia · ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</span>${sw}
-    <button data-act="imprimir">Imprimir</button>
+    ${ES_TACTIL ? "" : `<button data-act="imprimir">Imprimir</button>`}
     <span class="sp"></span><span id="estado"></span>
   </div>
   <h3 class="soloprint">${esc(COLEGIO)} ${esc(COLEGIO_CODIGO)} · Asistencia ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</h3>
@@ -1417,7 +1420,7 @@ async function onClick(e) {
         clearTimeout(timersClase[id]); delete timersClase[id];
         await api.delClase(id); S.clases = S.clases.filter(x => x.id !== id); render(); estado("✓ Guardado"); break;
       }
-      case "imprimir": window.print(); break;
+      case "imprimir": if (!ES_TACTIL) window.print(); break;
       // cursos
       case "selCurso": S.cursoSel = id; render(); break;
       case "editCurso": {
