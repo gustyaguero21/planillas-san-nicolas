@@ -1,8 +1,17 @@
 <!DOCTYPE html>
+<!--
+  Sistema escolar · Colegio San Nicolás
+  © 2026 Gustavo Aguero Ferrari MCC. Todos los derechos reservados.
+  Prohibida su copia, modificación o distribución total o parcial sin autorización escrita del autor.
+-->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Gustavo Aguero Ferrari MCC">
+<meta name="copyright" content="© 2026 Gustavo Aguero Ferrari MCC. Todos los derechos reservados.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tawsjxtgbdraqdqucmtp.supabase.co wss://tawsjxtgbdraqdqucmtp.supabase.co; font-src 'self'; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Colegio San Nicolás · Sistema escolar</title>
 <link rel="icon" id="favicon">
 <style>
@@ -231,6 +240,10 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+.pie{text-align:center;font-size:.75rem;color:#94a3b8;padding:18px 12px 22px}
+.fondo{flex-direction:column}
+.fondo .pie{color:rgba(255,255,255,.85)}
+@media print{.pie{padding:6px 0;font-size:7pt}}
 tr.pausado td{color:#94a3b8}
 small.pausa{background:#f1f5f9;color:#64748b;border-radius:8px;padding:0 6px}
 td.nowrap{white-space:nowrap}
@@ -339,7 +352,8 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
-const VERSION = "2.1.1";
+const AUTOR = "Gustavo Aguero Ferrari MCC";
+const PIE = () => `<footer class="pie">© ${new Date().getFullYear()} ${AUTOR} · Todos los derechos reservados</footer>`;
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
@@ -399,7 +413,7 @@ function demoApi() {
     async codigos() { return Object.entries(mem.codigos || {}).map(([codigo, c]) => ({ ...c, codigo })); },
     async guardarCodigo(c) { const { codigo, ...r } = c; (mem.codigos ||= {})[codigo] = { ...(mem.codigos[codigo] || {}), ...r }; write(); },
     async borrarCodigo(cod) { delete (mem.codigos || {})[cod]; write(); },
-    async reset() {}, async nuevaClave() {},
+    async reset() {}, async nuevaClave(p) { if (!p || p.length < 6) throw new Error("Password should be at least 6 characters."); },
     async logout() { user = null; try { sessionStorage.removeItem(K + "_u"); } catch {} cb(null); },
     async perfil() { return yo(); },
     async guardarPerfil(p) { mem.perfil = { ...mem.perfil, ...p }; write(); },
@@ -457,7 +471,7 @@ async function supabaseApi() {
       const d = ok(await sb.auth.signUp({ email, password: pass, options: { data: perfil, emailRedirectTo: urlVuelta() } }));
       return { confirmar: !d.session };
     },
-    async reset(email) { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: urlVuelta() })); },
+    async reset(email) { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: urlVuelta() + "?recuperar=1" })); },
     async validarCodigo(cod) { return ok(await sb.rpc("codigo_vigente", { cod })); },
     async codigos() { return ok(await sb.from("codigos").select("*").order("creado", { ascending: false })); },
     async guardarCodigo(c) { const { codigo, ...r } = c; const d = ok(await sb.from("codigos").update(r).eq("codigo", codigo).select("codigo")); if (!d.length) ok(await sb.from("codigos").insert(c)); },
@@ -604,7 +618,12 @@ function errAuth(e) {
   if (m.includes("database error saving new user") || m.includes("código de invitación")) return "Supabase no dejó crear la cuenta con ese código. Avisale a la administración (puede faltar actualizar la base con supabase.sql).";
   if (m.includes("email not confirmed")) return "Todavía no confirmaste tu email. Revisá tu correo (y la carpeta de spam).";
   if (m.includes("already registered") || m.includes("already been registered")) return "Ya existe una cuenta con ese email.";
-  if (m.includes("password should be") || m.includes("weak")) return "La contraseña debe tener al menos 6 caracteres.";
+  if (m.includes("different from the old") || m.includes("same_password")) return "La nueva contraseña tiene que ser distinta de la anterior.";
+  if (m.includes("known to be weak") || m.includes("pwned") || m.includes("easy to guess")) return "Esa contraseña es muy común o apareció en filtraciones de internet. Elegí otra más difícil.";
+  if (m.includes("should contain")) return "La contraseña tiene que combinar minúsculas, mayúsculas, números y símbolos (lo exige la configuración de Supabase).";
+  if (m.includes("reauthentication") || m.includes("recent login") || m.includes("nonce")) return "Por seguridad hay que volver a iniciar sesión: tocá Salir, entrá de nuevo y cambiá la contraseña enseguida.";
+  if (m.includes("at least") && m.includes("characters")) return "La contraseña debe tener al menos 6 caracteres.";
+  if (m.includes("auth session missing") || m.includes("session_not_found")) return "El enlace para cambiar la contraseña venció. Pedí uno nuevo desde «¿Olvidaste tu contraseña?».";
   if (m.includes("invalid") && m.includes("email")) return "El email no es válido.";
   if (m.includes("rate limit") || m.includes("too many")) return "Demasiados intentos. Probá de nuevo en unos minutos.";
   if (m.includes("superadmin") || m.includes("no tenés permiso")) return e.message;
@@ -648,9 +667,10 @@ function calcular(m, aid) {
 // =====================================================================
 //  ESTADO Y VISTAS
 // =====================================================================
-const codigoURL = (new URLSearchParams(location.search).get("codigo") || "").trim().toUpperCase();
+const codigoURL = (new URLSearchParams(location.search).get("codigo") || "").trim().toUpperCase().slice(0, 12);
+const RECUPERANDO = new URLSearchParams(location.search).has("recuperar") || /type=recovery/.test(location.hash);
 const S = { user: null, perfil: null, codigos: [], admin: false, superadmin: false, preceptor: false, asis: null, inas: {}, view: "materias", cursos: [], materias: [], libros: [], profes: [],
-  cursoSel: null, materia: null, libro: null, clases: [], cuatri: 1, tabLogin: codigoURL ? "registro" : "entrar", filtro: "", recuperar: false };
+  cursoSel: null, materia: null, libro: null, clases: [], cuatri: 1, tabLogin: codigoURL ? "registro" : "entrar", filtro: "", recuperar: RECUPERANDO };
 let api, guardarTimer = null;
 const timersClase = {}, timersAsis = {};
 const nombreProfe = () => { const p = S.perfil || S.user?.meta || {}; return [p.nombre, p.apellido].filter(Boolean).join(" ") || S.user?.email || ""; };
@@ -669,11 +689,11 @@ function render() {
   const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia };
   const body = vistas[S.view]();
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
-    <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar · v${VERSION}</small></span></span>
+    <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "<span class='nm'>Prof. </span>"}<span class="nm">${esc(nombreProfe())}</span><small>${esc(S.user.email)}</small></span></button>
       <button class="salir" data-act="salir">Salir</button></header>
-    <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}">${body}</main>`;
+    <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}">${body}</main>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
 }
 
@@ -681,19 +701,19 @@ function renderLogin(aviso) {
   const reg = S.tabLogin === "registro" && REGLAS.permitirRegistro;
   app.innerHTML = `<div class="fondo"><div class="login card">
     <img class="logo" src="${LOGO}" alt="Logo ${COLEGIO}">
-    <h1>${COLEGIO}</h1><p class="sub">Sistema escolar · Profesores <small style="font-weight:400;color:#94a3b8">v${VERSION}</small></p>
+    <h1>${COLEGIO}</h1><p class="sub">Sistema escolar · Profesores</p>
     ${DEMO ? `<div class="demo"><b>Modo demo:</b> sin conexión a Supabase. Los datos quedan solo en este navegador.</div>` : ""}
     ${REGLAS.permitirRegistro ? `<div class="tabs"><button class="${reg ? "" : "act"}" data-act="tab" data-t="entrar">Ingresar</button><button class="${reg ? "act" : ""}" data-act="tab" data-t="registro">Crear cuenta</button></div>` : ""}
     ${aviso ? `<div class="okmsg">${aviso}</div>` : reg ? `
     <form data-form="registro">
-      <label>Código de invitación<input name="codigo" required autocomplete="off" value="${esc(codigoURL)}" placeholder="Te lo da la administración del colegio" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></label>
-      <div class="dos-campos"><label>Nombre<input name="nombre" required autocomplete="given-name"></label>
-      <label>Apellido<input name="apellido" required autocomplete="family-name"></label></div>
+      <label>Código de invitación<input name="codigo" required autocomplete="off" maxlength="12" value="${esc(codigoURL)}" placeholder="Te lo da la administración del colegio" style="text-transform:uppercase;letter-spacing:.12em;font-weight:700"></label>
+      <div class="dos-campos"><label>Nombre<input name="nombre" required autocomplete="given-name" maxlength="80"></label>
+      <label>Apellido<input name="apellido" required autocomplete="family-name" maxlength="80"></label></div>
       <div class="dos-campos"><label>DNI<input name="dni" required inputmode="numeric" pattern="[0-9.]{7,10}" title="Solo números"></label>
-      <label>Teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel"></label></div>
-      <label>Email<input name="email" type="email" required autocomplete="email"></label>
-      <div class="dos-campos"><label>Contraseña<input name="pass" type="password" required minlength="6" autocomplete="new-password"></label>
-      <label>Repetir contraseña<input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label></div>
+      <label>Teléfono (opcional)<input name="telefono" type="tel" autocomplete="tel" maxlength="30"></label></div>
+      <label>Email<input name="email" type="email" required autocomplete="email" maxlength="254"></label>
+      <div class="dos-campos"><label>Contraseña<input name="pass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+      <label>Repetir contraseña<input name="pass2" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label></div>
       <div class="acc"><button class="pri" type="submit">Crear mi cuenta</button></div>
       <p class="err" id="loginErr"></p>
     </form>` : `
@@ -704,7 +724,7 @@ function renderLogin(aviso) {
       <p class="err" id="loginErr"></p>
       ${DEMO ? "" : `<button type="button" class="link" data-act="olvide">¿Olvidaste tu contraseña?</button>`}
     </form>`}
-  </div></div>`;
+  </div>${PIE()}</div>`;
 }
 
 function modalPerfil() {
@@ -716,13 +736,28 @@ function modalPerfil() {
     <label>Teléfono<input name="telefono" value="${esc(p.telefono)}"></label></div>
     <label>Email<input value="${esc(S.user.email)}" disabled></label>
     <details><summary class="muted" style="cursor:pointer;margin-bottom:8px">Cambiar contraseña</summary>
-      <label>Nueva contraseña (dejala vacía para no cambiarla)<input name="pass" type="password" minlength="6" autocomplete="new-password"></label></details>
+      <label>Nueva contraseña (dejala vacía para no cambiarla)<input name="pass" type="password" minlength="6" maxlength="72" autocomplete="new-password"></label></details>
     <div class="acc"><button class="pri" type="submit">Guardar</button><button type="button" data-act="cerrar">Cancelar</button></div></form>`);
 }
+function renderNuevaClave() {
+  app.innerHTML = `<div class="fondo"><div class="login card">
+    <img class="logo" src="${LOGO}" alt="Logo ${COLEGIO}">
+    <h1>${COLEGIO}</h1><p class="sub">Elegí tu nueva contraseña</p>
+    <form data-form="nuevaClave">
+      <label>Cuenta<input value="${esc(S.user?.email)}" disabled></label>
+      <label>Nueva contraseña<input name="pass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+      <label>Repetir contraseña<input name="pass2" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+      <div class="acc"><button class="pri" type="submit">Guardar contraseña</button></div>
+      <p class="err" id="loginErr"></p>
+      <button type="button" class="link" data-act="cancelarRecup">Cancelar y salir</button>
+    </form></div>${PIE()}</div>`;
+  app.querySelector('input[name="pass"]')?.focus();
+}
+function limpiarURL() { try { history.replaceState(null, "", urlVuelta()); } catch {} }
 function modalNuevaClave() {
   openModal(`<h3>Elegí una nueva contraseña</h3><form data-form="nuevaClave">
-    <label>Nueva contraseña<input name="pass" type="password" required minlength="6" autocomplete="new-password"></label>
-    <label>Repetir contraseña<input name="pass2" type="password" required minlength="6" autocomplete="new-password"></label>
+    <label>Nueva contraseña<input name="pass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+    <label>Repetir contraseña<input name="pass2" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
     <div class="acc"><button class="pri" type="submit">Guardar contraseña</button></div></form>`);
 }
 
@@ -1288,6 +1323,7 @@ async function onClick(e) {
   try {
     switch (act) {
       case "tab": S.tabLogin = b.dataset.t; renderLogin(); break;
+      case "cancelarRecup": S.recuperar = false; limpiarURL(); await api.logout(); break;
       case "olvide": {
         const em = loginForm.email.value.trim();
         if (!em) { document.getElementById("loginErr").textContent = "Escribí tu email arriba y volvé a tocar el enlace."; return; }
@@ -1479,8 +1515,11 @@ document.addEventListener("submit", async e => {
         closeModal(); render(); toast("Perfil actualizado."); break;
       }
       case "nuevaClave": {
-        if (v.pass !== v.pass2) return toast("Las contraseñas no coinciden.", true);
-        await api.nuevaClave(v.pass); S.recuperar = false; closeModal(); toast("Contraseña actualizada."); break;
+        const le = document.getElementById("loginErr");
+        if (v.pass !== v.pass2) { if (le) le.textContent = "Las contraseñas no coinciden."; else toast("Las contraseñas no coinciden.", true); return; }
+        await api.nuevaClave(v.pass);
+        S.recuperar = false; limpiarURL(); closeModal(); toast("Contraseña actualizada.");
+        await entrarApp(); break;
       }
       case "materia": {
         const datos = { nombre: v.nombre.trim(), cursoId: v.cursoId, ciclo: +v.ciclo, profesores: profes };
@@ -1651,6 +1690,13 @@ try {
   api.onAuth(async u => {
     S.user = u;
     if (!u) { Object.assign(S, { materia: null, libro: null, perfil: null, admin: false, superadmin: false, preceptor: false, asis: null, cursos: [], materias: [], libros: [], profes: [], clases: [] }); return renderLogin(); }
+    if (S.recuperar) return renderNuevaClave();   // vino del mail "cambiar contraseña": primero elige la nueva
+    await entrarApp();
+  });
+} catch (err) {
+  app.innerHTML = `<div class="fondo"><div class="login card"><img class="logo" src="${LOGO}" alt=""><h1>No se pudo conectar</h1><p>Revisá tu conexión a internet o la configuración de Supabase.</p><p class="err">${esc(err.message)}</p></div>${PIE()}</div>`;
+}
+async function entrarApp() {
     app.innerHTML = `<p class="cargando">Cargando tus datos…</p>`;
     try {
       S.perfil = await api.perfil().catch(() => null);
@@ -1665,10 +1711,6 @@ try {
       await cargarTodo();
     } catch (err) { toast("Error al leer los datos: " + errAuth(err), true); }
     S.view = S.preceptor ? "asistencia" : "materias"; S.asis = null; render();
-    if (S.recuperar) modalNuevaClave();
-  });
-} catch (err) {
-  app.innerHTML = `<div class="fondo"><div class="login card"><img class="logo" src="${LOGO}" alt=""><h1>No se pudo conectar</h1><p>Revisá tu conexión a internet o la configuración de Supabase.</p><p class="err">${esc(err.message)}</p></div></div>`;
 }
 </script>
 </body>
