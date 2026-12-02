@@ -7,7 +7,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Gustavo Aguero Ferrari MCC">
 <meta name="copyright" content="© 2026 Gustavo Aguero Ferrari MCC. Todos los derechos reservados.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tawsjxtgbdraqdqucmtp.supabase.co wss://tawsjxtgbdraqdqucmtp.supabase.co; font-src 'self'; form-action 'self'; base-uri 'none'">
@@ -240,10 +240,12 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
-.pie{text-align:center;font-size:.75rem;color:#94a3b8;padding:18px 12px 22px}
-.fondo{flex-direction:column}
-.fondo .pie{color:rgba(255,255,255,.85)}
-@media print{.pie{padding:6px 0;font-size:7pt}}
+.pie{position:fixed;left:0;right:0;bottom:0;z-index:15;text-align:center;font-size:.72rem;color:#64748b;padding:6px 12px calc(6px + env(safe-area-inset-bottom));background:rgba(242,245,250,.96);border-top:1px solid #e2e8f0;backdrop-filter:blur(4px)}
+body{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+.fondo .pie{background:transparent;border:none;color:rgba(255,255,255,.85);backdrop-filter:none}
+#toast{bottom:48px!important}
+@media(max-width:640px){.pie-der{display:none}}
+@media print{.pie{position:static;background:none;border:none;padding:6px 0;font-size:7pt}body{padding-bottom:0}}
 tr.pausado td{color:#94a3b8}
 small.pausa{background:#f1f5f9;color:#64748b;border-radius:8px;padding:0 6px}
 td.nowrap{white-space:nowrap}
@@ -353,7 +355,7 @@ const SUPABASE = {
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
 const AUTOR = "Gustavo Aguero Ferrari MCC";
-const PIE = () => `<footer class="pie">© ${new Date().getFullYear()} ${AUTOR} · Todos los derechos reservados</footer>`;
+const PIE = () => `<footer class="pie">© ${new Date().getFullYear()} ${AUTOR}<span class="pie-der"> · Todos los derechos reservados</span></footer>`;
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
