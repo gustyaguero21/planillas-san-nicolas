@@ -225,6 +225,9 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+tr.pausado td{color:#94a3b8}
+small.pausa{background:#f1f5f9;color:#64748b;border-radius:8px;padding:0 6px}
+td.nowrap{white-space:nowrap}
 button.todosP.deshacer{color:#64748b}
 /* Asistencia: vista por día (celular) */
 .vista-sw{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
@@ -330,7 +333,7 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
-const VERSION = "2.0";
+const VERSION = "2.1";
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
@@ -395,6 +398,8 @@ function demoApi() {
     async perfil() { return yo(); },
     async guardarPerfil(p) { mem.perfil = { ...mem.perfil, ...p }; write(); },
     async profesores() { return [yo(), ...Object.values(mem.profesExtra || {})]; },
+    async pausarUsuario(uid, pausar) { const p = (mem.profesExtra || {})[uid]; if (p) { p.activo = !pausar; write(); } },
+    async eliminarUsuario(uid) { delete (mem.profesExtra || {})[uid]; ["materias", "libros"].forEach(t => Object.values(col(t)).forEach(x => { x.profesores = (x.profesores || []).filter(i => i !== uid); })); write(); },
     async setRol(id, rol) { const p = (mem.profesExtra || {})[id]; if (p) { p.rol = rol; write(); } },
     async list(t) { try { mem = JSON.parse(localStorage.getItem(K)) || mem; } catch {} return Object.entries(col(t)).map(([id, d]) => ({ ...structuredClone(d), id })); },
     async guardar(t, o) {
@@ -455,7 +460,9 @@ async function supabaseApi() {
     async logout() { await sb.auth.signOut(); },
     async perfil() { return ok(await sb.from("profesores").select("*").eq("id", uid).maybeSingle()); },
     async guardarPerfil(p) { ok(await sb.from("profesores").update(p).eq("id", uid)); await sb.auth.updateUser({ data: p }); },
-    async profesores() { return ok(await sb.from("profesores").select("id,nombre,apellido,dni,telefono,email,rol")); },
+    async profesores() { return ok(await sb.from("profesores").select("*")); },
+    async pausarUsuario(uid, pausar) { ok(await sb.rpc("pausar_usuario", { uid, pausar })); },
+    async eliminarUsuario(uid) { ok(await sb.rpc("eliminar_usuario", { uid })); },
     async setRol(id, rol) { const d = ok(await sb.from("profesores").update({ rol }).eq("id", id).select("id")); if (!d.length) throw new Error("Solo el superadmin puede cambiar roles"); },
     async list(t) { return ok(await sb.from(t).select("*")).map(r => ({ ...r.datos, id: r.id, ...(r.profesores ? { profesores: r.profesores } : {}) })); },
     // conAsignacion: solo al crear o editar desde "Nueva…/Editar". El autoguardado de notas no toca la asignación.
@@ -586,6 +593,8 @@ document.getElementById("modal").addEventListener("click", e => { if (e.target.i
 function errAuth(e) {
   const m = (e?.message || "").toLowerCase();
   if (m.includes("invalid login")) return "Email o contraseña incorrectos.";
+  if (m.includes("banned")) return "Tu cuenta está pausada. Consultá con la administración del colegio.";
+  if (m.includes("no tenés permiso para")) return e.message;
   if (m.includes("database error saving new user") || m.includes("código de invitación")) return "Supabase no dejó crear la cuenta con ese código. Avisale a la administración (puede faltar actualizar la base con supabase.sql).";
   if (m.includes("email not confirmed")) return "Todavía no confirmaste tu email. Revisá tu correo (y la carpeta de spam).";
   if (m.includes("already registered") || m.includes("already been registered")) return "Ya existe una cuenta con ese email.";
@@ -715,7 +724,7 @@ function modalNuevaClave() {
 const opcCursos = sel => S.cursos.slice().sort((a, b) => (b.ciclo - a.ciclo) || a.nombre.localeCompare(b.nombre, "es"))
   .map(c => `<option value="${c.id}" data-ciclo="${esc(c.ciclo)}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}</option>`).join("");
 const checksProfes = (sel = []) => S.profes.length
-  ? `<div class="checks">${ordenProfes().map(p => `<label class="chk"><input type="checkbox" name="profes" value="${p.id}" ${sel.includes(p.id) ? "checked" : ""}> ${esc(nomProfe(p))}${p.rol && p.rol !== "profesor" ? ` <small>(${ROLES[p.rol]?.toLowerCase() || p.rol})</small>` : ""}</label>`).join("")}</div>`
+  ? `<div class="checks">${ordenProfes().map(p => `<label class="chk"><input type="checkbox" name="profes" value="${p.id}" ${sel.includes(p.id) ? "checked" : ""}> ${esc(nomProfe(p))}${p.rol && p.rol !== "profesor" ? ` <small>(${ROLES[p.rol]?.toLowerCase() || p.rol})</small>` : ""}${p.activo === false ? ` <small class="pausa">pausado</small>` : ""}</label>`).join("")}</div>`
   : `<p class="muted">Todavía no hay profesores registrados.</p>`;
 const sinCursos = () => `<p class="muted">Primero creá un curso en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.</p>`;
 const buscador = (ph, total) => total ? `<div class="filtros"><input data-filtro="texto" placeholder="${ph}" value="${esc(S.filtro)}"></div>` : "";
@@ -1027,16 +1036,21 @@ function vistaProfes() {
     if (r === "superadmin" || p.id === S.user.uid || !opciones.includes(r)) return r === "profesor" ? "Profesor" : `<span class="badge">${ROLES[r]}</span>`;
     return `<select class="rol" data-rol="${p.id}">${opciones.map(k => `<option value="${k}" ${k === r ? "selected" : ""}>${ROLES[k]}</option>`).join("")}</select>`;
   };
+  const gestiona = p => p.id !== S.user.uid && p.rol !== "superadmin" && (S.superadmin || ["profesor", "preceptor"].includes(p.rol || "profesor"));
   const filas = ordenProfes().map(p => {
     const nm = S.materias.filter(m => m.profesores?.includes(p.id)).length, nl = S.libros.filter(l => l.profesores?.includes(p.id)).length;
-    return `<tr><td><b>${esc(nomProfe(p))}</b></td><td>${rolCelda(p)}</td><td>${esc(p.dni)}</td><td>${esc(p.email)}</td><td>${esc(p.telefono)}</td><td class="der">${nm}</td><td class="der">${nl}</td></tr>`;
+    const pausado = p.activo === false;
+    const acc = gestiona(p) ? `<button class="chico" data-act="pausarUsr" data-id="${p.id}">${pausado ? "Reactivar" : "Pausar"}</button>
+      <button class="chico peligro icono" data-act="eliminarUsr" data-id="${p.id}" title="Eliminar usuario" aria-label="Eliminar usuario"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : "";
+    return `<tr class="${pausado ? "pausado" : ""}"><td><b>${esc(nomProfe(p))}</b></td><td>${rolCelda(p)}</td><td><span class="est ${pausado ? "off" : "on"}">${pausado ? "Pausado" : "Activo"}</span></td><td>${esc(p.dni)}</td><td>${esc(p.email)}</td><td>${esc(p.telefono)}</td><td class="der">${nm}</td><td class="der">${nl}</td><td class="der nowrap">${acc}</td></tr>`;
   }).join("");
   return `${vistaCodigos()}<h2>Usuarios registrados</h2>
     <div class="card"><p class="muted" style="margin-top:0">Cada persona crea su cuenta con un <b>código de invitación</b> y entra con el rol de ese código. Después, desde <b>Planillas de notas</b> o <b>Libros de temas</b>, tocá <b>Editar</b> para asignarle lo que corresponda.
     <br>En la columna <b>Rol</b> podés nombrar <b>Preceptores</b>: entran solo a <b>Asistencia</b>.
-    ${S.superadmin ? ` Como <b>superadmin</b>, también podés nombrar <b>Administradores</b>: crean cursos, planillas y libros, y los asignan.` : ""}</p>
-    <div style="overflow:auto"><table class="simple"><thead><tr><th>Apellido y nombre</th><th>Rol</th><th>DNI</th><th>Email</th><th>Teléfono</th><th class="der">Planillas</th><th class="der">Libros</th></tr></thead>
-    <tbody>${filas || `<tr><td colspan="7" class="muted">Nadie se registró todavía.</td></tr>`}</tbody></table></div></div>`;
+    ${S.superadmin ? ` Como <b>superadmin</b>, también podés nombrar <b>Administradores</b>: crean cursos, planillas y libros, y los asignan.` : ""}
+    <br><b>Pausar</b> impide que la persona entre, sin borrar nada (se reactiva cuando quieras). <b>Eliminar</b> borra la cuenta y la saca de sus planillas y libros; las notas, temas y asistencia que cargó se conservan.</p>
+    <div style="overflow:auto"><table class="simple"><thead><tr><th>Apellido y nombre</th><th>Rol</th><th>Estado</th><th>DNI</th><th>Email</th><th>Teléfono</th><th class="der">Planillas</th><th class="der">Libros</th><th></th></tr></thead>
+    <tbody>${filas || `<tr><td colspan="9" class="muted">Nadie se registró todavía.</td></tr>`}</tbody></table></div></div>`;
 }
 
 // ---------- Códigos de invitación (admins) ----------
@@ -1381,6 +1395,17 @@ async function onClick(e) {
       case "mesAsis": S.asis.mes = b.dataset.m; S.asis.dia = diasHabiles(b.dataset.m)[0]?.f || S.asis.dia; render(); break;
       case "motivo": modalMotivo(b.dataset.a, b.dataset.f); break;
       case "nuevoCod": modalCodigo(); break;
+      case "pausarUsr": {
+        const p = S.profes.find(x => x.id === id), pausar = p.activo !== false;
+        if (!confirm(pausar ? `¿Pausar a ${nomProfe(p)}?\n\nNo va a poder entrar al sistema. Su cuenta y todo lo que cargó quedan guardados, y la podés reactivar cuando quieras.` : `¿Reactivar a ${nomProfe(p)}? Va a poder volver a entrar.`)) return;
+        await api.pausarUsuario(id, pausar); p.activo = !pausar; render();
+        toast(pausar ? `${nomProfe(p)} quedó pausado.` : `${nomProfe(p)} fue reactivado.`); break;
+      }
+      case "eliminarUsr": {
+        const p = S.profes.find(x => x.id === id);
+        if (!confirm(`¿Eliminar la cuenta de ${nomProfe(p)} (${p.email})?\n\nSe borra su usuario y se lo quita de las planillas y libros asignados. Las notas, temas y asistencia que cargó se conservan.\n\nNo se puede deshacer. Si solo querés que no entre por un tiempo, usá "Pausar".`)) return;
+        await api.eliminarUsuario(id); await cargarTodo(); render(); toast(`Se eliminó la cuenta de ${nomProfe(p)}.`); break;
+      }
       case "copiarInv": await copiarInvitacion(b.dataset.c); break;
       case "toggleCod": {
         const c = S.codigos.find(x => x.codigo === b.dataset.c); c.activo = !c.activo;
@@ -1623,6 +1648,11 @@ try {
     app.innerHTML = `<p class="cargando">Cargando tus datos…</p>`;
     try {
       S.perfil = await api.perfil().catch(() => null);
+      if (S.perfil && S.perfil.activo === false) {
+        await api.logout(); S.tabLogin = "entrar";
+        renderLogin("<b>Tu cuenta está pausada.</b><br>Consultá con la administración del colegio.");
+        return;
+      }
       S.superadmin = S.perfil?.rol === "superadmin";
       S.admin = S.superadmin || S.perfil?.rol === "admin";
       S.preceptor = S.perfil?.rol === "preceptor";
