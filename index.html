@@ -114,6 +114,11 @@ button.lock{border:none;background:none;padding:0 4px;font-size:.95rem}
 .modal-box .acc .sp{flex:1}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 #toast.show{opacity:1} #toast.err{background:var(--bad)}
+@media(max-width:1150px){
+  .top nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav button{white-space:nowrap}
+}
 @media(max-width:640px){
   .top{position:static;gap:8px;padding:8px 12px}
   .top .brand img{width:34px;height:34px}
@@ -124,7 +129,8 @@ button.lock{border:none;background:none;padding:0 4px;font-size:.95rem}
   .top .mail{font-size:.8rem}
   .top button.salir{padding:5px 10px}
   .top .brand{flex:1;min-width:0}
-  .top .brand>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.95rem}
+  .top .brand>span{display:none}          /* en celular: solo el logo */
+  .top .brand img{width:40px;height:40px}
   .top .mail .nm{display:none}
   .top button.perfil{padding:2px 4px}
   main{padding:12px}
@@ -333,7 +339,7 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
-const VERSION = "2.1";
+const VERSION = "2.1.1";
 
 const REGLAS = {
   aprobacion: 7,          // nota mínima de aprobación (verde ≥, rojo <)
