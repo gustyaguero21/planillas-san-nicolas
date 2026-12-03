@@ -10,10 +10,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Gustavo Aguero Ferrari MCC">
 <meta name="copyright" content="© 2026 Gustavo Aguero Ferrari MCC. Todos los derechos reservados.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tawsjxtgbdraqdqucmtp.supabase.co wss://tawsjxtgbdraqdqucmtp.supabase.co; font-src 'self'; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tawsjxtgbdraqdqucmtp.supabase.co wss://tawsjxtgbdraqdqucmtp.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Colegio San Nicolás · Sistema escolar</title>
 <link rel="icon" id="favicon">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#003794">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="San Nicolás">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
 :root{--azul:#003794;--azul2:#0b4fc0;--verde:#38aa30;--verde2:#2c8a26;--borde:#003794;--ok:#15803d;--bad:#dc2626;--gris:#e5e7eb;--celeste:#eaf1fc}
 *{box-sizing:border-box}
@@ -240,6 +247,15 @@ table.asis td.as-P,.chip.as-P{background:#dcfce7;color:#15803d}
 table.asis td.as-A,.chip.as-A{background:#fee2e2;color:#b91c1c}
 table.asis td.as-J,.chip.as-J{background:#ffedd5;color:#c2410c}
 table.asis td.d{position:relative}
+.instalar{position:fixed;left:10px;right:10px;bottom:calc(40px + env(safe-area-inset-bottom));z-index:16;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #cbd5e1;border-left:5px solid var(--verde);border-radius:12px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:520px;margin:0 auto}
+.instalar.hidden{display:none}
+.instalar img{width:38px;height:38px;object-fit:contain;flex:none}
+.inst-txt{flex:1;min-width:0;font-size:.85rem;line-height:1.3;color:#334155}
+.inst-txt>b{display:block;color:var(--azul);font-size:.92rem}
+.inst-txt svg{vertical-align:-3px;color:var(--azul2)}
+.instalar .pri{flex:none;padding:8px 14px}
+.inst-x{flex:none;border:none;background:none;color:#94a3b8;font-size:1.05rem;padding:4px 6px}
+@media print{.instalar{display:none!important}}
 .modal.conf{z-index:70}
 .conf-box{width:min(400px,92vw);text-align:center;padding:24px 22px 20px}
 .conf-box h3{font-size:1.05rem;margin:6px 0 8px;line-height:1.35}
@@ -345,6 +361,7 @@ table.asis select.as:disabled{cursor:default;opacity:1;-webkit-text-fill-color:c
 <body>
 <div id="app"><p class="cargando">Cargando…</p></div>
 <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
+<div id="instalar" class="instalar hidden" role="region" aria-label="Instalar la app"></div>
 <div id="conf" class="modal conf hidden" role="alertdialog" aria-modal="true"><div class="modal-box conf-box" id="conf-box"></div></div>
 <div id="toast"></div>
 
@@ -1716,6 +1733,34 @@ app.addEventListener("keydown", e => {
 });
 
 window.addEventListener("beforeunload", e => { if (guardarTimer || Object.keys(timersClase).length || Object.keys(timersAsis).length) e.preventDefault(); });
+
+// =====================================================================
+//  APP INSTALABLE (Android: botón "Instalar"; iPhone: instrucciones)
+// =====================================================================
+const ES_APP = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const ES_IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+let avisoInstalar = null;
+const avisoOculto = () => { try { return localStorage.getItem("sn_instalar_oculto") === "1"; } catch { return false; } };
+function pintarAvisoInstalar() {
+  const el = document.getElementById("instalar");
+  const mostrar = !ES_APP && ES_TACTIL && !avisoOculto() && (avisoInstalar || ES_IOS);
+  el.classList.toggle("hidden", !mostrar);
+  if (!mostrar) return;
+  const compartir = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Compartir"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>`;
+  el.innerHTML = `<img src="${LOGO}" alt=""><div class="inst-txt"><b>Instalá la app del colegio</b>
+    <span>${avisoInstalar ? "Queda en tu pantalla de inicio, como cualquier app." : `Tocá ${compartir} <b>Compartir</b> y después <b>«Agregar a inicio»</b>.`}</span></div>
+    ${avisoInstalar ? `<button class="pri" data-inst="si">Instalar</button>` : ""}<button class="inst-x" data-inst="no" aria-label="Cerrar">✕</button>`;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); avisoInstalar = e; pintarAvisoInstalar(); });
+window.addEventListener("appinstalled", () => { avisoInstalar = null; pintarAvisoInstalar(); toast("¡Listo! La app quedó instalada en tu pantalla de inicio."); });
+document.getElementById("instalar").addEventListener("click", async e => {
+  const b = e.target.closest("[data-inst]"); if (!b) return;
+  if (b.dataset.inst === "si" && avisoInstalar) { avisoInstalar.prompt(); try { await avisoInstalar.userChoice; } catch {} avisoInstalar = null; }
+  else { try { localStorage.setItem("sn_instalar_oculto", "1"); } catch {} }
+  pintarAvisoInstalar();
+});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+pintarAvisoInstalar();
 
 // =====================================================================
 //  INICIO
