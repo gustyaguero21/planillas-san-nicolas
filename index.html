@@ -304,6 +304,20 @@ small.pausa{background:#f1f5f9;color:#64748b;border-radius:8px;padding:0 6px}
 td.nowrap{white-space:nowrap}
 button.todosP.deshacer{color:#64748b}
 /* Asistencia: vista por día (celular) */
+.acc.turnos{display:flex;gap:8px}.acc.turnos button{flex:1}
+.asisc small.muted{display:block;margin-top:8px}
+button.pri.tarde{background:#4338ca;border-color:#4338ca}
+button.tarde-off{opacity:.55}
+.turno-sw button.act[data-t="T"]{background:#4338ca}
+.aviso-t{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:8px;padding:8px 12px;margin:0 0 10px;font-size:.88rem}
+.aviso-t .err-t{color:#b91c1c;font-weight:600}
+table.asis td.d.no{background:repeating-linear-gradient(135deg,#eef1f5 0 4px,#e2e7ee 4px 8px)}
+.grp-tag{display:inline-block;font-size:.65rem;font-weight:700;border-radius:4px;padding:0 4px;margin-left:4px;background:#e0e7ff;color:#3730a3;vertical-align:middle}
+.grp-tag.gI{background:#fae8ff;color:#86198f}.grp-tag.gx{background:#fee2e2;color:#b91c1c}
+.tarde-tab td,.tarde-tab th{text-align:center}.tarde-tab td:first-child,.tarde-tab th:first-child{text-align:left}
+.tarde-tab input{width:20px;height:20px;margin:0}
+.wrap-t{overflow-x:auto;margin-bottom:10px}
+select.sel-grupo{padding:4px 6px;font-size:.85rem;width:auto}
 .vista-sw{display:inline-flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden}
 .vista-sw button{border:none;border-radius:0;padding:6px 14px;font-weight:600}
 .vista-sw button.act{background:var(--azul);color:#fff}
@@ -401,6 +415,11 @@ html.osc .modal{background:rgba(0,0,0,.6)}
 html.osc .muted,html.osc .mat p,html.osc .lista small,html.osc #estado,html.osc .toolbar .titulo small,html.osc .cargando,html.osc .leyenda,html.osc .conf-txt,html.osc table.lt td.vacio{color:#94a3b8}
 html.osc .tabs,html.osc .checks{border-color:#2b3a55}
 html.osc .checks .chk{color:#e2e8f0}
+html.osc .aviso-t{background:#1e1b4b;border-color:#3730a3;color:#c7d2fe}
+html.osc .aviso-t .err-t{color:#fca5a5}
+html.osc table.asis td.d.no{background:repeating-linear-gradient(135deg,#1a2233 0 4px,#232d40 4px 8px)}
+html.osc .grp-tag{background:#312e81;color:#c7d2fe}html.osc .grp-tag.gI{background:#4a044e;color:#f5d0fe}html.osc .grp-tag.gx{background:#450a0a;color:#fca5a5}
+html.osc button.pri.tarde,html.osc .turno-sw button.act[data-t="T"]{background:#4f46e5;border-color:#4f46e5}
 html.osc .lista button.act{background:#1c2b4a}
 html.osc table.simple td,html.osc table.simple th{border-color:#1e293b}
 html.osc .okmsg{background:#0f2f1d;border-color:#166534;color:#86efac}
@@ -1067,25 +1086,50 @@ function guardarClase(c) {
 // ---------- Asistencia (admin y preceptores) ----------
 const ymd = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 const LETRA = ["D", "L", "M", "X", "J", "V", "S"];
+// Turnos: la mañana es de lunes a viernes; la tarde, solo los días que tenga configurados el curso
+// (curso.tarde = { B: [días], I: [días] }, con 1 = lunes … 5 = viernes) según el grupo del alumno.
+const GRUPOS = { B: "Bilingüe", I: "Intensivo" };
+const DIAS_SEM = [[1, "Lunes"], [2, "Martes"], [3, "Miércoles"], [4, "Jueves"], [5, "Viernes"]];
+const diasTarde = c => [...new Set([...(c?.tarde?.B || []), ...(c?.tarde?.I || [])])].sort();
+const tieneTarde = c => diasTarde(c).length > 0;
+const cursoAsis = () => S.cursos.find(x => x.id === S.asis?.cursoId);
+const diasTurno = () => S.asis?.turno === "T" ? diasTarde(cursoAsis()) : [1, 2, 3, 4, 5];
+const wDe = f => new Date(f + "T12:00").getDay();
+// ¿El alumno tiene clase ese día en el turno abierto? (sin grupo asignado: todos los días de la tarde)
+function viene(a, f) {
+  if (S.asis?.turno !== "T") return true;
+  const t = cursoAsis()?.tarde || {}, w = wDe(f);
+  return a.grupo && t[a.grupo]?.length ? t[a.grupo].includes(w) : diasTarde(cursoAsis()).includes(w);
+}
+const claveMes = ym => S.asis?.turno === "T" ? ym + "T" : ym;
+const nombreTurno = t => t === "T" ? "Tarde" : "Mañana";
 function diasHabiles(ym) {
-  const [y, m] = ym.split("-").map(Number), out = [], d = new Date(y, m - 1, 1);
-  while (d.getMonth() === m - 1) { const w = d.getDay(); if (w > 0 && w < 6) out.push({ f: ymd(y, m, d.getDate()), dia: d.getDate(), w }); d.setDate(d.getDate() + 1); }
+  const [y, m] = ym.split("-").map(Number), out = [], d = new Date(y, m - 1, 1), ok = diasTurno();
+  while (d.getMonth() === m - 1) { const w = d.getDay(); if (ok.includes(w)) out.push({ f: ymd(y, m, d.getDate()), dia: d.getDate(), w }); d.setDate(d.getDate() + 1); }
   return out;
 }
 const cursosAsistencia = () => S.admin || S.preceptor ? S.cursos
   : S.cursos.filter(c => [...S.materias, ...S.libros].some(x => x.cursoId === c.id));
-const docMes = ym => (S.asis.meses[ym] ||= { id: `${S.asis.cursoId}_${ym}`, cursoId: S.asis.cursoId, mes: ym, marcas: {}, obs: {} });
+const docMes = ym => { const k = claveMes(ym); return (S.asis.meses[k] ||= { id: `${S.asis.cursoId}_${k}`, cursoId: S.asis.cursoId, mes: k, marcas: {}, obs: {} }); };
+const marcasMes = ym => S.asis.meses[claveMes(ym)] || {};
+// Con mes: totales de ese mes en el turno abierto. Sin mes: todo el año, mañana y tarde juntas (cada turno cuenta 1).
 function contar(aid, ym) {
-  const c = { P: 0, A: 0, J: 0 }, meses = ym ? [S.asis.meses[ym]] : Object.values(S.asis.meses);
+  const c = { P: 0, A: 0, J: 0 }, meses = ym ? [S.asis.meses[claveMes(ym)]] : Object.values(S.asis.meses);
   meses.forEach(d => Object.values(d?.marcas?.[aid] || {}).forEach(v => { if (c[v] != null) c[v]++; }));
   return c;
 }
 const mesDe = f => f.slice(0, 7);
-const esHabil = f => { const w = new Date(f + "T12:00").getDay(); return w > 0 && w < 6; };
+const esHabil = f => diasTurno().includes(wDe(f));
 function moverDia(f, d) {
-  const x = new Date(f + "T12:00");
-  do { x.setDate(x.getDate() + d); } while (x.getDay() === 0 || x.getDay() === 6);
+  const x = new Date(f + "T12:00"), ok = diasTurno(); if (!ok.length) return f;
+  do { x.setDate(x.getDate() + d); } while (!ok.includes(x.getDay()));
   return ymd(x.getFullYear(), x.getMonth() + 1, x.getDate());
+}
+// Primer día de clase del turno a partir de f (o el mismo f si sirve), dentro del ciclo
+function diaTurnoDesde(f) {
+  if (esHabil(f) && diaValido(f)) return f;
+  const n = moverDia(f, 1); if (diaValido(n)) return n;
+  const p = moverDia(f, -1); return diaValido(p) ? p : f;
 }
 function diaValido(f) {
   const c = S.cursos.find(x => x.id === S.asis.cursoId);
@@ -1099,7 +1143,7 @@ function renderQuieto() {
 }
 // ✓ marca Presente a los que no tienen marca; si el día ya está completo, ofrece borrarlo (deshacer)
 async function marcarTodosDia(f) {
-  const ym = mesDe(f), doc = docMes(ym), al = S.cursos.find(c => c.id === S.asis.cursoId)?.alumnos || [];
+  const ym = mesDe(f), doc = docMes(ym), al = (S.cursos.find(c => c.id === S.asis.cursoId)?.alumnos || []).filter(a => viene(a, f));
   const sin = al.filter(a => !doc.marcas[a.id]?.[f]);
   if (sin.length) {
     sin.forEach(a => ((doc.marcas[a.id] ||= {})[f] = "P"));
@@ -1109,8 +1153,8 @@ async function marcarTodosDia(f) {
   al.forEach(a => { if (doc.marcas[a.id]) delete doc.marcas[a.id][f]; if (doc.obs?.[a.id]) delete doc.obs[a.id][f]; });
   guardarAsis(ym); toast(`Se borraron las marcas del ${dm(f)}.`); return true;
 }
-function vistaAsisDia(alumnos, edita) {
-  const f = S.asis.dia, doc = S.asis.meses[mesDe(f)] || {}, marcas = doc.marcas || {}, obs = doc.obs || {};
+function vistaAsisDia(todos, edita) {
+  const f = S.asis.dia, alumnos = todos.filter(a => viene(a, f)), doc = marcasMes(mesDe(f)), marcas = doc.marcas || {}, obs = doc.obs || {};
   const n = { P: 0, A: 0, J: 0, sin: 0 };
   alumnos.forEach(a => { const v = marcas[a.id]?.[f]; v ? n[v]++ : n.sin++; });
   const fecha = new Date(f + "T12:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase());
@@ -1118,7 +1162,7 @@ function vistaAsisDia(alumnos, edita) {
     const v = marcas[a.id]?.[f] || "", mot = v === "J" ? obs[a.id]?.[f] || "" : "", t = contar(a.id);
     return `<li class="ad-row ${v ? "m-" + v : ""}" data-a="${a.id}"><span class="ad-n">${i + 1}</span>
       <div class="ad-info"><b>${esc(nombreAl(a))}</b>
-        <small>${t.A ? `${t.A} falta${t.A > 1 ? "s" : ""}` : "Sin faltas"}${t.J ? ` · ${t.J} just.` : ""} en el año</small>
+        <small>${S.asis.turno === "T" && a.grupo ? GRUPOS[a.grupo] + " · " : ""}${t.A ? `${t.A} falta${t.A > 1 ? "s" : ""}` : "Sin faltas"}${t.J ? ` · ${t.J} just.` : ""} en el año</small>
         ${v === "J" && (mot || edita) ? `<button class="ad-mot${mot ? "" : " vacio"}" data-act="motivo" data-a="${a.id}" data-f="${f}">${mot ? "Motivo: " + esc(mot) : "+ Agregar motivo"}</button>` : ""}</div>
       <div class="ad-btns">${["P", "A", "J"].map(k => `<button class="ad-b b${k}${v === k ? " on" : ""}" data-act="marcarDia" data-a="${a.id}" data-k="${k}" aria-pressed="${v === k}" aria-label="${ESTADOS[k]}" ${edita ? "" : "disabled"}>${k}</button>`).join("")}</div></li>`;
   }).join("");
@@ -1130,7 +1174,8 @@ function vistaAsisDia(alumnos, edita) {
     <div class="ad-resumen"><span class="chip as-P">P ${n.P}</span><span class="chip as-A">A ${n.A}</span><span class="chip as-J">J ${n.J}</span><span class="muted">${n.sin} sin marcar</span>
       <span class="sp"></span>${f !== hoy() ? `<button class="chico" data-act="hoyAsis">Hoy</button>` : ""}
       ${edita && alumnos.length ? (n.sin ? `<button class="verde" data-act="todosP" data-f="${f}">✓ Todos presentes</button>` : `<button data-act="todosP" data-f="${f}">↺ Borrar día</button>`) : ""}</div>
-    ${alumnos.length ? `<ul class="ad-lista">${filas}</ul>` : `<div class="card"><p class="muted">Este curso no tiene alumnos cargados.</p></div>`}
+    ${alumnos.length ? `<ul class="ad-lista">${filas}</ul>` : `<div class="card"><p class="muted">${todos.length ? "Ningún alumno tiene clase este día en este turno." : "Este curso no tiene alumnos cargados."}</p></div>`}
+    ${S.asis.turno === "T" && todos.length > alumnos.length ? `<p class="muted" style="margin:8px 2px 0">${todos.length - alumnos.length} alumno${todos.length - alumnos.length > 1 ? "s" : ""} de otro grupo no ${todos.length - alumnos.length > 1 ? "tienen" : "tiene"} clase este día.</p>` : ""}
     <p class="leyenda">${edita ? "Tocá <b>P</b>, <b>A</b> o <b>J</b> en cada alumno; tocá de nuevo la misma letra para desmarcar. Con <b>J</b> podés cargar el motivo." : "La carga la hace preceptoría."} Los cambios se guardan solos.</p>`;
 }
 function vistaAsistencia() {
@@ -1138,42 +1183,51 @@ function vistaAsistencia() {
   if (!S.asis) {
     const cards = cursosAsistencia().slice().sort((a, b) => (b.ciclo - a.ciclo) || a.nombre.localeCompare(b.nombre, "es")).map(c =>
       `<div class="card mat asisc"><h3>${esc(c.nombre)}</h3><p>Ciclo ${esc(c.ciclo)} · ${c.alumnos?.length || 0} alumnos</p>
-      <div class="acc"><button class="pri" data-act="abrirAsis" data-id="${c.id}">${edita ? "Tomar asistencia" : "Ver asistencia"}</button></div></div>`).join("");
+      <div class="acc turnos"><button class="pri" data-act="abrirAsis" data-id="${c.id}" data-t="M">☀ Mañana</button>${tieneTarde(c)
+        ? `<button class="pri tarde" data-act="abrirAsis" data-id="${c.id}" data-t="T">☾ Tarde</button>`
+        : `<button class="tarde-off" data-act="sinTarde" data-id="${c.id}" title="Sin días de tarde configurados">☾ Tarde</button>`}</div>
+      <small class="muted">${tieneTarde(c) ? "Tarde: " + diasTarde(c).map(w => LETRA[w]).join(" ") : "Tarde sin días configurados"}</small></div>`).join("");
     return `<div class="cabecera"><h2>Asistencia</h2></div>
+      <p class="muted">Elegí el curso y la planilla del turno: <b>mañana</b> o <b>tarde</b>.</p>
       ${edita ? "" : `<p class="muted">Acá ves la asistencia que cargan los preceptores en los cursos que tenés asignados. Solo lectura.</p>`}
       ${cards ? `<div class="grid">${cards}</div>` : `<div class="card"><p class="muted">${edita ? `Todavía no hay cursos cargados. Crealos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : "Todavía no tenés cursos asignados."}</p></div>`}`;
   }
-  const curso = S.cursos.find(c => c.id === S.asis.cursoId), ym = S.asis.mes, mesN = +ym.slice(5), y = +ym.slice(0, 4);
-  const dias = diasHabiles(ym), hoyF = hoy(), marcas = S.asis.meses[ym]?.marcas || {}, alumnos = ordenar(curso?.alumnos || []);
+  const curso = S.cursos.find(c => c.id === S.asis.cursoId), ym = S.asis.mes, mesN = +ym.slice(5), y = +ym.slice(0, 4), tarde = S.asis.turno === "T";
+  const dias = diasHabiles(ym), hoyF = hoy(), marcas = marcasMes(ym).marcas || {}, alumnos = ordenar(curso?.alumnos || []);
   const tabs = MESES_CLASE.map(k => { const id = `${y}-${String(k).padStart(2, "0")}`; return `<button class="${id === ym ? "act" : ""}" data-act="mesAsis" data-m="${id}">${MESES[k - 1].slice(0, 3)}</button>`; }).join("");
-  const obsMes = S.asis.meses[ym]?.obs || {};
+  const obsMes = marcasMes(ym).obs || {};
   const celda = (aid, f) => {
+    const al = alumnos.find(a => a.id === aid);
+    if (al && !viene(al, f)) return `<td class="d no${f === hoyF ? " hoy" : ""}" title="No tiene clase este día (${al.grupo ? GRUPOS[al.grupo] : "otro grupo"})"></td>`;
     const v = marcas[aid]?.[f] || "", mot = v === "J" ? obsMes[aid]?.[f] || "" : "";
     return `<td class="d ${v ? "as-" + v : ""}${f === hoyF ? " hoy" : ""}${mot ? " con-obs" : ""}"${mot ? ` title="Justificado: ${esc(mot)}"` : ""}><select class="as" data-f="${f}" aria-label="${f}" ${edita ? "" : "disabled"}${mot ? ` title="Justificado: ${esc(mot)}"` : ""}><option value=""></option>${Object.keys(ESTADOS).map(k => `<option value="${k}" ${k === v ? "selected" : ""}>${k}</option>`).join("")}</select>${v === "J" && (mot || edita) ? `<button class="obs${mot ? " tiene" : ""}" data-act="motivo" data-a="${aid}" data-f="${f}" title="${mot ? "Motivo: " + esc(mot) : "Agregar motivo"}" aria-label="Motivo de la justificación"></button>` : ""}</td>`;
   };
   const tot = aid => { const m = contar(aid, ym), a = contar(aid); return `<td class="t tP" data-k="mP">${m.P}</td><td class="t tA" data-k="mA">${m.A}</td><td class="t tJ" data-k="mJ">${m.J}</td><td class="t tA sep" data-k="aA">${a.A}</td><td class="t tJ" data-k="aJ">${a.J}</td>`; };
-  const filas = alumnos.map((a, i) => `<tr data-a="${a.id}"><td class="nro">${i + 1}</td><td class="name">${esc(nombreAl(a))}</td>${dias.map(d => celda(a.id, d.f)).join("")}${tot(a.id)}</tr>`).join("");
+  const sinGrupo = tarde ? alumnos.filter(a => !a.grupo).length : 0;
+  const filas = alumnos.map((a, i) => `<tr data-a="${a.id}"><td class="nro">${i + 1}</td><td class="name">${esc(nombreAl(a))}${tarde ? ` <small class="grp-tag g${a.grupo || "x"}" title="${a.grupo ? GRUPOS[a.grupo] : "Sin grupo asignado"}">${a.grupo || "?"}</small>` : ""}</td>${dias.map(d => celda(a.id, d.f)).join("")}${tot(a.id)}</tr>`).join("");
+  const swT = `<span class="vista-sw turno-sw" role="group" aria-label="Turno"><button class="${tarde ? "" : "act"}" data-act="turnoAsis" data-t="M">☀ Mañana</button><button class="${tarde ? "act" : ""}" data-act="turnoAsis" data-t="T">☾ Tarde</button></span>`;
+  const avisoT = tarde ? `<p class="aviso-t noprint">Turno tarde · ${["B", "I"].map(g => `<b>${GRUPOS[g]}</b>: ${(curso?.tarde?.[g] || []).map(w => DIAS_SEM[w - 1][1].slice(0, 3)).join(", ") || "sin días"}`).join(" · ")}${sinGrupo ? ` · <span class="err-t">${sinGrupo} alumno${sinGrupo > 1 ? "s" : ""} sin grupo (se ${sinGrupo > 1 ? "toman" : "toma"} todos los días; asignalo en Cursos y alumnos)</span>` : ""}</p>` : "";
   const sw = `<span class="vista-sw" role="group" aria-label="Vista"><button class="${S.asis.vista === "dia" ? "act" : ""}" data-act="vistaAsis" data-v="dia">Día</button><button class="${S.asis.vista === "mes" ? "act" : ""}" data-act="vistaAsis" data-v="mes">Mes</button></span>`;
   if (S.asis.vista === "dia") return `
   <div class="toolbar noprint">
     <button data-act="cerrarAsis">${S.asis.volver ? "← Planilla" : "← Cursos"}</button>
-    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")}</span>${sw}
+    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")}</span>${swT}${sw}
     <span class="sp"></span><span id="estado"></span>
-  </div>${vistaAsisDia(alumnos, edita)}`;
+  </div>${avisoT}${vistaAsisDia(alumnos, edita)}`;
   return `
   <div class="toolbar noprint">
     <button data-act="cerrarAsis">${S.asis.volver ? "← Volver a la planilla" : "← Cursos"}</button>
-    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</span>${sw}
+    <span class="titulo">Asistencia · ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</span>${swT}${sw}
     ${ES_TACTIL ? "" : `<button data-act="imprimir">Imprimir</button>`}
     <span class="sp"></span><span id="estado"></span>
   </div>
-  <h3 class="soloprint">${esc(COLEGIO)} ${esc(COLEGIO_CODIGO)} · Asistencia ${esc(curso?.nombre || "")} · ${MESES[mesN - 1]} ${y}</h3>
-  <div class="meses noprint">${tabs}</div>
+  <h3 class="soloprint">${esc(COLEGIO)} ${esc(COLEGIO_CODIGO)} · Asistencia ${esc(curso?.nombre || "")} · Turno ${tarde ? "tarde" : "mañana"} · ${MESES[mesN - 1]} ${y}</h3>
+  ${avisoT}<div class="meses noprint">${tabs}</div>
   ${alumnos.length ? `<div class="wrap"><table class="asis"><thead>
     <tr><th class="nro" rowspan="2">Nº</th><th class="name" rowspan="2">Apellido y nombre</th>
       ${dias.map(d => `<th class="dia${d.f === hoyF ? " hoy" : ""}">${LETRA[d.w]}<br>${d.dia}</th>`).join("")}
-      <th colspan="3" class="grp">${MESES[mesN - 1]}</th><th colspan="2" class="grp sep">Año</th></tr>
-    <tr>${dias.map(d => { const lleno = alumnos.length && alumnos.every(a => marcas[a.id]?.[d.f]);
+      <th colspan="3" class="grp">${MESES[mesN - 1]}${tarde ? " (tarde)" : ""}</th><th colspan="2" class="grp sep" title="Mañana y tarde juntas">Año</th></tr>
+    <tr>${dias.map(d => { const van = alumnos.filter(a => viene(a, d.f)), lleno = van.length && van.every(a => marcas[a.id]?.[d.f]);
       return `<th class="dia2${d.f === hoyF ? " hoy" : ""}">${edita ? (lleno
         ? `<button class="todosP deshacer noprint" data-act="todosP" data-f="${d.f}" title="Borrar las marcas de este día">↺</button>`
         : `<button class="todosP noprint" data-act="todosP" data-f="${d.f}" title="Poner Presente a todos los que están sin marcar este día">✓</button>`) : ""}</th>`; }).join("")}
@@ -1184,7 +1238,7 @@ function vistaAsistencia() {
     <span class="chip as-P">P</span> Presente &nbsp; <span class="chip as-A">A</span> Ausente &nbsp; <span class="chip as-J">J</span> Justificado.
     ${edita ? `Tocá cada casilla para elegir. El botón <b>✓</b> de cada día pone <b>Presente</b> a todos los que están sin marcar; después cambiás solo a los que faltaron. Si el día ya está completo, el botón pasa a <b>↺</b> y borra las marcas de ese día.` : `La carga la hace preceptoría.`}
     Una <b>J</b> con marca en la esquina tiene motivo: pasá el mouse para leerlo o tocá la marca para abrirlo${edita ? " o editarlo" : ""}.
-    Una casilla vacía es un día sin clase (feriado, asueto). A la derecha, los totales del mes y del año.
+    Una casilla vacía es un día sin clase (feriado, asueto)${tarde ? "; las grises son días en que ese alumno no tiene clase a la tarde por su grupo" : ""}. A la derecha, los totales del mes (de este turno) y del año (mañana y tarde juntas: cada turno cuenta como una falta).
   </div>`;
 }
 function actualizarFilaAsis(aid) {
@@ -1213,16 +1267,17 @@ function modalMotivo(aid, f) {
     <div class="acc"><button class="pri" type="submit">Guardar</button><button type="button" data-act="cerrar">${txt ? "Cancelar" : "Sin motivo"}</button></div></form>`);
 }
 
-function guardarAsis(ym) {
+function guardarAsis(mes) {
+  const ym = claveMes(mes), doc = S.asis.meses[ym];
   clearTimeout(timersAsis[ym]); estado("Guardando…");
   timersAsis[ym] = setTimeout(() => {
     delete timersAsis[ym];
-    api.guardarAsis(S.asis.meses[ym]).then(() => { if (!Object.keys(timersAsis).length) estado("✓ Guardado"); })
+    api.guardarAsis(doc).then(() => { if (!Object.keys(timersAsis).length) estado("✓ Guardado"); })
       .catch(e => { estado("⚠ Error al guardar"); toast("No se pudo guardar: " + errAuth(e), true); });
   }, 600);
 }
 
-async function abrirAsistencia(cursoId, volver) {
+async function abrirAsistencia(cursoId, volver, turno = "M") {
   const c = S.cursos.find(x => x.id === cursoId);
   app.querySelector("main").innerHTML = `<div class="cargando"><div class="spl-barra"><span></span></div>Abriendo asistencia…</div>`;
   const meses = {};
@@ -1230,8 +1285,8 @@ async function abrirAsistencia(cursoId, volver) {
   catch (e) { toast("No se pudo leer la asistencia: " + errAuth(e), true); }
   const ahora = new Date(), m = ahora.getMonth() + 1;
   const mes = `${c.ciclo}-${String(ahora.getFullYear() === +c.ciclo && MESES_CLASE.includes(m) ? m : MESES_CLASE[1]).padStart(2, "0")}`;
-  const h = hoy(), dia = mesDe(h) === mes && esHabil(h) ? h : diasHabiles(mes)[0]?.f;
-  S.asis = { cursoId, meses, mes, volver, dia, vista: window.innerWidth < 760 ? "dia" : "mes" };
+  S.asis = { cursoId, meses, mes, volver, turno: turno === "T" && tieneTarde(c) ? "T" : "M", vista: window.innerWidth < 760 ? "dia" : "mes" };
+  const h = hoy(); S.asis.dia = mesDe(h) === mes && esHabil(h) ? h : diasHabiles(mes)[0]?.f || `${mes}-01`;
   S.view = "asistencia"; S.materia = null; render();
 }
 // Inasistencias del año por alumno, para mostrarlas en la planilla de notas
@@ -1318,7 +1373,9 @@ function vistaCursos() {
   const c = S.cursos.find(x => x.id === S.cursoSel);
   let detalle = `<div class="card"><p class="muted">Elegí o creá un curso para cargar sus alumnos.</p></div>`;
   if (c) {
+    const selG = (name, v, extra = "") => `<select name="${name}" ${extra}><option value="">Sin grupo</option>${Object.entries(GRUPOS).map(([k, n]) => `<option value="${k}" ${v === k ? "selected" : ""}>${n}</option>`).join("")}</select>`;
     const filas = ordenar(c.alumnos || []).map((a, i) => `<tr><td>${i + 1}</td><td>${esc(nombreAl(a))}</td>
+      <td>${selG("grupo", a.grupo, `data-grupo="${a.id}" aria-label="Grupo de la tarde" class="sel-grupo"`)}</td>
       <td class="der"><button class="chico" data-act="editAlumno" data-id="${a.id}">Editar</button>
       <button class="chico peligro" data-act="borrarAlumno" data-id="${a.id}">Quitar</button></td></tr>`).join("");
     detalle = `<div class="card">
@@ -1326,14 +1383,21 @@ function vistaCursos() {
         <button class="chico" data-act="editCurso">Renombrar</button>${S.admin ? `<button class="chico peligro" data-act="borrarCurso">Eliminar curso</button>` : ""}</div>
       <form data-form="alumno" class="fila">
         <label>Apellido<input name="apellido" required></label><label>Nombre<input name="nombre"></label>
+        <label>Grupo tarde${selG("grupo", S.ultGrupo || "")}</label>
         <button class="pri" type="submit">Agregar alumno</button></form>
       <details><summary class="muted" style="cursor:pointer">Cargar varios alumnos a la vez</summary>
         <form data-form="alumnosLote" style="margin-top:10px">
           <label>Un alumno por renglón, con el formato <b>APELLIDO, Nombre</b> (podés pegar desde Excel)
           <textarea name="lista" rows="7" placeholder="AGUERO MICALE, FRANCESCA&#10;ALBINO BERNABE, IGNACIO"></textarea></label>
+          <label>Grupo de la tarde para todos ellos${selG("grupo", "")}</label>
           <button class="pri" type="submit">Agregar todos</button></form></details>
-      <table class="simple" style="margin-top:14px"><thead><tr><th>#</th><th>Nombre y apellido</th><th></th></tr></thead>
-      <tbody>${filas || `<tr><td colspan="3" class="muted">Sin alumnos todavía.</td></tr>`}</tbody></table></div>`;
+      <table class="simple" style="margin-top:14px"><thead><tr><th>#</th><th>Nombre y apellido</th><th>Grupo tarde</th><th></th></tr></thead>
+      <tbody>${filas || `<tr><td colspan="4" class="muted">Sin alumnos todavía.</td></tr>`}</tbody></table></div>
+    <div class="card"><h3>Turno tarde</h3>
+      <p class="muted" style="margin-top:-4px">Marcá qué días viene cada grupo a la tarde. Con esto se arma la planilla de asistencia de la tarde: solo aparecen esos días, y a cada alumno se le toma solo los días de su grupo.</p>
+      <form data-form="tarde"><div class="wrap-t"><table class="simple tarde-tab"><thead><tr><th>Grupo</th>${DIAS_SEM.map(([, n]) => `<th>${n.slice(0, 3)}</th>`).join("")}</tr></thead><tbody>
+        ${Object.entries(GRUPOS).map(([g, n]) => `<tr><td><b>${n}</b><br><small class="muted">${(n => `${n} alumno${n === 1 ? "" : "s"}`)((c.alumnos || []).filter(a => a.grupo === g).length)}</small></td>${DIAS_SEM.map(([w, dn]) => `<td><input type="checkbox" name="t${g}" value="${w}" aria-label="${n} ${dn}" ${(c.tarde?.[g] || []).includes(w) ? "checked" : ""}></td>`).join("")}</tr>`).join("")}
+      </tbody></table></div><button class="pri" type="submit">Guardar días de la tarde</button></form></div>`;
   }
   return `<div class="dos"><div>
     <div class="card"><h3>Nuevo curso / grado</h3><form data-form="curso">
@@ -1609,7 +1673,13 @@ async function onClick(e) {
       case "lock": { const m = S.materia, k = b.dataset.k; m.bloqueos[k] = !m.bloqueos[k]; render(); guardarMateria(); break; }
       case "exportar": exportarNotas(); break;
       // asistencia
-      case "abrirAsis": await abrirAsistencia(id); break;
+      case "abrirAsis": await abrirAsistencia(id, undefined, b.dataset.t); break;
+      case "sinTarde": toast(S.admin || S.preceptor ? "Este curso no tiene días de tarde. Configuralos en Cursos y alumnos → Turno tarde." : "Este curso no tiene días de tarde configurados."); break;
+      case "turnoAsis": {
+        const t = b.dataset.t; if (t === S.asis.turno) break;
+        if (t === "T" && !tieneTarde(cursoAsis())) { toast(S.admin || S.preceptor ? "Este curso no tiene días de tarde. Configuralos en Cursos y alumnos → Turno tarde." : "Este curso no tiene días de tarde configurados."); break; }
+        S.asis.turno = t; S.asis.dia = diaTurnoDesde(S.asis.dia); if (S.asis.vista === "dia") S.asis.mes = mesDe(S.asis.dia); render(); break;
+      }
       case "verAsis": { const m = S.materia; await guardarMateria(true); await abrirAsistencia(m.cursoId, m.id); break; }
       case "mesAsis": S.asis.mes = b.dataset.m; S.asis.dia = diasHabiles(b.dataset.m)[0]?.f || S.asis.dia; render(); break;
       case "motivo": modalMotivo(b.dataset.a, b.dataset.f); break;
@@ -1654,7 +1724,7 @@ async function onClick(e) {
         if (!diaValido(nf)) { toast("No hay más días hábiles en este ciclo lectivo."); break; }
         S.asis.dia = nf; S.asis.mes = mesDe(nf); render(); break;
       }
-      case "hoyAsis": { const h = hoy(); if (diaValido(h) && esHabil(h)) { S.asis.dia = h; S.asis.mes = mesDe(h); render(); } else toast("Hoy no es un día de clase de este ciclo."); break; }
+      case "hoyAsis": { const h = hoy(); if (diaValido(h) && esHabil(h)) { S.asis.dia = h; S.asis.mes = mesDe(h); render(); } else toast(S.asis.turno === "T" ? "Hoy este curso no tiene clase a la tarde." : "Hoy no es un día de clase de este ciclo."); break; }
       case "vistaAsis": S.asis.vista = b.dataset.v; if (b.dataset.v === "mes") S.asis.mes = mesDe(S.asis.dia); render(); break;
     }
   } catch (err) {
@@ -1738,16 +1808,22 @@ document.addEventListener("submit", async e => {
         const c = { id: nid(), nombre: v.nombre.trim(), ciclo: +v.ciclo, alumnos: [] };
         await api.guardar("cursos", c); S.cursos.push(c); S.cursoSel = c.id; render(); break;
       }
+      case "tarde": {
+        const c = cursoActual(); c.tarde = { B: fd.getAll("tB").map(Number).sort(), I: fd.getAll("tI").map(Number).sort() };
+        await guardarCurso(c); render(); toast(tieneTarde(c) ? "Días de la tarde guardados." : "El curso quedó sin turno tarde."); break;
+      }
       case "editCurso": { const c = cursoActual(); c.nombre = v.nombre.trim(); c.ciclo = +v.ciclo; await guardarCurso(c); closeModal(); render(); break; }
       case "alumno": {
-        const c = cursoActual(); c.alumnos.push({ id: nid(), apellido: v.apellido.trim(), nombre: v.nombre.trim() });
+        const c = cursoActual(); S.ultGrupo = v.grupo || "";
+        c.alumnos.push({ id: nid(), apellido: v.apellido.trim(), nombre: v.nombre.trim(), ...(v.grupo ? { grupo: v.grupo } : {}) });
         await guardarCurso(c); render(); document.querySelector('[data-form="alumno"] input')?.focus(); break;
       }
       case "alumnosLote": {
         const c = cursoActual();
         const nuevos = v.lista.split(/\r?\n/).map(l => l.replace(/\t/g, ",").trim()).filter(Boolean).map(l => {
           const k = l.indexOf(",");
-          return k < 0 ? { id: nid(), apellido: l, nombre: "" } : { id: nid(), apellido: l.slice(0, k).trim(), nombre: l.slice(k + 1).replace(/,/g, " ").trim() };
+          const al = k < 0 ? { id: nid(), apellido: l, nombre: "" } : { id: nid(), apellido: l.slice(0, k).trim(), nombre: l.slice(k + 1).replace(/,/g, " ").trim() };
+          if (v.grupo) al.grupo = v.grupo; return al;
         });
         if (!nuevos.length) return;
         c.alumnos.push(...nuevos); await guardarCurso(c); render(); toast(`Se agregaron ${nuevos.length} alumnos.`); break;
@@ -1802,9 +1878,17 @@ document.addEventListener("change", e => {
 document.addEventListener("change", e => {
   const inp = e.target.closest?.("input[data-diaasis]"); if (!inp || !inp.value) return;
   const f = inp.value;
-  if (!esHabil(f)) { toast("Ese día es fin de semana."); inp.value = S.asis.dia; return; }
+  if (!esHabil(f)) { toast(S.asis.turno === "T" && ![0, 6].includes(wDe(f)) ? "Ese día este curso no tiene clase a la tarde." : "Ese día es fin de semana."); inp.value = S.asis.dia; return; }
   if (!diaValido(f)) { toast("Esa fecha no está dentro del ciclo lectivo (febrero a diciembre)."); inp.value = S.asis.dia; return; }
   S.asis.dia = f; S.asis.mes = mesDe(f); render();
+});
+
+// Cursos: grupo de la tarde de cada alumno
+app.addEventListener("change", async e => {
+  const sel = e.target.closest?.("select[data-grupo]"); if (!sel) return;
+  const c = cursoActual(), a = c?.alumnos.find(x => x.id === sel.dataset.grupo); if (!a) return;
+  if (sel.value) a.grupo = sel.value; else delete a.grupo;
+  await guardarCurso(c); toast(`${nombreAl(a)}: ${sel.value ? GRUPOS[sel.value] : "sin grupo"}.`);
 });
 
 // Asistencia: cambio de una casilla
