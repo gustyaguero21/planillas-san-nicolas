@@ -1804,7 +1804,9 @@ document.getElementById("instalar").addEventListener("click", async e => {
   else { try { localStorage.setItem("sn_instalar_oculto", "1"); } catch {} }
   pintarAvisoInstalar();
 });
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+}
 pintarAvisoInstalar();
 
 // =====================================================================
