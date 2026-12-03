@@ -16,6 +16,13 @@
 <link rel="icon" id="favicon">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#003794">
+<script>
+  (function () {
+    var t = null; try { t = localStorage.getItem("sn_tema"); } catch (e) {}
+    var osc = t ? t === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+    if (osc) document.documentElement.classList.add("osc");
+  })();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="San Nicolás">
@@ -130,7 +137,7 @@ button.lock{border:none;background:none;padding:0 4px;font-size:.95rem}
 .modal-box .acc .sp{flex:1}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:10px 16px;border-radius:8px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 #toast.show{opacity:1} #toast.err{background:var(--bad)}
-@media(max-width:1150px){
+@media(max-width:1380px){
   .top nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
   .top nav::-webkit-scrollbar{display:none}
   .top nav button{white-space:nowrap}
@@ -376,6 +383,92 @@ button.todosP:hover{background:#dcfce7}
 .inas{float:right;margin-left:8px;background:#fee2e2;color:#b91c1c;border-radius:10px;padding:0 7px;font-size:.72rem;font-weight:700;line-height:1.6;cursor:help}
 .inas small{font-weight:600;color:#c2410c;margin-left:2px}
 table.asis select.as:disabled{cursor:default;opacity:1;-webkit-text-fill-color:currentColor}
+
+/* ===================== MODO OSCURO ===================== */
+html.osc{color-scheme:dark;--ok:#4ade80;--bad:#f87171;--verde2:#5cc95a;--celeste:#1c2b4a;--gris:#1f2a40;--borde:#3b5fa8}
+html.osc body{background:#0b1220;color:#e2e8f0}
+html.osc h2,html.osc .login h1,html.osc button.link,html.osc .tabs button.act,html.osc .leyenda details summary,html.osc table.plan th.grp,html.osc table.asis th.grp,html.osc .ad-flecha,html.osc .ad-fecha,html.osc .inst-txt>b,html.osc .hojas button.act{color:#8fb0ff}
+html.osc button{background:#16213a;border-color:#2b3a55;color:#e2e8f0}
+html.osc button.pri,html.osc .meses button.act,html.osc .vista-sw button.act{background:#2350b8;border-color:#2350b8;color:#fff}
+html.osc button.peligro{color:#f87171;border-color:#7f1d1d}
+html.osc button.link{background:none}
+html.osc input,html.osc select,html.osc textarea{background:#0f172a;border-color:#334155;color:#e2e8f0}
+html.osc input:disabled{color:#94a3b8}
+html.osc label{color:#cbd5e1}
+html.osc .top{background:#0b1f4d}
+html.osc .card,html.osc .modal-box,html.osc .wrap,html.osc .lt-wrap{background:#111c33;border-color:#22304a}
+html.osc .modal{background:rgba(0,0,0,.6)}
+html.osc .muted,html.osc .mat p,html.osc .lista small,html.osc #estado,html.osc .toolbar .titulo small,html.osc .cargando,html.osc .leyenda,html.osc .conf-txt,html.osc table.lt td.vacio{color:#94a3b8}
+html.osc .tabs,html.osc .checks{border-color:#2b3a55}
+html.osc .checks .chk{color:#e2e8f0}
+html.osc .lista button.act{background:#1c2b4a}
+html.osc table.simple td,html.osc table.simple th{border-color:#1e293b}
+html.osc .okmsg{background:#0f2f1d;border-color:#166534;color:#86efac}
+html.osc .demo,html.osc .demo-top,html.osc .sololect{background:#3a2e12;border-color:#6b5420;color:#fcd58a}
+/* planilla de notas */
+html.osc table.plan th,html.osc table.plan td{background:#111c33;border-color:#24324d}
+html.osc table.plan th.ap,html.osc table.plan td.ap,html.osc .leyenda b.ap{background:#1c2740}
+html.osc table.plan th.integ,html.osc table.plan td.integ{background:#142a1d}
+html.osc table.plan th.v.col:hover{background:#1c2b4a}
+html.osc table.plan tbody tr:hover td:not(.ap):not(.integ){background:#16213a}
+html.osc input.n:focus{background:#0f172a}
+/* libro de temas (mismos colores, versión oscura) */
+html.osc .lt-title{background:#2f4a2a;color:#d9f2d0;border-color:#3b4a5e}
+html.osc .lt-info{border-color:#3b4a5e} html.osc .lt-info div{border-color:#3b4a5e}
+html.osc .lt-info .c1,html.osc .lt-info .c3{background:#3a3420;color:#fde9b0}
+html.osc .lt-info .c2{background:#22385e;color:#cfe0ff}
+html.osc .lt-info .c4{background:#3e2834;color:#f6d6e4}
+html.osc table.lt th{background:#5a3a17;color:#fde2c2;border-color:#3b4a5e}
+html.osc table.lt td{border-color:#2b3a55}
+html.osc table.lt input:focus,html.osc table.lt select:focus,html.osc table.lt textarea:focus{background:#0f172a}
+html.osc table.lt tbody tr:hover td{background:#16213a}
+html.osc .hojas button{background:#16213a;color:#94a3b8} html.osc .hojas button.act{background:#111c33}
+/* asistencia */
+html.osc table.asis th,html.osc table.asis td{background:#111c33;border-color:#24324d}
+html.osc table.asis thead th{color:#cbd5e1}
+html.osc table.asis td.as-P,html.osc .chip.as-P,html.osc .est.on{background:#0f3d24;color:#6ee7a0}
+html.osc table.asis td.as-A,html.osc .chip.as-A,html.osc .inas{background:#4a1717;color:#fca5a5}
+html.osc table.asis td.as-J,html.osc .chip.as-J{background:#4a2a10;color:#fdba74}
+html.osc table.asis .tP{color:#6ee7a0} html.osc table.asis .tA{color:#fca5a5} html.osc table.asis .tJ{color:#fdba74}
+html.osc table.asis button.obs{background:linear-gradient(225deg,#475569 50%,transparent 50%)}
+html.osc table.asis button.obs.tiene{background:linear-gradient(225deg,#fb923c 50%,transparent 50%)}
+html.osc button.todosP{background:none} html.osc button.todosP:hover{background:#0f3d24}
+html.osc .ad-fecha{background:#16213a;border-color:#334155}
+html.osc .ad-resumen{background:#0b1220}
+html.osc .ad-lista{background:#111c33;border-color:#22304a}
+html.osc .ad-row{border-color:#1e293b}
+html.osc .ad-row.m-P{background:#0d2a1b} html.osc .ad-row.m-A{background:#2a1212} html.osc .ad-row.m-J{background:#2d1d0c}
+html.osc .ad-info small,html.osc .ad-n{color:#94a3b8}
+html.osc .ad-mot{background:#4a2a10;color:#fdba74} html.osc .ad-mot.vacio{background:none}
+html.osc .ad-b{background:#16213a;border-color:#334155;color:#94a3b8}
+html.osc .ad-b.bP.on{background:#16a34a;border-color:#16a34a;color:#fff}
+html.osc .ad-b.bA.on{background:#dc2626;border-color:#dc2626;color:#fff}
+html.osc .ad-b.bJ.on{background:#ea580c;border-color:#ea580c;color:#fff}
+html.osc .motivo-txt{background:#2d1d0c;border-color:#6b3a12;color:#fed7aa}
+html.osc .vista-sw{border-color:#334155}
+/* usuarios, códigos y otros */
+html.osc .codigo{background:#1c2b4a;color:#93b4ff}
+html.osc .est.off,html.osc small.pausa{background:#1e293b;color:#94a3b8}
+html.osc tr.pausado td{color:#64748b}
+html.osc .conf-ico{background:#1c2b4a;color:#93b4ff} html.osc .conf-ico.peligro{background:#4a1717;color:#fca5a5}
+html.osc .instalar{background:#16213a;border-color:#334155} html.osc .inst-txt{color:#cbd5e1}
+html.osc .pie{background:rgba(11,18,32,.96);border-color:#1e293b;color:#94a3b8}
+html.osc .fondo{background:linear-gradient(135deg,#071634 0%,#0b2a66 55%,#1d5a1a 100%)}
+html.osc .fondo .pie{background:transparent;color:rgba(255,255,255,.75)}
+@media(max-width:640px){html.osc table.lt tr{background:#111c33;border-color:#2b3a55} html.osc table.lt input,html.osc table.lt select,html.osc table.lt textarea{border-color:#334155}}
+html.osc .top nav button{background:transparent;border:none;color:#dbe7f7}
+html.osc .top nav button.act{background:var(--verde);color:#fff}
+html.osc button.verde{background:#2f8f28;border-color:#2f8f28;color:#fff}
+html.osc button.rojo{background:#dc2626;border-color:#dc2626;color:#fff}
+html.osc .tabs button{background:none;border-color:transparent;color:#94a3b8}
+html.osc .tabs button.act{border-bottom-color:var(--verde)}
+html.osc button.lock,html.osc .inst-x{background:none;border:none}
+html.osc button.tema{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+html.osc .tema-flot{background:rgba(0,0,0,.25)}
+/* botón de tema */
+button.tema{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;width:36px;height:36px;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;flex:none}
+button.tema:hover{background:rgba(255,255,255,.12)}
+.tema-flot{position:fixed;top:14px;right:14px;z-index:5}
 </style>
 </head>
 <body>
@@ -775,14 +868,14 @@ function render() {
     <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "<span class='nm'>Prof. </span>"}<span class="nm">${esc(nombreProfe())}</span><small>${esc(S.user.email)}</small></span></button>
-      <button class="salir" data-act="salir">Salir</button></header>
+      ${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
 }
 
 function renderLogin(aviso) {
   const reg = S.tabLogin === "registro" && REGLAS.permitirRegistro;
-  app.innerHTML = `<div class="fondo"><div class="login card">
+  app.innerHTML = `<div class="fondo">${botonTema("tema-flot")}<div class="login card">
     <img class="logo" src="${LOGO}" alt="Logo ${COLEGIO}">
     <h1>${COLEGIO}</h1><p class="sub">Sistema escolar · Profesores</p>
     ${DEMO ? `<div class="demo"><b>Modo demo:</b> sin conexión a Supabase. Los datos quedan solo en este navegador.</div>` : ""}
@@ -1406,6 +1499,7 @@ async function onClick(e) {
   try {
     switch (act) {
       case "tab": S.tabLogin = b.dataset.t; renderLogin(); break;
+      case "tema": { const osc = !esOscuro(); aplicarTema(osc); try { localStorage.setItem("sn_tema", osc ? "oscuro" : "claro"); } catch {} break; }
       case "cancelarRecup": S.recuperar = false; limpiarURL(); await api.logout(); break;
       case "olvide": {
         const em = loginForm.email.value.trim();
@@ -1764,6 +1858,20 @@ app.addEventListener("keydown", e => {
 });
 
 window.addEventListener("beforeunload", e => { if (guardarTimer || Object.keys(timersClase).length || Object.keys(timersAsis).length) e.preventDefault(); });
+
+// Modo oscuro: automático según el dispositivo, o elegido con el botón ☾/☀ (se recuerda en este dispositivo)
+const esOscuro = () => document.documentElement.classList.contains("osc");
+function aplicarTema(osc) {
+  document.documentElement.classList.toggle("osc", osc);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", osc ? "#0b1f4d" : "#003794");
+  document.querySelectorAll("button.tema").forEach(b => { b.textContent = osc ? "☀" : "☾"; b.title = osc ? "Modo claro" : "Modo oscuro"; });
+}
+const botonTema = (extra = "") => `<button class="tema ${extra}" data-act="tema" title="${esOscuro() ? "Modo claro" : "Modo oscuro"}" aria-label="Cambiar entre modo claro y oscuro">${esOscuro() ? "☀" : "☾"}</button>`;
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", e => {
+  let elegido = null; try { elegido = localStorage.getItem("sn_tema"); } catch {}
+  if (!elegido) aplicarTema(e.matches);
+});
+aplicarTema(esOscuro());
 
 // Pantalla de bienvenida: al abrir la app se muestra al menos 1,5 s para que se vea la animación
 const T_INICIO = performance.now();
