@@ -563,9 +563,37 @@ img,svg{max-width:100%}
   table.lt input,table.lt select,table.lt textarea{font-size:16px}
   select.rol,select.sel-grupo{font-size:16px}
 }
-/* Tablet */
-@media(max-width:1024px){
-  .top nav button{padding:8px 10px}
+/* Mi perfil: vista de datos */
+.perfil-ver{text-align:center;margin-bottom:14px}
+.perfil-ver h3{margin:10px 0 6px;font-size:1.15rem}
+.avatar.grande{width:68px;height:68px;font-size:1.5rem;box-shadow:none}
+dl.datos{margin:0 0 6px;display:grid;grid-template-columns:auto 1fr;gap:0;border:1px solid var(--linea);border-radius:12px;overflow:hidden}
+dl.datos dt,dl.datos dd{margin:0;padding:10px 12px;border-bottom:1px solid var(--linea)}
+dl.datos dt{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto3);display:flex;align-items:center}
+dl.datos dd{text-align:right;word-break:break-all}
+dl.datos dt:last-of-type,dl.datos dd:last-of-type{border-bottom:0}
+/* Encabezado en compu y tablet: siempre en una sola fila (logo · menú · cuenta) */
+@media(min-width:761px){
+  .top{flex-wrap:nowrap}
+  .top .brand{flex:none}
+  .top nav{order:0;width:auto;flex:0 1 auto;min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top nav button{flex:none;white-space:nowrap}
+  .top .sp{flex:1 1 0;min-width:0}
+  .top button.perfil,.top button.salir,.top button.tema{flex:none;white-space:nowrap}
+  .top .mail{white-space:nowrap}
+}
+/* pantallas medianas: menú con nombres cortos y cuenta solo con la inicial */
+@media(min-width:761px) and (max-width:1480px){
+  .top{gap:12px}
+  .top nav .nl{display:none}
+  .top nav .nc{display:inline}
+  .top nav button{padding:8px 11px}
+}
+@media(min-width:761px) and (max-width:1180px){.top .mail{display:none}}
+@media(min-width:761px) and (max-width:1000px){
+  .top .brand>span{display:none}
+  .top nav button{padding:8px 8px;font-size:.86rem;gap:5px}
 }
 /* ---------- Celular: barra de navegación inferior tipo app ---------- */
 @media(max-width:760px){
@@ -960,7 +988,8 @@ function toast(msg, err) {
 function openModal(html) {
   document.getElementById("modal-box").innerHTML = html;
   document.getElementById("modal").classList.remove("hidden");
-  document.querySelector("#modal-box input:not([type=checkbox]), #modal-box select")?.focus();
+  // en celular/tablet no se abre el teclado solo: la persona toca el campo si quiere escribir
+  if (!ES_TACTIL) document.querySelector("#modal-box input:not([type=checkbox]):not([disabled]), #modal-box select")?.focus();
 }
 // Cuadro de confirmación propio (reemplaza el "… dice" del navegador)
 function confirmar(msg, op = {}) {
@@ -1069,7 +1098,7 @@ function render() {
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
-      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "<span class='nm'>Prof. </span>"}<span class="nm">${esc(nombreProfe())}</span><small>${esc(S.user.email)}</small></span></button>
+      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
       ${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
@@ -1124,9 +1153,19 @@ function renderLogin(aviso) {
   </div>${PIE()}</div>`;
 }
 
-function modalPerfil() {
+function modalPerfil(editar = false) {
   const p = S.perfil || S.user.meta || {};
-  openModal(`<h3>Mi perfil</h3><form data-form="perfil">
+  const rol = S.superadmin ? "Superadmin" : S.admin ? "Administrador" : S.preceptor ? "Preceptor" : "Profesor";
+  const ini = (nombreProfe().match(/\b\p{L}/gu) || ["?"]).slice(0, 2).join("").toUpperCase();
+  if (!editar) return openModal(`<div class="perfil-ver">
+      <span class="avatar grande" aria-hidden="true">${esc(ini)}</span>
+      <h3>${esc(nombreProfe())}</h3><span class="badge">${rol}</span></div>
+    <dl class="datos">
+      <dt>DNI</dt><dd>${esc(p.dni) || "<span class='muted'>—</span>"}</dd>
+      <dt>Teléfono</dt><dd>${esc(p.telefono) || "<span class='muted'>—</span>"}</dd>
+      <dt>Email</dt><dd>${esc(S.user.email)}</dd></dl>
+    <div class="acc"><button class="pri" data-act="editarPerfil">Editar mis datos</button><button type="button" data-act="cerrar">Cerrar</button></div>`);
+  openModal(`<h3>Editar mis datos</h3><form data-form="perfil">
     <div class="dos-campos"><label>Nombre<input name="nombre" required value="${esc(p.nombre)}"></label>
     <label>Apellido<input name="apellido" required value="${esc(p.apellido)}"></label></div>
     <div class="dos-campos"><label>DNI<input name="dni" value="${esc(p.dni)}"></label>
@@ -1774,6 +1813,7 @@ async function onClick(e) {
         await api.reset(em); toast("Te enviamos un email para restablecer la contraseña."); break;
       }
       case "perfil": modalPerfil(); break;
+      case "editarPerfil": modalPerfil(true); break;
       case "salir": await salirDeVista(); await api.logout(); break;
       case "ir": {
         await salirDeVista(); S.view = b.dataset.v;
