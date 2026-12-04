@@ -8,6 +8,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]').content += ", maximum-scale=1";</script>
 <meta name="author" content="Gustavo Aguero Ferrari MCC">
 <meta name="copyright" content="© 2026 Gustavo Aguero Ferrari MCC. Todos los derechos reservados.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://tawsjxtgbdraqdqucmtp.supabase.co wss://tawsjxtgbdraqdqucmtp.supabase.co; font-src 'self'; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'none'">
@@ -488,6 +489,187 @@ html.osc .tema-flot{background:rgba(0,0,0,.25)}
 button.tema{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;width:36px;height:36px;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;flex:none}
 button.tema:hover{background:rgba(255,255,255,.12)}
 .tema-flot{position:fixed;top:14px;right:14px;z-index:5}
+/* ===================== REDISEÑO 2026-12 ===================== */
+:root{--fondo:#f4f6fb;--linea:#e4e9f2;--texto:#0f172a;--texto2:#475569;--texto3:#64748b;--sombra:0 1px 2px rgba(15,23,42,.04),0 2px 8px rgba(15,23,42,.06);--sombra2:0 10px 30px rgba(15,23,42,.12);--r:12px;--tab-h:62px}
+body{background:var(--fondo);color:var(--texto);font-family:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%;line-height:1.45}
+h2{font-size:1.35rem;font-weight:750;letter-spacing:-.01em;color:var(--azul)}
+h3{font-weight:700;letter-spacing:-.005em}
+/* botones y campos */
+button{border-radius:9px;padding:8px 14px;font-weight:550;border-color:#d5dce8;transition:background .15s,border-color .15s,box-shadow .15s,filter .15s}
+button:hover{filter:none;background:#f5f7fb}
+button.pri{background:var(--azul);border-color:var(--azul);box-shadow:0 1px 2px rgba(0,55,148,.25)}
+button.pri:hover{background:#002c78;border-color:#002c78}
+button.verde:hover{background:var(--verde2);border-color:var(--verde2)}
+button.peligro:hover{background:#fef2f2}
+button.rojo:hover{background:#b91c1c}
+button.chico{border-radius:7px;padding:4px 10px;font-size:.8rem}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(11,79,192,.28)}
+input,select,textarea{border-radius:9px;border-color:#d5dce8;padding:9px 11px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--azul2);outline:none;box-shadow:0 0 0 3px rgba(11,79,192,.15)}
+label{font-weight:550;color:var(--texto2)}
+/* encabezado */
+.top{padding:10px max(20px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left));gap:18px;border-bottom:0;box-shadow:0 2px 0 var(--verde),0 6px 20px rgba(0,30,90,.18);background:linear-gradient(180deg,#003a9c,#003186)}
+.top .brand{font-size:1.02rem;letter-spacing:-.01em}
+.top .brand img{box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.top nav{gap:4px;background:rgba(0,0,0,.14);padding:4px;border-radius:12px}
+.top nav button{display:inline-flex;align-items:center;gap:7px;color:#cddcf5;border-radius:9px;padding:8px 13px;font-weight:600;font-size:.92rem}
+.top nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.top nav button.act{background:#fff;color:var(--azul);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.top nav .ni{flex:none;opacity:.9}
+.top nav .nc{display:none}
+.top button.perfil{display:flex;align-items:center;gap:10px;border-radius:12px;padding:4px 8px}
+.top button.perfil:hover{background:rgba(255,255,255,.08)}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--verde),#2b8f24);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:.82rem;letter-spacing:.02em;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.3)}
+.top button.salir{border-radius:9px;font-weight:600}
+.top button.salir:hover{background:rgba(255,255,255,.1)}
+/* contenido */
+main{padding:24px max(20px,env(safe-area-inset-right)) 24px max(20px,env(safe-area-inset-left))}
+.card{border-color:var(--linea);border-radius:var(--r);box-shadow:var(--sombra);padding:20px}
+.mat{border-top-width:0;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.mat::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--verde)}
+.libro::before{background:#f59e0b}.asisc::before{background:linear-gradient(90deg,#f59e0b,#4338ca)}
+.mat:hover{box-shadow:var(--sombra2)}
+.grid{gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr))}
+.cabecera{margin-bottom:16px}
+.lista button{border-radius:10px;padding:10px 12px;background:#fff;border-color:var(--linea);box-shadow:var(--sombra)}
+.lista button.act{border-left-width:4px}
+table.simple{font-size:.9rem}
+table.simple th{font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--texto3);font-weight:700;border-bottom:1px solid var(--linea)}
+table.simple td{border-bottom-color:#eef2f7;vertical-align:middle}
+table.simple tbody tr:hover td{background:#fafbfe}
+.wrap{border-radius:var(--r);border-color:var(--linea);box-shadow:var(--sombra)}
+.toolbar{gap:10px;margin-bottom:14px}
+.toolbar .titulo{font-size:1.15rem;letter-spacing:-.01em}
+.meses button{border-radius:9px}
+.vista-sw{border-radius:10px;background:#fff;border-color:#d5dce8;padding:2px;gap:2px}
+.vista-sw button{border-radius:8px}
+.modal{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal-box{border-radius:16px;box-shadow:0 24px 60px rgba(15,23,42,.3);padding:24px}
+.login{border-radius:18px;border-top:0;padding:28px 26px;position:relative;overflow:hidden}
+.login::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--azul),var(--verde))}
+.login .acc button{padding:12px;font-size:1rem}
+#toast{border-radius:12px;box-shadow:var(--sombra2);max-width:calc(100vw - 32px);text-align:center}
+.ad-lista,.ad-fecha{border-radius:var(--r)}
+.ad-lista{box-shadow:var(--sombra)}
+.pie{font-size:.72rem}
+/* Ningún contenido puede ensanchar la página */
+html,body{max-width:100%;overflow-x:hidden}
+main{min-width:0}
+.card,.dos>div{min-width:0}
+img,svg{max-width:100%}
+/* Pantallas táctiles: campos de 16px para que el iPhone no agrande la pantalla al tocarlos */
+@media(pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
+  table.lt input,table.lt select,table.lt textarea{font-size:16px}
+  select.rol,select.sel-grupo{font-size:16px}
+}
+/* Tablet */
+@media(max-width:1024px){
+  .top nav button{padding:8px 10px}
+}
+/* ---------- Celular: barra de navegación inferior tipo app ---------- */
+@media(max-width:760px){
+  .top{position:sticky;top:0;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));gap:8px;flex-wrap:nowrap}
+  .top .brand{flex:1;min-width:0}
+  .top .brand>span{display:block;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .brand>span small{display:none}
+  .top .brand img{width:36px;height:36px}
+  .top .sp{display:none}
+  .top .mail{display:none}
+  .top button.perfil{padding:0}
+  .avatar{width:34px;height:34px}
+  .top button.salir{padding:6px 11px;font-size:.85rem}
+  button.tema{width:34px;height:34px}
+  .top nav{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom));z-index:30;order:0;width:auto;height:var(--tab-h);margin:0;padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left));border-radius:0;gap:2px;background:rgba(255,255,255,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--linea);box-shadow:0 -4px 16px rgba(15,23,42,.06);overflow:visible;display:flex}
+  .top nav button{flex:1 1 0;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:4px 2px;border-radius:10px;color:#64748b;font-size:.68rem;font-weight:600;line-height:1.1;white-space:nowrap}
+  .top nav button:hover{background:transparent;color:var(--azul)}
+  .top nav button.act{background:var(--celeste);color:var(--azul);box-shadow:none}
+  .top nav button.act .ni{stroke-width:2.3}
+  .top nav .ni{width:22px;height:22px}
+  .top nav .nl{display:none}
+  .top nav .nc{display:block;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .pie{padding:3px 12px calc(3px + env(safe-area-inset-bottom));font-size:.64rem;height:calc(22px + env(safe-area-inset-bottom));line-height:16px}
+  body{padding-bottom:calc(var(--tab-h) + 30px + env(safe-area-inset-bottom))}
+  .fondo{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  #toast{bottom:calc(var(--tab-h) + 34px + env(safe-area-inset-bottom))!important}
+  .instalar{bottom:calc(var(--tab-h) + 32px + env(safe-area-inset-bottom))}
+  main{padding:14px max(12px,env(safe-area-inset-right)) 18px max(12px,env(safe-area-inset-left))}
+  h2{font-size:1.2rem}
+  .card{padding:16px;border-radius:14px}
+  .wrap{max-height:calc(100vh - 230px);max-height:calc(100dvh - 230px)}
+  /* modales como hoja inferior */
+  .modal{align-items:flex-end}
+  .modal-box{width:100%;max-width:100%;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;max-height:88dvh;animation:hoja .22s ease-out}
+  .modal.conf{align-items:center}
+  .conf-box{border-radius:16px;width:min(400px,calc(100vw - 32px));animation:none}
+  .modal-box .acc button{flex:1;padding:11px}
+  /* tablas simples como tarjetas */
+  table.simple,table.simple tbody,table.simple tr,table.simple td{display:block;width:100%}
+  table.simple thead{display:none}
+  table.simple tr{border:1px solid var(--linea);border-radius:12px;padding:8px 12px;margin-bottom:10px;background:#fff}
+  table.simple tbody tr:hover td{background:transparent}
+  table.simple td{border:0;padding:5px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:right;min-height:30px;word-break:break-word}
+  table.simple td::before{content:attr(data-label);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto3);text-align:left;flex:none}
+  table.simple td.sin-et{justify-content:flex-end;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid #eef2f7;margin-top:4px}
+  table.simple td.sin-et::before{display:none}
+  table.simple td:first-child{font-weight:700;font-size:1rem;justify-content:flex-start;text-align:left;padding-bottom:7px;margin-bottom:2px;border-bottom:1px solid #eef2f7}
+  table.simple td:first-child::before{display:none}
+  table.simple td:empty{display:none}
+  table.simple tr:last-child{margin-bottom:0}
+  table.simple td[colspan]{display:block;text-align:center}
+  table.simple td[colspan]::before{display:none}
+  table.simple td.der{white-space:normal}
+  table.tarde-tab,table.tarde-tab tbody,table.tarde-tab thead{display:revert}
+  table.tarde-tab tr{display:table-row;border:0;padding:0;margin:0;background:none}
+  table.tarde-tab td{display:table-cell;width:auto;padding:6px 4px;text-align:center}
+  table.tarde-tab td::before{display:none}
+  table.tarde-tab td:first-child{text-align:left;font-size:.85rem}
+  table.tarde-tab th{padding:6px 4px}
+  table.tarde-tab td:first-child{border:0;padding:6px 4px}
+  table.tarde-tab small{font-weight:400}
+  /* alumnos del curso: fila compacta */
+  table.t-alumnos tr{display:grid;grid-template-columns:28px 1fr;align-items:center;gap:2px 8px;padding:10px 12px}
+  table.t-alumnos td{padding:0;min-height:0}
+  table.t-alumnos td:first-child{border:0;margin:0;padding:0;color:var(--texto3);font-size:.8rem;font-weight:600}
+  table.t-alumnos td:nth-child(2){justify-content:flex-start;text-align:left;font-weight:700}
+  table.t-alumnos td:nth-child(2)::before{display:none}
+  table.t-alumnos td:nth-child(3),table.t-alumnos td.sin-et{grid-column:2}
+  table.t-alumnos td:nth-child(3){justify-content:flex-start;margin-top:6px}
+  table.t-alumnos td:nth-child(3)::before{display:none}
+  table.t-alumnos td.sin-et{border:0;margin:0;padding:0;justify-content:flex-start;margin-top:-34px;justify-self:end;width:auto}
+  .dos>div:first-child{display:flex;flex-direction:column}
+  .dos>div:first-child>.lista{order:-1;margin-bottom:12px}
+  div[style*="overflow:auto"]>table.simple{min-width:0}
+  .fila>button{width:100%}
+  .cabecera>button{flex:1 1 100%;white-space:normal}
+}
+@keyframes hoja{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+@media(max-width:380px){
+  .top .brand>span{display:none}
+  .top nav button{font-size:.62rem}
+}
+@media print{.top nav{display:none!important}body{padding-bottom:0!important}}
+/* modo oscuro del rediseño */
+html.osc{--fondo:#0b1220;--linea:#22304a;--texto:#e2e8f0;--texto2:#cbd5e1;--texto3:#94a3b8;--sombra:0 1px 2px rgba(0,0,0,.3);--sombra2:0 10px 30px rgba(0,0,0,.45)}
+html.osc h2{color:#8fb0ff}
+html.osc .top{background:linear-gradient(180deg,#0d2257,#0a1a44)}
+html.osc .top nav{background:rgba(0,0,0,.22)}
+html.osc .top nav button{background:transparent;color:#b8c8e8}
+html.osc .top nav button.act{background:#e8eefc;color:#0b2a66}
+html.osc button:hover{background:#1c2a47}
+html.osc button.pri:hover{background:#1d46a6}
+html.osc .lista button{background:#111c33}
+html.osc .vista-sw{background:#111c33;border-color:#2b3a55}
+html.osc table.simple tbody tr:hover td{background:#16213a}
+html.osc .top button.perfil{background:transparent}
+@media(max-width:760px){
+  html.osc .top nav{background:rgba(13,20,36,.97);border-top-color:#1e293b}
+  html.osc .top nav button{color:#8796b0;background:transparent}
+  html.osc .top nav button.act{background:#1c2b4a;color:#a9c2ff}
+  html.osc table.simple tr{background:#111c33;border-color:#22304a}
+  html.osc table.simple td.sin-et,html.osc table.simple td:first-child{border-color:#1e293b}
+  html.osc table.tarde-tab tr{background:none}
+}
 </style>
 </head>
 <body>
@@ -878,7 +1060,8 @@ function render() {
   const permitidas = new Set([...items.map(i => i[0]), "planilla", "libro"]);
   if (!permitidas.has(S.view)) S.view = items[0][0];
   const activa = S.view === "planilla" ? "materias" : S.view === "libro" ? "libros" : S.view;
-  const nav = items.map(([v, t]) => `<button class="${activa === v ? "act" : ""}" data-act="ir" data-v="${v}">${t}</button>`).join("");
+  const nav = items.map(([v, t]) => `<button class="${activa === v ? "act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span class="nl">${t}</span><span class="nc">${CORTO[v] || t}</span></button>`).join("");
+  const ini = (nombreProfe().match(/\b\p{L}/gu) || ["?"]).slice(0, 2).join("").toUpperCase();
   const claveVista = S.view + "|" + (S.materia?.id || S.libro?.id || S.asis?.cursoId || "");
   const vistaNueva = claveVista !== render._ultima; render._ultima = claveVista;
   const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia };
@@ -886,10 +1069,29 @@ function render() {
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
-      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "<span class='nm'>Prof. </span>"}<span class="nm">${esc(nombreProfe())}</span><small>${esc(S.user.email)}</small></span></button>
+      <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail">${S.admin || S.preceptor ? `<span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : "Preceptor"}</span> ` : "<span class='nm'>Prof. </span>"}<span class="nm">${esc(nombreProfe())}</span><small>${esc(S.user.email)}</small></span></button>
       ${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
+  etiquetarTablas();
+}
+
+// Íconos de la navegación (en celular van en la barra inferior)
+const ico = d => `<svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONOS = {
+  materias: ico('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>'),
+  libros: ico('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+  asistencia: ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>'),
+  cursos: ico('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  profes: ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>')
+};
+const CORTO = { materias: "Planillas", libros: "Libros", asistencia: "Asistencia", cursos: "Cursos", profes: "Usuarios" };
+// En celular las tablas simples se muestran como tarjetas: cada celda lleva el título de su columna
+function etiquetarTablas() {
+  app.querySelectorAll("table.simple").forEach(t => {
+    const hs = [...(t.tHead?.rows[0]?.cells || [])].map(c => c.textContent.trim());
+    [...(t.tBodies[0]?.rows || [])].forEach(r => [...r.cells].forEach((c, i) => { if (hs[i]) c.dataset.label = hs[i]; else c.classList.add("sin-et"); }));
+  });
 }
 
 function renderLogin(aviso) {
@@ -1286,7 +1488,8 @@ async function abrirAsistencia(cursoId, volver, turno = "M") {
   const ahora = new Date(), m = ahora.getMonth() + 1;
   const mes = `${c.ciclo}-${String(ahora.getFullYear() === +c.ciclo && MESES_CLASE.includes(m) ? m : MESES_CLASE[1]).padStart(2, "0")}`;
   S.asis = { cursoId, meses, mes, volver, turno: turno === "T" && tieneTarde(c) ? "T" : "M", vista: window.innerWidth < 760 ? "dia" : "mes" };
-  const h = hoy(); S.asis.dia = mesDe(h) === mes && esHabil(h) ? h : diasHabiles(mes)[0]?.f || `${mes}-01`;
+  const h = hoy(), ant = mesDe(h) === mes ? moverDia(h, -1) : null;   // si hoy no hay clase en el turno, el último día que hubo
+  S.asis.dia = mesDe(h) === mes && esHabil(h) ? h : ant && mesDe(ant) === mes ? ant : diasHabiles(mes)[0]?.f || `${mes}-01`;
   S.view = "asistencia"; S.materia = null; render();
 }
 // Inasistencias del año por alumno, para mostrarlas en la planilla de notas
@@ -1391,7 +1594,7 @@ function vistaCursos() {
           <textarea name="lista" rows="7" placeholder="AGUERO MICALE, FRANCESCA&#10;ALBINO BERNABE, IGNACIO"></textarea></label>
           <label>Grupo de la tarde para todos ellos${selG("grupo", "")}</label>
           <button class="pri" type="submit">Agregar todos</button></form></details>
-      <table class="simple" style="margin-top:14px"><thead><tr><th>#</th><th>Nombre y apellido</th><th>Grupo tarde</th><th></th></tr></thead>
+      <table class="simple t-alumnos" style="margin-top:14px"><thead><tr><th>#</th><th>Nombre y apellido</th><th>Grupo tarde</th><th></th></tr></thead>
       <tbody>${filas || `<tr><td colspan="4" class="muted">Sin alumnos todavía.</td></tr>`}</tbody></table></div>
     <div class="card"><h3>Turno tarde</h3>
       <p class="muted" style="margin-top:-4px">Marcá qué días viene cada grupo a la tarde. Con esto se arma la planilla de asistencia de la tarde: solo aparecen esos días, y a cada alumno se le toma solo los días de su grupo.</p>
