@@ -572,6 +572,24 @@ dl.datos dt,dl.datos dd{margin:0;padding:10px 12px;border-bottom:1px solid var(-
 dl.datos dt{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto3);display:flex;align-items:center}
 dl.datos dd{text-align:right;word-break:break-all}
 dl.datos dt:last-of-type,dl.datos dd:last-of-type{border-bottom:0}
+/* Bloqueo con huella / rostro / PIN */
+.bloqueo{position:fixed;inset:0;z-index:80;background:var(--fondo);display:flex;align-items:center;justify-content:center;padding:24px 24px calc(24px + env(safe-area-inset-bottom));animation:fadeIn .2s}
+.bloqueo.hidden{display:none}
+html.bloqueada body{overflow:hidden}
+.blq-centro{text-align:center;max-width:340px;width:100%;display:flex;flex-direction:column;align-items:center}
+.blq-logo{width:64px;height:64px;margin-bottom:6px}
+.blq-col{margin:0 0 26px;font-weight:700;color:var(--azul);letter-spacing:-.01em}
+.blq-centro h2{margin:14px 0 4px;color:var(--texto)}
+.blq-centro .muted{margin:0 0 22px}
+.blq-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;font-size:1.05rem;border-radius:14px}
+.blq-link{background:none;border:0;color:var(--azul2);font-weight:600;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
+.blq-link:hover{background:none}
+.bio-op{display:flex;align-items:center;gap:12px;border:1px solid var(--linea);border-radius:12px;padding:12px;margin:12px 0 6px;text-align:left}
+.bio-op small{display:block;color:var(--texto3);font-size:.8rem;margin-top:2px}
+.bio-op>div{flex:1;min-width:0}
+.bio-ico{color:var(--azul2);display:flex}
+html.osc .blq-col{color:#8fb0ff}html.osc .blq-link,html.osc .bio-ico{color:#8fb0ff}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
 /* Encabezado en compu y tablet: siempre en una sola fila (logo · menú · cuenta) */
 @media(min-width:761px){
   .top{flex-wrap:nowrap}
@@ -711,6 +729,7 @@ html.osc .top button.perfil{background:transparent}
   </div>
   <p class="spl-pie">© 2026 Gustavo Aguero Ferrari MCC</p>
 </div></div>
+<div id="bloqueo" class="bloqueo hidden" role="dialog" aria-modal="true" aria-label="App bloqueada"></div>
 <div id="modal" class="modal hidden"><div class="modal-box" id="modal-box"></div></div>
 <div id="instalar" class="instalar hidden" role="region" aria-label="Instalar la app"></div>
 <div id="conf" class="modal conf hidden" role="alertdialog" aria-modal="true"><div class="modal-box conf-box" id="conf-box"></div></div>
@@ -1164,6 +1183,9 @@ function modalPerfil(editar = false) {
       <dt>DNI</dt><dd>${esc(p.dni) || "<span class='muted'>—</span>"}</dd>
       <dt>Teléfono</dt><dd>${esc(p.telefono) || "<span class='muted'>—</span>"}</dd>
       <dt>Email</dt><dd>${esc(S.user.email)}</dd></dl>
+    ${BIO.ok ? `<div class="bio-op"><span class="bio-ico">${ICO_HUELLA}</span><div><b>Desbloqueo con ${BIO.nombre()}</b>
+      <small>${BIO.activo() ? "Activado en este dispositivo: la app te lo pide al abrirla." : "Pedí tu " + BIO.nombre() + " cada vez que abras la app en este dispositivo."}</small></div>
+      <button type="button" class="${BIO.activo() ? "" : "pri"} chico" data-act="${BIO.activo() ? "bioOff" : "bioOn"}">${BIO.activo() ? "Desactivar" : "Activar"}</button></div>` : ""}
     <div class="acc"><button class="pri" data-act="editarPerfil">Editar mis datos</button><button type="button" data-act="cerrar">Cerrar</button></div>`);
   openModal(`<h3>Editar mis datos</h3><form data-form="perfil">
     <div class="dos-campos"><label>Nombre<input name="nombre" required value="${esc(p.nombre)}"></label>
@@ -1814,6 +1836,8 @@ async function onClick(e) {
       }
       case "perfil": modalPerfil(); break;
       case "editarPerfil": modalPerfil(true); break;
+      case "bioOn": if (await BIO.activar()) modalPerfil(); break;
+      case "bioOff": if (await confirmar(`¿Desactivar el desbloqueo con ${BIO.nombre()}? La app se va a abrir sin pedirlo en este dispositivo.`, { si: "Desactivar", peligro: false })) { BIO.quitar(); toast("Desbloqueo desactivado en este dispositivo."); modalPerfil(); } break;
       case "salir": await salirDeVista(); await api.logout(); break;
       case "ir": {
         await salirDeVista(); S.view = b.dataset.v;
@@ -1983,7 +2007,7 @@ document.addEventListener("submit", async e => {
   const fd = new FormData(f), v = Object.fromEntries(fd), profes = fd.getAll("profes");
   try {
     switch (tipoF) {
-      case "login": document.getElementById("loginErr").textContent = ""; await api.login(v.email.trim(), v.pass); break;
+      case "login": document.getElementById("loginErr").textContent = ""; BIO.recien = true; await api.login(v.email.trim(), v.pass); break;
       case "registro": {
         const err = document.getElementById("loginErr"); err.textContent = "";
         if (v.pass !== v.pass2) { err.textContent = "Las contraseñas no coinciden."; return; }
@@ -2245,6 +2269,89 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 pintarAvisoInstalar();
 
 // =====================================================================
+//  DESBLOQUEO CON HUELLA / ROSTRO / PIN (WebAuthn, el mismo sistema de las "llaves de acceso")
+//  El dispositivo verifica a la persona con el bloqueo que tenga configurado; nada biométrico
+//  sale del teléfono. Se guarda solo el id de la credencial, por dispositivo y por usuario.
+// =====================================================================
+const ICO_HUELLA = `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11c0 3.5-1 6.5-2.5 9"/><path d="M8.5 7.5A5 5 0 0 1 17 11c0 1.5-.1 3-.4 4.4"/><path d="M5.6 9.4A7 7 0 0 1 19 11c0 .7 0 1.4-.1 2.1"/><path d="M15.5 13.5c-.2 2.6-.9 4.9-2 6.9"/><path d="M5 13.5c.3-.9.5-1.6.5-2.5"/><path d="M7.5 18.5c.8-1.6 1.3-3.6 1.4-5.6"/><path d="M12 7a4 4 0 0 1 4 4"/><path d="M8 11a4 4 0 0 1 1.2-2.8"/></svg>`;
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const deB64u = t => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const azar = n => crypto.getRandomValues(new Uint8Array(n));
+const BIO = {
+  ok: false, recien: false, oculto: 0, abierto: false,
+  nombre: () => ES_IOS ? "Face ID / Touch ID" : /android/i.test(navigator.userAgent) ? "huella, rostro o PIN" : "huella, rostro o PIN del equipo",
+  clave: () => "sn_bio_" + (S.user?.uid || ""),
+  activo() { try { return BIO.ok && !!S.user && !!localStorage.getItem(BIO.clave()); } catch { return false; } },
+  datos() { try { return JSON.parse(localStorage.getItem(BIO.clave()) || "{}"); } catch { return {}; } },
+  quitar() { try { localStorage.removeItem(BIO.clave()); } catch {} },
+  async activar() {
+    try {
+      const nom = nombreProfe() || S.user.email;
+      const cred = await navigator.credentials.create({ publicKey: {
+        challenge: azar(32), rp: { name: COLEGIO, id: location.hostname },
+        user: { id: new TextEncoder().encode(S.user.uid).slice(0, 64), name: S.user.email, displayName: nom },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+        timeout: 60000, attestation: "none" } });
+      localStorage.setItem(BIO.clave(), JSON.stringify({ id: b64u(cred.rawId), nombre: nombreProfe() }));
+      toast(`Listo: la app te va a pedir tu ${BIO.nombre()} al abrirla.`); return true;
+    } catch (e) {
+      if (e?.name !== "NotAllowedError" && e?.name !== "AbortError") toast("No se pudo activar en este dispositivo: " + (e?.message || e), true);
+      return false;
+    }
+  },
+  async verificar() {
+    const id = BIO.datos().id; if (!id) return true;
+    const r = await navigator.credentials.get({ publicKey: { challenge: azar(32), rpId: location.hostname, timeout: 60000,
+      allowCredentials: [{ type: "public-key", id: deB64u(id), transports: ["internal", "hybrid"] }], userVerification: "required" } });
+    const flags = new Uint8Array(r.response.authenticatorData)[32];
+    return !!(flags & 4);                                            // UV: el dispositivo verificó a la persona
+  },
+  bloquear() {
+    if (BIO.abierto) return; BIO.abierto = true;
+    const el = document.getElementById("bloqueo"), nom = BIO.datos().nombre || (S.perfil ? nombreProfe() : ""), ini = (nom.match(/\b\p{L}/gu) || ["?"]).slice(0, 2).join("").toUpperCase();
+    el.innerHTML = `<div class="blq-centro"><img class="blq-logo" src="${LOGO}" alt="">
+      <p class="blq-col">${COLEGIO}</p>
+      <span class="avatar grande" aria-hidden="true">${esc(ini)}</span>
+      <h2>${nom ? "Hola, " + esc(nom.split(" ")[0]) : "App bloqueada"}</h2>
+      <p class="muted">Desbloqueá con tu ${BIO.nombre()} para continuar.</p>
+      <button class="pri blq-btn" data-blq="si">${ICO_HUELLA}<span>Desbloquear</span></button>
+      <p class="err" id="blqErr"></p>
+      <button class="blq-link" data-blq="pass">Entrar con mi contraseña</button></div>`;
+    el.classList.remove("hidden"); document.documentElement.classList.add("bloqueada");
+    if (!ES_IOS) setTimeout(() => BIO.intentar(), 350);              // Android / PC: lo pide solo; iPhone necesita un toque
+  },
+  async intentar() {
+    const err = document.getElementById("blqErr"); if (err) err.textContent = "";
+    try { if (await BIO.verificar()) return BIO.abrir(); }
+    catch (e) { if (e?.name === "InvalidStateError" || e?.name === "NotFoundError") { BIO.quitar(); return BIO.abrir(); } }
+    if (err) err.textContent = "No se pudo verificar. Tocá «Desbloquear» para intentar de nuevo.";
+  },
+  abrir() { BIO.abierto = false; const el = document.getElementById("bloqueo"); el.classList.add("hidden"); el.innerHTML = ""; document.documentElement.classList.remove("bloqueada"); },
+  async ofrecer() {
+    try {
+      if (!BIO.ok || !ES_APP || BIO.activo() || localStorage.getItem("sn_bio_ofrecido_" + S.user.uid)) return;
+      localStorage.setItem("sn_bio_ofrecido_" + S.user.uid, "1");
+    } catch { return; }
+    await new Promise(r => setTimeout(r, 800));
+    if (await confirmar(`¿Querés abrir la app con tu ${BIO.nombre()}? Cada vez que abras la app en este dispositivo te lo va a pedir. Lo podés cambiar cuando quieras en tu perfil (tocando tus iniciales).`, { si: "Activar", no: "Ahora no", peligro: false })) await BIO.activar();
+  }
+};
+document.getElementById("bloqueo").addEventListener("click", async e => {
+  const b = e.target.closest("[data-blq]"); if (!b) return;
+  if (b.dataset.blq === "si") BIO.intentar();
+  else { BIO.abrir(); await salirDeVista().catch(() => {}); await api.logout(); }
+});
+// Si la app queda en segundo plano más de 3 minutos, al volver pide desbloquear otra vez
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) BIO.oculto = Date.now();
+  else if (BIO.activo() && BIO.oculto && Date.now() - BIO.oculto > 3 * 60 * 1000) BIO.bloquear();
+});
+if (window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable && (location.protocol === "https:" || location.hostname === "localhost")) {
+  BIO.ok = await Promise.race([PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false), new Promise(r => setTimeout(() => r(false), 1500))]);
+}
+
+// =====================================================================
 //  INICIO
 // =====================================================================
 try {
@@ -2253,7 +2360,10 @@ try {
     S.user = u;
     if (!u) { Object.assign(S, { materia: null, libro: null, perfil: null, admin: false, superadmin: false, preceptor: false, asis: null, cursos: [], materias: [], libros: [], profes: [], clases: [] }); await esperarBienvenida(); return renderLogin(); }
     if (S.recuperar) { await esperarBienvenida(); return renderNuevaClave(); }   // vino del mail "cambiar contraseña": primero elige la nueva
+    const recien = BIO.recien; BIO.recien = false;
+    if (!recien && BIO.activo()) BIO.bloquear();         // sesión guardada: pide huella / rostro / PIN (los datos cargan detrás)
     await entrarApp();
+    if (recien) BIO.ofrecer();
   });
 } catch (err) {
   app.innerHTML = `<div class="fondo"><div class="login card"><img class="logo" src="${LOGO}" alt=""><h1>No se pudo conectar</h1><p>Revisá tu conexión a internet o la configuración de Supabase.</p><p class="err">${esc(err.message)}</p></div>${PIE()}</div>`;
