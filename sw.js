@@ -1,7 +1,7 @@
 // Sistema escolar · Colegio San Nicolás — © Gustavo Aguero Ferrari MCC. Todos los derechos reservados.
 // Service worker: permite instalar la página como app. Siempre busca la versión nueva en internet;
 // solo usa la copia guardada si no hay conexión. Los datos (Supabase) nunca se guardan acá.
-const CACHE = "sn-app-v8";
+const CACHE = "sn-app-v11";
 const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

@@ -572,6 +572,11 @@ dl.datos dt,dl.datos dd{margin:0;padding:10px 12px;border-bottom:1px solid var(-
 dl.datos dt{font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--texto3);display:flex;align-items:center}
 dl.datos dd{text-align:right;word-break:break-all}
 dl.datos dt:last-of-type,dl.datos dd:last-of-type{border-bottom:0}
+/* Pantalla sin conexión */
+.sin-red{text-align:center}
+.sin-red .ico-red{color:#94a3b8;display:block;margin:4px auto 8px}
+.sin-red h1{font-size:1.3rem;margin:0 0 8px}
+.sin-red .acc{justify-content:center;margin-top:16px}.sin-red .acc button{flex:1}
 /* Bloqueo con huella / rostro / PIN */
 .bloqueo{position:fixed;inset:0;z-index:80;background:var(--fondo);display:flex;align-items:center;justify-content:center;padding:24px 24px calc(24px + env(safe-area-inset-bottom));animation:fadeIn .2s}
 .bloqueo.hidden{display:none}
@@ -581,6 +586,9 @@ html.bloqueada body{overflow:hidden}
 .blq-col{margin:0 0 26px;font-weight:700;color:var(--azul);letter-spacing:-.01em}
 .blq-centro h2{margin:14px 0 4px;color:var(--texto)}
 .blq-centro .muted{margin:0 0 22px}
+.blq-txt{color:var(--azul2);margin-top:6px!important}.blq-txt svg{width:44px;height:44px;animation:latido 1.6s ease-in-out infinite}
+@keyframes latido{0%,100%{opacity:.45;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
+.blq-falla{width:100%;display:flex;flex-direction:column;align-items:center}.blq-falla.hidden{display:none}
 .blq-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:14px;font-size:1.05rem;border-radius:14px}
 .blq-link{background:none;border:0;color:var(--azul2);font-weight:600;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
 .blq-link:hover{background:none}
@@ -1033,8 +1041,11 @@ function confirmar(msg, op = {}) {
 function closeModal() { document.getElementById("modal").classList.add("hidden"); }
 document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.dataset.act === "cerrar") closeModal(); });
 
+// ¿El error es por falta de internet? (cada navegador lo dice distinto)
+const esSinRed = e => !navigator.onLine || /failed to fetch|load failed|networkerror|network request failed|fetch dynamically imported module|importing a module script failed|err_internet_disconnected|err_network/i.test(e?.message || String(e || ""));
 function errAuth(e) {
   const m = (e?.message || "").toLowerCase();
+  if (esSinRed(e)) return "No hay conexión a internet. Revisá tu wifi o tus datos móviles e intentá de nuevo.";
   if (m.includes("invalid login")) return "Email o contraseña incorrectos.";
   if (m.includes("banned")) return "Tu cuenta está pausada. Consultá con la administración del colegio.";
   if (m.includes("no tenés permiso para")) return e.message;
@@ -2289,7 +2300,7 @@ const BIO = {
       const nom = nombreProfe() || S.user.email;
       const cred = await navigator.credentials.create({ publicKey: {
         challenge: azar(32), rp: { name: COLEGIO, id: location.hostname },
-        user: { id: new TextEncoder().encode(S.user.uid).slice(0, 64), name: S.user.email, displayName: nom },
+        user: { id: new TextEncoder().encode(S.user.uid).slice(0, 64), name: nom, displayName: nom },   // el iPhone muestra este nombre en su aviso
         pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
         timeout: 60000, attestation: "none" } });
@@ -2314,18 +2325,18 @@ const BIO = {
       <p class="blq-col">${COLEGIO}</p>
       <span class="avatar grande" aria-hidden="true">${esc(ini)}</span>
       <h2>${nom ? "Hola, " + esc(nom.split(" ")[0]) : "App bloqueada"}</h2>
-      <p class="muted">Desbloqueá con tu ${BIO.nombre()} para continuar.</p>
-      <button class="pri blq-btn" data-blq="si">${ICO_HUELLA}<span>Desbloquear</span></button>
-      <p class="err" id="blqErr"></p>
-      <button class="blq-link" data-blq="pass">Entrar con mi contraseña</button></div>`;
+      <p class="muted blq-txt">${ICO_HUELLA}</p>
+      <div class="blq-falla hidden"><p class="err" id="blqErr">No se pudo verificar.</p>
+      <button class="pri blq-btn" data-blq="si">${ICO_HUELLA}<span>Intentar de nuevo</span></button>
+      <button class="blq-link" data-blq="pass">Entrar con mi contraseña</button></div></div>`;
     el.classList.remove("hidden"); document.documentElement.classList.add("bloqueada");
-    if (!ES_IOS) setTimeout(() => BIO.intentar(), 350);              // Android / PC: lo pide solo; iPhone necesita un toque
+    setTimeout(() => BIO.intentar(), 300);                            // pide huella / Face ID / PIN directamente, sin botón
   },
   async intentar() {
-    const err = document.getElementById("blqErr"); if (err) err.textContent = "";
+    const falla = document.querySelector("#bloqueo .blq-falla"); falla?.classList.add("hidden");
     try { if (await BIO.verificar()) return BIO.abrir(); }
     catch (e) { if (e?.name === "InvalidStateError" || e?.name === "NotFoundError") { BIO.quitar(); return BIO.abrir(); } }
-    if (err) err.textContent = "No se pudo verificar. Tocá «Desbloquear» para intentar de nuevo.";
+    falla?.classList.remove("hidden");                                // solo si se canceló o falló aparece el botón
   },
   abrir() { BIO.abierto = false; const el = document.getElementById("bloqueo"); el.classList.add("hidden"); el.innerHTML = ""; document.documentElement.classList.remove("bloqueada"); },
   async ofrecer() {
@@ -2365,9 +2376,19 @@ try {
     await entrarApp();
     if (recien) BIO.ofrecer();
   });
-} catch (err) {
-  app.innerHTML = `<div class="fondo"><div class="login card"><img class="logo" src="${LOGO}" alt=""><h1>No se pudo conectar</h1><p>Revisá tu conexión a internet o la configuración de Supabase.</p><p class="err">${esc(err.message)}</p></div>${PIE()}</div>`;
-}
+} catch (err) { await pantallaSinRed(err); }
+async function pantallaSinRed(err) {
+  await esperarBienvenida();
+  const sinRed = esSinRed(err);
+  app.innerHTML = `<div class="fondo"><div class="login card sin-red">
+    <img class="logo" src="${LOGO}" alt="Logo ${COLEGIO}">
+    ${sinRed ? `<svg class="ico-red" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg>
+      <h1>Sin conexión a internet</h1>
+      <p>No se encontró ninguna red. Revisá que el wifi o los datos móviles estén activados.</p>
+      <p class="muted">La app se va a conectar sola apenas vuelva internet.</p>`
+    : `<h1>No se pudo conectar</h1><p>El sistema no respondió. Probá de nuevo en unos minutos; si sigue pasando, avisale a la administración.</p>`}
+    <div class="acc"><button class="pri" onclick="location.reload()">Reintentar</button></div></div>${PIE()}</div>`;
+  if (sinRed) addEventListener("online", () => location.reload(), { once: true });}
 async function entrarApp() {
     app.innerHTML = SPLASH("Cargando tus datos…");
     try {
@@ -2381,7 +2402,10 @@ async function entrarApp() {
       S.admin = S.superadmin || S.perfil?.rol === "admin";
       S.preceptor = S.perfil?.rol === "preceptor";
       await cargarTodo();
-    } catch (err) { toast("Error al leer los datos: " + errAuth(err), true); }
+    } catch (err) {
+      if (esSinRed(err)) { BIO.abrir(); return pantallaSinRed(err); }
+      toast("Error al leer los datos: " + errAuth(err), true);
+    }
     await esperarBienvenida();
     S.view = S.preceptor ? "asistencia" : "materias"; S.asis = null; render();
 }
