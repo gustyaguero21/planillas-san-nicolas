@@ -577,6 +577,89 @@ dl.datos dt:last-of-type,dl.datos dd:last-of-type{border-bottom:0}
 .sin-red .ico-red{color:#94a3b8;display:block;margin:4px auto 8px}
 .sin-red h1{font-size:1.3rem;margin:0 0 8px}
 .sin-red .acc{justify-content:center;margin-top:16px}.sin-red .acc button{flex:1}
+/* ===== Mesas de examen ===== */
+.cabecera .sp{flex:1}
+.m-mes{display:inline-flex;align-items:center;gap:6px}.m-mes b{min-width:130px;text-align:center}
+.m-mes button{width:36px;height:36px;padding:0;font-size:1.1rem}
+.m-barra{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.m-filtro{display:flex;align-items:center;gap:8px;margin:0}.m-filtro select{width:auto;min-width:120px}
+.m-ley{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--texto2);margin-left:auto}
+.m-ley span{display:inline-flex;align-items:center;gap:5px}.m-ley i{width:10px;height:10px;border-radius:3px;display:inline-block}
+i.tR{background:#38aa30}i.tP{background:#e08a00}i.tL{background:#7c3aed}i.yo{background:#fff;box-shadow:inset 0 0 0 2px var(--azul)}
+.mcal{background:#fff;border:1px solid var(--linea);border-radius:var(--r);overflow:hidden;box-shadow:var(--sombra)}
+.mcab,.mgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.mcab div{padding:8px;font-size:.72rem;font-weight:700;color:var(--texto3);text-transform:uppercase;letter-spacing:.04em;background:#f8fafc;border-bottom:1px solid var(--linea)}
+.mgrid{gap:1px;background:var(--linea)}
+.mcel{background:#fff;min-height:104px;padding:6px 7px 26px;position:relative;min-width:0}
+.mcel.fuera{background:#f8fafc}.mcel.fuera .mnum{color:#a3adbd}
+.mcel.hoy{box-shadow:inset 0 0 0 2px var(--azul)}.mcel.hoy .mnum{color:var(--azul)}
+.mnum{display:block;font-size:.78rem;font-weight:700;color:var(--texto2);margin-bottom:2px}
+.mchip{display:block;width:100%;text-align:left;border:0;border-radius:6px;padding:3px 6px;margin-top:3px;font-size:.74rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.mchip.tR{background:#e7f6e5;color:#1f6b19}.mchip.tP{background:#fff1dc;color:#8a4b00}.mchip.tL{background:#f1e9ff;color:#5b21b6}
+.mchip:hover{filter:brightness(.96);background-image:none}.mchip.yo{box-shadow:inset 0 0 0 2px var(--azul)}
+.m-mas{position:absolute;right:5px;bottom:4px;width:24px;height:22px;padding:0;border-radius:6px;font-size:.95rem;line-height:1;color:var(--texto3);background:transparent;border:1px dashed #cbd5e1;opacity:0;transition:opacity .15s}
+.mcel:hover .m-mas,.m-mas:focus-visible{opacity:1}
+@media(pointer:coarse){.m-mas{opacity:.8}}
+.m-dia{font-size:.78rem;font-weight:700;color:var(--texto3);text-transform:uppercase;letter-spacing:.04em;margin:16px 2px 8px}
+.m-dia.hoy{color:var(--azul)}
+.m-lista{display:flex;flex-direction:column;gap:8px}
+.m-item{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:12px 14px;box-shadow:var(--sombra);width:100%;font:inherit;color:inherit}
+.m-hora{min-width:50px;text-align:center;font-weight:800;color:var(--azul);font-size:1rem;padding-top:1px}
+.m-info{flex:1;min-width:0}.m-info small{display:block;color:var(--texto3);font-size:.84rem;margin:2px 0 6px;font-weight:400}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:.72rem;font-weight:700}
+.tag.tR{background:#e7f6e5;color:#1f6b19}.tag.tP{background:#fff1dc;color:#8a4b00}.tag.tL{background:#f1e9ff;color:#5b21b6}
+.badge.yo{background:var(--azul)}
+.m-det-top{height:5px;border-radius:5px;margin:-6px 0 14px;background:#38aa30}.m-det-top.tP{background:#e08a00}.m-det-top.tL{background:#7c3aed}
+.m-al{list-style:none;margin:0 0 8px;padding:0;max-height:260px;overflow:auto;border:1px solid var(--linea);border-radius:12px}
+.m-al li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid #eef2f7}.m-al li:last-child{border-bottom:0}
+.m-al small{color:var(--texto3)}
+.m-form{display:flex;flex-direction:column;gap:12px}.m-form>label{margin:0}
+.m-form fieldset{border:0;padding:0;margin:0;min-width:0}.m-form legend{font-weight:550;color:var(--texto2);font-size:.9rem;margin-bottom:6px;padding:0}
+.m-pills{display:flex;flex-wrap:wrap;gap:6px}
+.m-pills label,.m-tipo label{margin:0;cursor:pointer}
+.m-pills label,.m-tipo label{position:relative}
+.m-pills input,.m-tipo input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.m-pills span{display:inline-block;padding:7px 12px;border-radius:999px;border:1px solid #d5dce8;background:#fff;font-size:.88rem;font-weight:600;color:var(--texto)}
+.m-pills input:checked+span{background:var(--azul);border-color:var(--azul);color:#fff}
+.m-pills input:focus-visible+span,.m-tipo input:focus-visible+span{box-shadow:0 0 0 3px rgba(11,79,192,.28)}
+.m-tipo{display:flex;background:#fff;border:1px solid #d5dce8;border-radius:10px;padding:2px;position:relative}
+.m-tipo label{flex:1}.m-tipo span{display:block;text-align:center;padding:8px;border-radius:8px;font-weight:600;font-size:.9rem}
+.m-tipo input[value=R]:checked+span{background:#38aa30;color:#fff}.m-tipo input[value=P]:checked+span{background:#e08a00;color:#fff}.m-tipo input[value=L]:checked+span{background:#7c3aed;color:#fff}
+.m-voc summary{cursor:pointer;font-weight:550;color:var(--texto2);font-size:.9rem;padding:4px 0}
+.m-voc .m-pills{margin-top:8px;max-height:180px;overflow:auto}
+.m-sub{display:block;font-size:.95rem}.m-ayuda{font-size:.8rem;margin:2px 0 8px}
+.m-al-box{border:1px solid var(--linea);border-radius:12px;padding:8px 10px;max-height:280px;overflow:auto}
+.m-al-curso{margin-bottom:8px}.m-al-curso>b{display:block;font-size:.85rem;margin:4px 0}
+.m-al-op{display:flex !important;align-items:center;gap:8px;padding:5px 2px;margin:0 !important;font-weight:500 !important;color:var(--texto) !important;cursor:pointer}
+.m-al-op input{width:18px;height:18px;margin:0;flex:none}.m-al-op span{flex:1}
+.m-al-op small{font-size:.75rem;font-weight:700;border-radius:5px;padding:1px 6px}
+.nota-r{background:#fee2e2;color:#b91c1c}.nota-v{background:#e7f6e5;color:#1f6b19}
+.m-link input{width:100%;font-size:.85rem;color:var(--texto2);background:#f8fafc;margin:10px 0 4px}
+a.btn-wa{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:9px;background:#25d366;color:#fff;font-weight:600;text-decoration:none}
+a.btn-wa:hover{background:#1ebe5a;color:#fff}
+/* página pública de mesas (alumnos) */
+.pub{min-height:100vh;background:var(--fondo);padding-bottom:40px}
+.pub-top{background:linear-gradient(180deg,#003a9c,#003186);color:#fff;text-align:center;padding:26px 18px 28px;box-shadow:0 3px 0 var(--verde)}
+.pub-top img{width:64px;height:64px;display:block;margin:0 auto 8px}.pub-top small{color:#cddcf5;font-weight:600}
+.pub-top h1{margin:6px 0 0;font-size:1.4rem;color:#fff}
+.pub-main{max-width:560px;margin:0 auto;padding:16px 12px}
+.pub-lista{background:#fff;border:1px solid var(--linea);border-radius:14px;overflow:hidden;box-shadow:var(--sombra)}
+.pub-fila{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:12px 14px;border-bottom:1px solid #eef2f7}.pub-fila:last-child{border-bottom:0}
+.pub-fila.hoy{background:#eef4ff}
+.pub-f{font-weight:800;color:var(--azul);text-transform:capitalize}.pub-f small{display:block;font-weight:600;color:var(--texto3);font-size:.8rem;text-transform:none}
+.pub-fila small{display:block;color:var(--texto3);font-size:.85rem}
+.pub-nota{text-align:center;font-size:.8rem;margin-top:14px}
+@media(max-width:760px){
+  .m-ley{margin-left:0;width:100%}
+  .mcel{min-height:84px;padding:4px 4px 24px}.mchip{font-size:.66rem;padding:2px 4px}
+  .cabecera .sp{display:none}
+}
+html.osc .mcal,html.osc .mcel,html.osc .m-item,html.osc .pub-lista,html.osc .m-pills span,html.osc .m-tipo{background:#111c33}
+html.osc .mcab div,html.osc .mcel.fuera{background:#0d1628}
+html.osc .mchip.tR,html.osc .tag.tR{background:#163a1a;color:#9be59a}html.osc .mchip.tP,html.osc .tag.tP{background:#40290a;color:#ffc56e}html.osc .mchip.tL,html.osc .tag.tL{background:#2e1a55;color:#c9b2ff}
+html.osc .m-pills input:checked+span{background:#2a5bd7;border-color:#2a5bd7}
+html.osc .pub-fila.hoy{background:#16264a}html.osc .m-link input{background:#0d1628}
+html.osc .nota-r{background:#450a0a;color:#fca5a5}html.osc .nota-v{background:#163a1a;color:#9be59a}
 /* Encabezado en compu y tablet: siempre en una sola fila (logo · menú · cuenta) */
 @media(min-width:761px){
   .top{flex-wrap:nowrap}
@@ -828,6 +911,12 @@ function demoApi() {
     async clases(libroId) { return Object.entries(col("clases")).filter(([, c]) => c.libroId === libroId).map(([id, c]) => ({ ...structuredClone(c), id })); },
     async guardarClase(c) { const { id, ...rest } = c; col("clases")[id] = structuredClone(rest); write(); },
     async delClase(id) { delete col("clases")[id]; write(); },
+    async mesasPublicas(cid) {
+      try { mem = JSON.parse(localStorage.getItem(K)) || mem; } catch {}
+      const c = col("cursos")[cid], h = hoy(); if (!c) return { curso: null, mesas: [] };
+      return { curso: c.nombre, mesas: Object.values(col("mesas")).filter(m => (m.cursos || []).includes(cid) && m.fecha >= h).sort(ordenMesas)
+        .map(({ fecha, hora, materia, aula, tipo }) => ({ fecha, hora, materia, aula, tipo })) };
+    },
     async asistencia(cursoId) { return Object.entries(col("asistencia")).filter(([, a]) => a.cursoId === cursoId).map(([id, a]) => ({ ...structuredClone(a), id })); },
     async guardarAsis(a) { const { id, ...rest } = a; col("asistencia")[id] = structuredClone(rest); write(); }
   };
@@ -884,6 +973,7 @@ async function supabaseApi() {
     async clases(libroId) { return ok(await sb.from("clases").select("*").eq("libro_id", libroId)).map(r => ({ ...r.datos, id: r.id, libroId: r.libro_id })); },
     async guardarClase(c) { const { id, libroId, datos } = separar(c, true); await upsert("clases", id, { libro_id: libroId, datos, actualizado: ahora() }); },
     async delClase(id) { ok(await sb.from("clases").delete().eq("id", id)); },
+    async mesasPublicas(cid) { return ok(await sb.rpc("mesas_publicas", { p_curso: cid })); },
     async asistencia(cursoId) { return ok(await sb.from("asistencia").select("*").eq("curso_id", cursoId)).map(r => ({ id: r.id, cursoId: r.curso_id, mes: r.mes, marcas: r.datos?.marcas || {}, obs: r.datos?.obs || {} })); },
     async guardarAsis(a) { await upsert("asistencia", a.id, { curso_id: a.cursoId, mes: a.mes, datos: { marcas: a.marcas, obs: a.obs || {} }, actualizado: ahora() }); }
   };
@@ -1090,10 +1180,10 @@ const nombreProfe = () => { const p = S.perfil || S.user?.meta || {}; return [p.
 function render() {
   if (!S.user) return renderLogin();
   const items = S.admin
-    ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ["profes", "Usuarios"]]
+    ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["mesas", "Mesas de examen"], ["cursos", "Cursos y alumnos"], ["profes", "Usuarios"]]
     : S.preceptor
-      ? [["asistencia", "Asistencia"], ["cursos", "Cursos y alumnos"], ["libros", "Libros de temas"], ...(S.materias.length ? [["materias", "Mis planillas"]] : [])]
-      : [["materias", "Mis planillas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"]];
+      ? [["asistencia", "Asistencia"], ["mesas", "Mesas de examen"], ["cursos", "Cursos y alumnos"], ["libros", "Libros de temas"], ...(S.materias.length ? [["materias", "Mis planillas"]] : [])]
+      : [["materias", "Mis planillas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["mesas", "Mesas de examen"]];
   const permitidas = new Set([...items.map(i => i[0]), "planilla", "libro"]);
   if (!permitidas.has(S.view)) S.view = items[0][0];
   const activa = S.view === "planilla" ? "materias" : S.view === "libro" ? "libros" : S.view;
@@ -1101,7 +1191,7 @@ function render() {
   const ini = (nombreProfe().match(/\b\p{L}/gu) || ["?"]).slice(0, 2).join("").toUpperCase();
   const claveVista = S.view + "|" + (S.materia?.id || S.libro?.id || S.asis?.cursoId || "");
   const vistaNueva = claveVista !== render._ultima; render._ultima = claveVista;
-  const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia };
+  const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia, mesas: vistaMesas };
   const body = vistas[S.view]();
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
@@ -1120,9 +1210,10 @@ const ICONOS = {
   libros: ico('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
   asistencia: ico('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/>'),
   cursos: ico('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>'),
-  profes: ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>')
+  profes: ico('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>'),
+  mesas: ico('<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/>')
 };
-const CORTO = { materias: "Planillas", libros: "Libros", asistencia: "Asistencia", cursos: "Cursos", profes: "Usuarios" };
+const CORTO = { materias: "Planillas", libros: "Libros", asistencia: "Asistencia", mesas: "Mesas", cursos: "Cursos", profes: "Usuarios" };
 // En celular las tablas simples se muestran como tarjetas: cada celda lleva el título de su columna
 function etiquetarTablas() {
   app.querySelectorAll("table.simple").forEach(t => {
@@ -1787,8 +1878,193 @@ function exportarNotas() {
 // =====================================================================
 //  EVENTOS
 // =====================================================================
+// =====================================================================
+//  MESAS DE EXAMEN
+//  Preceptores y administración las cargan; los profesores ven las de sus cursos
+//  y en las que son tribunal; los alumnos, un link público por curso (?mesas=<curso>).
+// =====================================================================
+const TIPOS_MESA = { R: "Regular", P: "Previa", L: "Libre" };
+const DIAS_LARGO = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const fechaLarga = f => { const d = new Date(f + "T12:00"); return `${DIAS_LARGO[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()}`; };
+const fechaCorta = f => { const d = new Date(f + "T12:00"); return `${DIAS_LARGO[d.getDay()].slice(0, 3)} ${d.getDate()}/${d.getMonth() + 1}`; };
+const nombreCurso = id => S.cursos.find(c => c.id === id)?.nombre || "Curso borrado";
+const editaMesas = () => S.admin || S.preceptor;
+const ordenMesas = (a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora);
+// Profesores: las de sus cursos y las que integran como tribunal
+function mesasVisibles() {
+  const mios = new Set(cursosAsistencia().map(c => c.id));
+  return S.mesas.filter(m => editaMesas() || (m.cursos || []).some(c => mios.has(c)) || m.presidente === S.user.uid || (m.tribunal || []).includes(S.user.uid))
+    .filter(m => !S.mesasCurso || (m.cursos || []).includes(S.mesasCurso)).sort(ordenMesas);
+}
+const soyTribunal = m => m.presidente === S.user.uid || (m.tribunal || []).includes(S.user.uid);
+const chipMesa = m => `<button class="mchip t${m.tipo || "R"}${soyTribunal(m) ? " yo" : ""}" data-act="verMesa" data-id="${m.id}" title="${esc(m.materia)} · ${esc((m.cursos || []).map(nombreCurso).join(", "))}">${esc(m.hora || "")} · ${esc(m.materia || "")}${m.tipo === "P" ? " (previa)" : m.tipo === "L" ? " (libre)" : ""}</button>`;
+
+function vistaMesas() {
+  S.mesasMes ||= hoy().slice(0, 7);
+  S.mesasVista ||= window.innerWidth < 760 ? "lista" : "cal";
+  const lista = mesasVisibles(), ed = editaMesas(), h = hoy();
+  const cursosFiltro = ed ? S.cursos : cursosAsistencia();
+  const filtro = `<label class="m-filtro">Curso <select data-mesascurso aria-label="Filtrar por curso"><option value="">Todos</option>${ordenarCursos(cursosFiltro).map(c => `<option value="${c.id}" ${S.mesasCurso === c.id ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>`;
+  const sw = `<span class="vista-sw" role="group" aria-label="Vista"><button class="${S.mesasVista === "lista" ? "act" : ""}" data-act="mesasVista" data-v="lista">Lista</button><button class="${S.mesasVista === "cal" ? "act" : ""}" data-act="mesasVista" data-v="cal">Calendario</button></span>`;
+  const botones = ed ? `<button data-act="compartirMesas">Compartir con alumnos</button><button class="pri" data-act="nuevaMesa">+ Nueva mesa</button>` : "";
+  const leyenda = `<div class="m-ley"><span><i class="tR"></i>Regular</span><span><i class="tP"></i>Previa</span><span><i class="tL"></i>Libre</span>${ed ? "" : `<span><i class="yo"></i>Sos tribunal</span>`}</div>`;
+  let cuerpo;
+  if (S.mesasVista === "cal") {
+    const [y, mo] = S.mesasMes.split("-").map(Number), primero = new Date(y, mo - 1, 1);
+    const ini = new Date(primero); ini.setDate(1 - ((primero.getDay() + 6) % 7));   // lunes de la primera semana
+    const celdas = [];
+    for (const d = new Date(ini); d <= new Date(y, mo, 0) || d.getDay() !== 1; d.setDate(d.getDate() + 1)) {
+      const w = d.getDay(); if (w === 0 || w === 6) continue;
+      const f = ymd(d.getFullYear(), d.getMonth() + 1, d.getDate()), fuera = d.getMonth() !== mo - 1;
+      const del = lista.filter(m => m.fecha === f);
+      celdas.push(`<div class="mcel${fuera ? " fuera" : ""}${f === h ? " hoy" : ""}"><span class="mnum">${d.getDate()}${f === h ? " · Hoy" : ""}</span>${del.map(chipMesa).join("")}${ed && !fuera ? `<button class="m-mas" data-act="nuevaMesa" data-f="${f}" aria-label="Nueva mesa el ${fechaLarga(f)}">+</button>` : ""}</div>`);
+    }
+    cuerpo = `<div class="mcal"><div class="mcab">${["Lun", "Mar", "Mié", "Jue", "Vie"].map(d => `<div>${d}</div>`).join("")}</div><div class="mgrid">${celdas.join("")}</div></div>
+      <p class="muted" style="margin-top:8px">${ed ? "Tocá una mesa para ver el detalle o editarla, o el + de un día para cargar una nueva." : "Tocá una mesa para ver el detalle."}</p>`;
+  } else {
+    const prox = lista.filter(m => S.mesasPasadas || m.fecha >= h), dias = [...new Set(prox.map(m => m.fecha))];
+    cuerpo = dias.length ? dias.map(f => `<h3 class="m-dia${f === h ? " hoy" : ""}">${f === h ? "Hoy · " : ""}${fechaLarga(f)}</h3>
+      <div class="m-lista">${prox.filter(m => m.fecha === f).map(m => `<button class="m-item" data-act="verMesa" data-id="${m.id}">
+        <span class="m-hora">${esc(m.hora || "—")}</span>
+        <span class="m-info"><b>${esc(m.materia)}</b>${soyTribunal(m) ? ` <span class="badge yo">Sos tribunal</span>` : ""}
+          <small>${esc((m.cursos || []).map(nombreCurso).join(" · "))}${m.aula ? " · " + esc(m.aula) : ""}${(m.alumnos || []).length ? ` · ${m.alumnos.length} alumno${m.alumnos.length > 1 ? "s" : ""}` : ""}</small>
+          <span class="tag t${m.tipo || "R"}">${TIPOS_MESA[m.tipo || "R"]}</span></span></button>`).join("")}</div>`).join("")
+      : `<div class="card"><p class="muted">${S.mesasPasadas ? "No hay mesas cargadas." : "No hay mesas próximas."}${ed ? " Tocá <b>+ Nueva mesa</b> para cargar la primera." : ""}</p></div>`;
+    cuerpo += `<p style="margin-top:12px"><button class="chico" data-act="mesasPasadas">${S.mesasPasadas ? "Ocultar las anteriores" : "Ver también las anteriores"}</button></p>`;
+  }
+  const [y, mo] = S.mesasMes.split("-").map(Number);
+  const nav = S.mesasVista === "cal" ? `<span class="m-mes"><button data-act="mesasMes" data-d="-1" aria-label="Mes anterior">‹</button><b>${MESES[mo - 1]} ${y}</b><button data-act="mesasMes" data-d="1" aria-label="Mes siguiente">›</button></span>` : "";
+  return `<div class="cabecera"><h2>Mesas de examen</h2>${nav}<span class="sp"></span>${botones}</div>
+    <div class="m-barra">${sw}${filtro}${leyenda}</div>${cuerpo}`;
+}
+const ordenarCursos = cs => cs.slice().sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), "es", { numeric: true }));
+
+function modalVerMesa(id) {
+  const m = S.mesas.find(x => x.id === id); if (!m) return;
+  const al = (m.alumnos || []).map(x => ({ c: x.c, a: S.cursos.find(c => c.id === x.c)?.alumnos?.find(a => a.id === x.a) })).filter(x => x.a);
+  const pres = profePorId(m.presidente), voc = (m.tribunal || []).map(profePorId).filter(Boolean);
+  openModal(`<div class="m-det-top t${m.tipo || "R"}"></div><h3>${esc(m.materia)}</h3>
+    <p class="muted" style="margin-top:-6px">${fechaLarga(m.fecha)} · ${TIPOS_MESA[m.tipo || "R"]}</p>
+    <dl class="datos">
+      <dt>Hora</dt><dd>${esc(m.hora || "—")}</dd>
+      <dt>Cursos</dt><dd>${esc((m.cursos || []).map(nombreCurso).join(" · ") || "—")}</dd>
+      <dt>Aula</dt><dd>${esc(m.aula || "—")}</dd>
+      <dt>Tribunal</dt><dd>${pres ? esc(nomProfe(pres)) + " (pres.)" : ""}${pres && voc.length ? "<br>" : ""}${voc.map(p => esc(nomProfe(p))).join("<br>") || (pres ? "" : "—")}</dd></dl>
+    <h4 style="margin:14px 0 6px">Alumnos que rinden (${al.length})</h4>
+    ${al.length ? `<ul class="m-al">${ordenar(al.map(x => ({ ...x.a, _c: x.c }))).map(a => `<li><span>${esc(nombreAl(a))}</span><small>${esc(nombreCurso(a._c))}</small></li>`).join("")}</ul>` : `<p class="muted">Sin alumnos cargados.</p>`}
+    <div class="acc">${editaMesas() ? `<button class="pri" data-act="editarMesa" data-id="${m.id}">Editar mesa</button><button class="peligro" data-act="borrarMesa" data-id="${m.id}">Borrar</button>` : ""}<button type="button" data-act="cerrar">Cerrar</button></div>`);
+}
+
+// Planillas de notas de todos los cursos (para saber quién rinde). Admin ya las tiene; el preceptor las lee al cargar una mesa.
+async function planillasTodas() {
+  if (S.admin) return S.materias;
+  if (!S.matTodas) { S.matTodas = await api.list("materias").catch(() => []); S.matTodas.forEach(m => { m.columnas ||= []; m.notas ||= {}; }); }
+  return S.matTodas;
+}
+// Alumnos de los cursos elegidos; marcados los que no acreditaron esa materia (nota final menor a 7 y sin intensificación aprobada)
+const planillaDe = (materia, cid) => (S._plan || []).find(p => p.cursoId === cid && norm(p.nombre).trim() === norm(materia).trim());
+const debenRendir = (materia, cid) => { const m = planillaDe(materia, cid), c = S.cursos.find(x => x.id === cid);
+  return m && c ? (c.alumnos || []).filter(a => { const r = calcular(m, a.id); return r.final != null && r.acred == null; }).map(a => cid + "|" + a.id) : []; };
+function alumnosMesaHTML(materia, cursoIds, marcados) {
+  if (!cursoIds.length) return `<p class="muted">Elegí uno o más cursos para ver sus alumnos.</p>`;
+  const plan = S._plan || [];
+  return cursoIds.map(cid => {
+    const c = S.cursos.find(x => x.id === cid); if (!c) return "";
+    const m = planillaDe(materia, cid);
+    const filas = ordenar(c.alumnos || []).map(a => {
+      const r = m ? calcular(m, a.id) : null, debe = r && r.final != null && r.acred == null;
+      const k = cid + "|" + a.id, on = marcados ? marcados.has(k) : debe;
+      return `<label class="m-al-op${debe ? " debe" : ""}"><input type="checkbox" name="alumnos" value="${k}" ${on ? "checked" : ""}><span>${esc(nombreAl(a))}</span>${r?.final != null ? `<small class="${debe ? "nota-r" : "nota-v"}">Final ${r.final.toFixed(2).replace(".", ",")}</small>` : ""}</label>`;
+    }).join("");
+    return `<div class="m-al-curso"><b>${esc(c.nombre)}</b>${m ? "" : ` <small class="muted">(sin planilla de “${esc(materia || "…")}”: marcá a mano)</small>`}${filas || `<p class="muted">Sin alumnos.</p>`}</div>`;
+  }).join("");
+}
+async function modalMesa(id, fecha) {
+  const m = id ? structuredClone(S.mesas.find(x => x.id === id)) : { fecha: fecha || hoy(), hora: "08:00", materia: "", cursos: S.mesasCurso ? [S.mesasCurso] : [], tipo: "R", presidente: "", tribunal: [], aula: "", alumnos: [] };
+  S._plan = await planillasTodas();
+  const materias = [...new Set([...S._plan.map(x => x.nombre), ...S.libros.map(l => l.espacio)].filter(Boolean).map(x => x.trim()))].sort((a, b) => a.localeCompare(b, "es"));
+  const profes = ordenProfes().filter(p => p.activo !== false);
+  const marcados = id ? new Set((m.alumnos || []).map(x => x.c + "|" + x.a)) : null;
+  openModal(`<h3>${id ? "Editar mesa" : "Nueva mesa de examen"}</h3>
+  <form data-form="mesa" data-id="${id || ""}" data-tocado="${id ? 1 : 0}" class="m-form">
+    <div class="dos-campos"><label>Fecha<input type="date" name="fecha" required value="${m.fecha}"></label><label>Hora<input type="time" name="hora" required value="${esc(m.hora)}"></label></div>
+    <label>Espacio curricular<input name="materia" required list="m-materias" maxlength="80" value="${esc(m.materia)}" placeholder="Ej.: Historia" autocomplete="off"></label>
+    <datalist id="m-materias">${materias.map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <fieldset class="m-pills"><legend>Cursos</legend>${ordenarCursos(S.cursos).map(c => `<label><input type="checkbox" name="cursos" value="${c.id}" ${(m.cursos || []).includes(c.id) ? "checked" : ""}><span>${esc(c.nombre)}</span></label>`).join("") || `<span class="muted">No hay cursos cargados.</span>`}</fieldset>
+    <fieldset><legend>Tipo</legend><div class="m-tipo">${Object.entries(TIPOS_MESA).map(([k, t]) => `<label><input type="radio" name="tipo" value="${k}" ${(m.tipo || "R") === k ? "checked" : ""}><span>${t}</span></label>`).join("")}</div></fieldset>
+    <label>Presidente del tribunal<select name="presidente"><option value="">—</option>${profes.map(p => `<option value="${p.id}" ${m.presidente === p.id ? "selected" : ""}>${esc(nomProfe(p))}</option>`).join("")}</select></label>
+    <details class="m-voc" ${(m.tribunal || []).length ? "open" : ""}><summary>Vocales del tribunal${(m.tribunal || []).length ? ` (${m.tribunal.length})` : ""}</summary>
+      <div class="m-pills">${profes.map(p => `<label><input type="checkbox" name="tribunal" value="${p.id}" ${(m.tribunal || []).includes(p.id) ? "checked" : ""}><span>${esc(nomProfe(p))}</span></label>`).join("")}</div></details>
+    <label>Aula<input name="aula" maxlength="60" value="${esc(m.aula || "")}" placeholder="Escribí el aula, ej.: Aula 5, Laboratorio"></label>
+    <div><b class="m-sub">Alumnos que rinden</b><p class="muted m-ayuda">Se marcan solos los que no acreditaron la materia en su planilla (nota final menor a 7). Podés marcar o desmarcar a mano.</p>
+      <div id="mesaAlumnos" class="m-al-box">${alumnosMesaHTML(m.materia, m.cursos || [], marcados)}</div></div>
+    <div class="acc"><button class="pri" type="submit">${id ? "Guardar cambios" : "Guardar mesa"}</button><button type="button" data-act="cerrar">Cancelar</button></div>
+  </form>`);
+}
+// Al cambiar materia o cursos, se recalcula la lista de alumnos (respetando lo marcado a mano en los cursos que siguen)
+function refrescarAlumnosMesa(form) {
+  const fd = new FormData(form), cursos = fd.getAll("cursos"), mat = fd.get("materia");
+  let marcados = null;
+  if (form.dataset.tocado === "1") {        // ya marcó a mano: se respeta, y los cursos nuevos vienen con los que deben
+    const previos = [...form.querySelectorAll("input[name=alumnos]")];
+    marcados = new Set(previos.filter(i => i.checked).map(i => i.value));
+    cursos.filter(cid => !previos.some(i => i.value.startsWith(cid + "|"))).forEach(cid => debenRendir(mat, cid).forEach(k => marcados.add(k)));
+  }
+  form.querySelector("#mesaAlumnos").innerHTML = alumnosMesaHTML(mat, cursos, marcados);
+}
+document.addEventListener("change", e => {
+  const form = e.target.closest?.('form[data-form="mesa"]'); if (!form) return;
+  if (e.target.name === "alumnos") { form.dataset.tocado = "1"; return; }
+  if (e.target.name === "cursos" || e.target.name === "materia") refrescarAlumnosMesa(form);
+});
+document.addEventListener("input", e => {
+  const form = e.target.closest?.('form[data-form="mesa"]');
+  if (form && e.target.name === "materia") { clearTimeout(refrescarAlumnosMesa.t); refrescarAlumnosMesa.t = setTimeout(() => refrescarAlumnosMesa(form), 250); }
+});
+document.addEventListener("change", e => {
+  const sel = e.target.closest?.("select[data-mesascurso]"); if (!sel) return;
+  S.mesasCurso = sel.value; render();
+});
+
+const linkMesas = cid => `${location.origin}${location.pathname}?mesas=${encodeURIComponent(cid)}`;
+function modalCompartirMesas() {
+  const cs = ordenarCursos(S.cursos), sel = S.mesasCurso || cs[0]?.id;
+  if (!sel) return toast("Primero cargá los cursos.");
+  openModal(`<h3>Compartir con alumnos</h3>
+    <p class="muted" style="margin-top:-4px">Cada curso tiene un link para ver sus mesas sin cuenta. Muestra solo fecha, hora, materia y aula (sin nombres ni notas) y se actualiza solo.</p>
+    <label>Curso<select data-compcurso>${cs.map(c => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select></label>
+    <div class="m-link"><input readonly id="mLink" value="${esc(linkMesas(sel))}" aria-label="Link para alumnos"></div>
+    <div class="acc"><button class="pri" data-act="copiarLinkMesas">Copiar link</button><a class="btn-wa" id="mWa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Mesas de examen de ${nombreCurso(sel)}: ${linkMesas(sel)}`)}">Enviar por WhatsApp</a><button type="button" data-act="cerrar">Cerrar</button></div>`);
+}
+document.addEventListener("change", e => {
+  const sel = e.target.closest?.("select[data-compcurso]"); if (!sel) return;
+  document.getElementById("mLink").value = linkMesas(sel.value);
+  document.getElementById("mWa").href = "https://wa.me/?text=" + encodeURIComponent(`Mesas de examen de ${nombreCurso(sel.value)}: ${linkMesas(sel.value)}`);
+});
+
+// Página pública para alumnos (sin iniciar sesión)
+const MESAS_PUB = (new URLSearchParams(location.search).get("mesas") || "").slice(0, 40);
+async function renderMesasPublicas() {
+  let d = null, err = null;
+  try { d = await api.mesasPublicas(MESAS_PUB); } catch (e) { err = e; }
+  await esperarBienvenida();
+  if (err && esSinRed(err)) return pantallaSinRed(err);
+  const h = hoy(), ms = d?.mesas || [];
+  document.title = `Mesas de examen${d?.curso ? " · " + d.curso : ""} · ${COLEGIO}`;
+  app.innerHTML = `<div class="pub">
+    <header class="pub-top"><img src="${LOGO}" alt=""><small>${COLEGIO} · ${COLEGIO_CODIGO}</small><h1>Mesas de examen${d?.curso ? " · " + esc(d.curso) : ""}</h1></header>
+    <main class="pub-main">${!d?.curso ? `<div class="card"><p>Este link no corresponde a ningún curso. Pedile el link correcto a preceptoría.</p></div>`
+      : ms.length ? `<div class="pub-lista">${ms.map(m => `<div class="pub-fila${m.fecha === h ? " hoy" : ""}"><span class="pub-f">${fechaCorta(m.fecha)}<small>${esc(m.hora || "")}</small></span>
+          <span><b>${esc(m.materia || "")}</b>${m.fecha === h ? ` <span class="badge">Hoy</span>` : ""}${m.tipo && m.tipo !== "R" ? ` <span class="tag t${m.tipo}">${TIPOS_MESA[m.tipo] || ""}</span>` : ""}<small>${esc(m.aula || "")}</small></span></div>`).join("")}</div>`
+      : `<div class="card"><p class="muted">Por ahora no hay mesas de examen cargadas para este curso.</p></div>`}
+      ${err && !esSinRed(err) ? `<p class="err">No se pudieron cargar las mesas. Probá de nuevo más tarde.</p>` : ""}
+      <p class="muted pub-nota">Página de solo lectura. Se actualiza sola cuando preceptoría cambia una mesa.</p></main>${PIE()}</div>`;
+}
+
 async function cargarTodo() {
-  const [cursos, materias, libros, profes] = await Promise.all([api.list("cursos"), api.list("materias"), api.list("libros"), api.profesores()]);
+  const [cursos, materias, libros, profes, mesas] = await Promise.all([api.list("cursos"), api.list("materias"), api.list("libros"), api.profesores(),
+    api.list("mesas").catch(() => [])]);   // si todavía no se corrió mesas.sql, la app sigue andando
+  S.mesas = mesas || []; S.matTodas = null;
   const mio = x => S.admin || (x.profesores || []).includes(S.user.uid);
   S.cursos = cursos; S.profes = profes || [];
   S.codigos = S.admin ? await api.codigos().catch(() => []) : [];
@@ -1822,6 +2098,23 @@ async function onClick(e) {
       }
       case "perfil": modalPerfil(); break;
       case "editarPerfil": modalPerfil(true); break;
+      case "mesasVista": S.mesasVista = b.dataset.v; render(); break;
+      case "mesasPasadas": S.mesasPasadas = !S.mesasPasadas; render(); break;
+      case "mesasMes": { const [y, m] = S.mesasMes.split("-").map(Number), d = new Date(y, m - 1 + +b.dataset.d, 1); S.mesasMes = ymd(d.getFullYear(), d.getMonth() + 1, 1).slice(0, 7); render(); break; }
+      case "verMesa": modalVerMesa(id); break;
+      case "nuevaMesa": await modalMesa(null, b.dataset.f); break;
+      case "editarMesa": await modalMesa(id); break;
+      case "borrarMesa": {
+        const m = S.mesas.find(x => x.id === id);
+        if (!(await confirmar(`¿Borrar la mesa de ${m.materia} del ${fechaLarga(m.fecha)}? Esto no se puede deshacer.`, { si: "Borrar" }))) break;
+        await api.del("mesas", id); S.mesas = S.mesas.filter(x => x.id !== id); closeModal(); render(); toast("Mesa borrada."); break;
+      }
+      case "compartirMesas": modalCompartirMesas(); break;
+      case "copiarLinkMesas": {
+        const inp = document.getElementById("mLink");
+        try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand?.("copy"); }
+        toast("Link copiado. Pegalo en el grupo del curso."); break;
+      }
       case "salir": await salirDeVista(); await api.logout(); break;
       case "ir": {
         await salirDeVista(); S.view = b.dataset.v;
@@ -1992,6 +2285,17 @@ document.addEventListener("submit", async e => {
   try {
     switch (tipoF) {
       case "login": document.getElementById("loginErr").textContent = ""; await api.login(v.email.trim(), v.pass); break;
+      case "mesa": {
+        const cursos = fd.getAll("cursos");
+        if (!cursos.length) { toast("Elegí al menos un curso.", true); return; }
+        const m = { id: f.dataset.id || nid(), fecha: v.fecha, hora: v.hora, materia: v.materia.trim(), cursos, tipo: v.tipo || "R",
+          presidente: v.presidente || "", tribunal: fd.getAll("tribunal").filter(x => x !== v.presidente), aula: (v.aula || "").trim(),
+          alumnos: fd.getAll("alumnos").map(k => { const [c, a] = k.split("|"); return { c, a }; }).filter(x => cursos.includes(x.c)) };
+        await api.guardar("mesas", m);
+        const i = S.mesas.findIndex(x => x.id === m.id); if (i >= 0) S.mesas[i] = m; else S.mesas.push(m);
+        S.mesasMes = m.fecha.slice(0, 7); closeModal(); render();
+        toast(f.dataset.id ? "Mesa actualizada." : `Mesa de ${m.materia} guardada para el ${fechaLarga(m.fecha)}.`); break;
+      }
       case "registro": {
         const err = document.getElementById("loginErr"); err.textContent = "";
         if (v.pass !== v.pass2) { err.textContent = "Las contraseñas no coinciden."; return; }
@@ -2260,7 +2564,8 @@ try { Object.keys(localStorage).filter(k => k.startsWith("sn_bio_")).forEach(k =
 // =====================================================================
 try {
   api = DEMO ? demoApi() : await supabaseApi();
-  api.onAuth(async u => {
+  if (MESAS_PUB) await renderMesasPublicas();     // link para alumnos: no pide iniciar sesión
+  else api.onAuth(async u => {
     S.user = u;
     if (!u) { Object.assign(S, { materia: null, libro: null, perfil: null, admin: false, superadmin: false, preceptor: false, asis: null, cursos: [], materias: [], libros: [], profes: [], clases: [] }); await esperarBienvenida(); return renderLogin(); }
     if (S.recuperar) { await esperarBienvenida(); return renderNuevaClave(); }   // vino del mail "cambiar contraseña": primero elige la nueva
