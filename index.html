@@ -638,6 +638,11 @@ i.tR{background:#38aa30}i.tP{background:#e08a00}i.tL{background:#7c3aed}i.yo{bac
 .m-link input{width:100%;font-size:.85rem;color:var(--texto2);background:#f8fafc;margin:10px 0 4px}
 a.btn-wa{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:9px;background:#25d366;color:#fff;font-weight:600;text-decoration:none}
 a.btn-wa:hover{background:#1ebe5a;color:#fff}
+.m-temas{white-space:pre-line;background:#f8fafc;border:1px solid var(--linea);border-radius:12px;padding:10px 12px;font-size:.92rem;max-height:220px;overflow:auto}
+.tag.tT{background:#e0e7ff;color:#3730a3}
+.pub-temas{margin-top:6px}.pub-temas summary{cursor:pointer;color:var(--azul2);font-weight:600;font-size:.85rem}
+.pub-temas div{white-space:pre-line;font-size:.88rem;margin-top:6px;background:#f8fafc;border-radius:8px;padding:8px 10px}
+html.osc .m-temas,html.osc .pub-temas div{background:#0d1628}html.osc .tag.tT{background:#312e81;color:#c7d2fe}
 /* página pública de mesas (alumnos) */
 .pub{min-height:100vh;background:var(--fondo);padding-bottom:40px}
 .pub-top{background:linear-gradient(180deg,#003a9c,#003186);color:#fff;text-align:center;padding:26px 18px 28px;box-shadow:0 3px 0 var(--verde)}
@@ -835,8 +840,13 @@ async function escudoCuadrado() {
 }
 let LOGO_APP = LOGO;
 try {
-  if (FIESTA) {
-    LOGO_APP = `logo-${FIESTA.tipo}.png`;
+  let festivo = null;
+  if (FIESTA) {                     // si el archivo del logo festivo no está en el sitio, sigue con el escudo normal
+    const im = new Image(); im.src = `logo-${FIESTA.tipo}.png`;
+    festivo = await Promise.race([im.decode().then(() => im.src), new Promise(r => setTimeout(() => r(null), 4000))]).catch(() => null);
+  }
+  if (festivo) {
+    LOGO_APP = festivo;
     document.getElementById("favicon").href = LOGO_APP;
   } else {
     const c = await escudoCuadrado(), f = document.createElement("canvas"); LOGO_APP = c.toDataURL("image/png");
@@ -953,7 +963,7 @@ function demoApi() {
       try { mem = JSON.parse(localStorage.getItem(K)) || mem; } catch {}
       const c = col("cursos")[cid], h = hoy(); if (!c) return { curso: null, mesas: [] };
       return { curso: c.nombre, mesas: Object.values(col("mesas")).filter(m => (m.cursos || []).includes(cid) && m.fecha >= h).sort(ordenMesas)
-        .map(({ fecha, hora, materia, aula, tipo }) => ({ fecha, hora, materia, aula, tipo })) };
+        .map(({ fecha, hora, materia, aula, tipo, temas }) => ({ fecha, hora, materia, aula, tipo, temas })) };
     },
     async asistencia(cursoId) { return Object.entries(col("asistencia")).filter(([, a]) => a.cursoId === cursoId).map(([id, a]) => ({ ...structuredClone(a), id })); },
     async guardarAsis(a) { const { id, ...rest } = a; col("asistencia")[id] = structuredClone(rest); write(); }
@@ -1966,7 +1976,7 @@ function vistaMesas() {
         <span class="m-hora">${esc(m.hora || "—")}</span>
         <span class="m-info"><b>${esc(m.materia)}</b>${soyTribunal(m) ? ` <span class="badge yo">Sos tribunal</span>` : ""}
           <small>${esc((m.cursos || []).map(nombreCurso).join(" · "))}${m.aula ? " · " + esc(m.aula) : ""}${(m.alumnos || []).length ? ` · ${m.alumnos.length} alumno${m.alumnos.length > 1 ? "s" : ""}` : ""}</small>
-          <span class="tag t${m.tipo || "R"}">${TIPOS_MESA[m.tipo || "R"]}</span></span></button>`).join("")}</div>`).join("")
+          <span class="tag t${m.tipo || "R"}">${TIPOS_MESA[m.tipo || "R"]}</span>${m.temas ? ` <span class="tag tT">Temas cargados</span>` : ""}</span></button>`).join("")}</div>`).join("")
       : `<div class="card"><p class="muted">${S.mesasPasadas ? "No hay mesas cargadas." : "No hay mesas próximas."}${ed ? " Tocá <b>+ Nueva mesa</b> para cargar la primera." : ""}</p></div>`;
     cuerpo += `<p style="margin-top:12px"><button class="chico" data-act="mesasPasadas">${S.mesasPasadas ? "Ocultar las anteriores" : "Ver también las anteriores"}</button></p>`;
   }
@@ -1988,6 +1998,7 @@ function modalVerMesa(id) {
       <dt>Cursos</dt><dd>${esc((m.cursos || []).map(nombreCurso).join(" · ") || "—")}</dd>
       <dt>Aula</dt><dd>${esc(m.aula || "—")}</dd>
       <dt>Tribunal</dt><dd>${pres ? esc(nomProfe(pres)) + " (pres.)" : ""}${pres && voc.length ? "<br>" : ""}${voc.map(p => esc(nomProfe(p))).join("<br>") || (pres ? "" : "—")}</dd></dl>
+    ${m.temas ? `<h4 style="margin:14px 0 6px">Temas a evaluar</h4><div class="m-temas">${esc(m.temas)}</div>` : ""}
     <h4 style="margin:14px 0 6px">Alumnos que rinden (${al.length})</h4>
     ${al.length ? `<ul class="m-al">${ordenar(al.map(x => ({ ...x.a, _c: x.c }))).map(a => `<li><span>${esc(nombreAl(a))}</span><small>${esc(nombreCurso(a._c))}</small></li>`).join("")}</ul>` : `<p class="muted">Sin alumnos cargados.</p>`}
     <div class="acc">${editaMesas() ? `<button class="pri" data-act="editarMesa" data-id="${m.id}">Editar mesa</button><button class="peligro" data-act="borrarMesa" data-id="${m.id}">Borrar</button>` : ""}<button type="button" data-act="cerrar">Cerrar</button></div>`);
@@ -2034,6 +2045,7 @@ async function modalMesa(id, fecha) {
     <details class="m-voc" ${(m.tribunal || []).length ? "open" : ""}><summary>Vocales del tribunal${(m.tribunal || []).length ? ` (${m.tribunal.length})` : ""}</summary>
       <div class="m-pills">${profes.map(p => `<label><input type="checkbox" name="tribunal" value="${p.id}" ${(m.tribunal || []).includes(p.id) ? "checked" : ""}><span>${esc(nomProfe(p))}</span></label>`).join("")}</div></details>
     <label>Aula<input name="aula" maxlength="60" value="${esc(m.aula || "")}" placeholder="Escribí el aula, ej.: Aula 5, Laboratorio"></label>
+    <label>Temas a evaluar<textarea name="temas" rows="4" maxlength="3000" placeholder="Ej.: Unidad 1: Revolución de Mayo. Unidad 2: Independencia…">${esc(m.temas || "")}</textarea></label>
     <div><b class="m-sub">Alumnos que rinden</b><p class="muted m-ayuda">Se marcan solos los que no acreditaron la materia en su planilla (nota final menor a 7). Podés marcar o desmarcar a mano.</p>
       <div id="mesaAlumnos" class="m-al-box">${alumnosMesaHTML(m.materia, m.cursos || [], marcados)}</div></div>
     <div class="acc"><button class="pri" type="submit">${id ? "Guardar cambios" : "Guardar mesa"}</button><button type="button" data-act="cerrar">Cancelar</button></div>
@@ -2093,7 +2105,7 @@ async function renderMesasPublicas() {
     <header class="pub-top"><img src="${LOGO_APP}" alt=""><small>${COLEGIO} · ${COLEGIO_CODIGO}</small><h1>Mesas de examen${d?.curso ? " · " + esc(d.curso) : ""}</h1></header>
     <main class="pub-main">${!d?.curso ? `<div class="card"><p>Este link no corresponde a ningún curso. Pedile el link correcto a preceptoría.</p></div>`
       : ms.length ? `<div class="pub-lista">${ms.map(m => `<div class="pub-fila${m.fecha === h ? " hoy" : ""}"><span class="pub-f">${fechaCorta(m.fecha)}<small>${esc(m.hora || "")}</small></span>
-          <span><b>${esc(m.materia || "")}</b>${m.fecha === h ? ` <span class="badge">Hoy</span>` : ""}${m.tipo && m.tipo !== "R" ? ` <span class="tag t${m.tipo}">${TIPOS_MESA[m.tipo] || ""}</span>` : ""}<small>${esc(m.aula || "")}</small></span></div>`).join("")}</div>`
+          <span><b>${esc(m.materia || "")}</b>${m.fecha === h ? ` <span class="badge">Hoy</span>` : ""}${m.tipo && m.tipo !== "R" ? ` <span class="tag t${m.tipo}">${TIPOS_MESA[m.tipo] || ""}</span>` : ""}<small>${esc(m.aula || "")}</small>${m.temas ? `<details class="pub-temas"><summary>Ver temas</summary><div>${esc(m.temas)}</div></details>` : ""}</span></div>`).join("")}</div>`
       : `<div class="card"><p class="muted">Por ahora no hay mesas de examen cargadas para este curso.</p></div>`}
       ${err && !esSinRed(err) ? `<p class="err">No se pudieron cargar las mesas. Probá de nuevo más tarde.</p>` : ""}
       <p class="muted pub-nota">Página de solo lectura. Se actualiza sola cuando preceptoría cambia una mesa.</p></main>${PIE()}</div>`;
@@ -2327,7 +2339,7 @@ document.addEventListener("submit", async e => {
         const cursos = fd.getAll("cursos");
         if (!cursos.length) { toast("Elegí al menos un curso.", true); return; }
         const m = { id: f.dataset.id || nid(), fecha: v.fecha, hora: v.hora, materia: v.materia.trim(), cursos, tipo: v.tipo || "R",
-          presidente: v.presidente || "", tribunal: fd.getAll("tribunal").filter(x => x !== v.presidente), aula: (v.aula || "").trim(),
+          presidente: v.presidente || "", tribunal: fd.getAll("tribunal").filter(x => x !== v.presidente), aula: (v.aula || "").trim(), temas: (v.temas || "").trim(),
           alumnos: fd.getAll("alumnos").map(k => { const [c, a] = k.split("|"); return { c, a }; }).filter(x => cursos.includes(x.c)) };
         await api.guardar("mesas", m);
         const i = S.mesas.findIndex(x => x.id === m.id); if (i >= 0) S.mesas[i] = m; else S.mesas.push(m);
