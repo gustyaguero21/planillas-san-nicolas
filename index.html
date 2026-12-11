@@ -1295,7 +1295,7 @@ function render() {
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO_APP}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
-      ${CRUMB_URL ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
+      ${CRUMB_URL && !S.preceptor ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
       ${campana()}${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
