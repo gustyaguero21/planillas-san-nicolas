@@ -2251,7 +2251,11 @@ async function activarPush() {
     }
     await api.guardarPush(sub.toJSON());
     toast("Listo: los avisos van a llegar a este dispositivo."); return true;
-  } catch (e) { toast("No se pudieron activar los avisos en este dispositivo: " + errAuth(e), true); }
+  } catch (e) {
+    const brave = !!navigator.brave || /push service error|registration failed/i.test(e?.message || "");
+    toast(brave ? "Este navegador tiene apagados los avisos. En Brave: brave://settings/privacy → activá «Usar los servicios de Google para mensajes push» y reiniciá el navegador."
+                : "No se pudieron activar los avisos en este dispositivo: " + errAuth(e), true);
+  }
 }
 async function desactivarPush() {
   const sub = await suscripcionActual();
@@ -2272,7 +2276,7 @@ async function modalAvisos() {
   if (PUSH_OK) {
     const activo = Notification.permission === "granted" && await suscripcionActual();
     pushHTML = `<div class="av-push">${activo ? `<span>Los avisos llegan a este dispositivo.</span><button class="chico" data-act="pushOff">Desactivar</button>`
-      : `<span>${ES_IOS && !ES_APP ? "Para recibir avisos en el iPhone, instalá la app (Compartir → Agregar a inicio)." : "Recibí los avisos en este celular aunque la app esté cerrada."}</span>${ES_IOS && !ES_APP ? "" : `<button class="pri chico" data-act="pushOn">Activar</button>`}`}</div>`;
+      : `<span>${ES_IOS && !ES_APP ? "Para recibir avisos en el iPhone, instalá la app (Compartir → Agregar a inicio)." : "Recibí los avisos en este dispositivo aunque la app esté cerrada."}</span>${ES_IOS && !ES_APP ? "" : `<button class="pri chico" data-act="pushOn">Activar</button>`}`}</div>`;
   }
   const item = n => `<li class="av-item${noLeidas.has(n.id) ? " nueva" : ""}">${n.virtual ? `<div class="av-fila">` : `<button class="av-fila" data-act="abrirAviso" data-id="${n.id}">`}
       ${icoAviso(n.tipo)}<span class="av-txt"><b>${esc(n.titulo)}</b>${n.cuerpo ? `<small>${esc(n.cuerpo)}</small>` : ""}</span>
