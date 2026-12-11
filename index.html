@@ -57,9 +57,6 @@ label>input,label>select,label>textarea{margin-top:4px}
 .top .mail small{display:block;opacity:.75;font-size:.75rem}
 .top button.perfil{background:transparent;color:#fff;border:none;padding:4px 8px}
 .top button.salir{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
-.top a.crumb-link{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:9px;background:var(--verde);border:1px solid var(--verde);flex:none;white-space:nowrap}
-.top a.crumb-link:hover{filter:brightness(1.08)}
-@media(max-width:1500px){.top a.crumb-link span{display:none}.top a.crumb-link{padding:0;width:34px;height:34px;justify-content:center;border-radius:50%;margin-left:-10px}}
 main{padding:20px;max-width:1150px;margin:0 auto}
 main.ancho{max-width:none}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px}
@@ -646,6 +643,32 @@ a.btn-wa:hover{background:#1ebe5a;color:#fff}
 .pub-temas{margin-top:6px}.pub-temas summary{cursor:pointer;color:var(--azul2);font-weight:600;font-size:.85rem}
 .pub-temas div{white-space:pre-line;font-size:.88rem;margin-top:6px;background:#f8fafc;border-radius:8px;padding:8px 10px}
 html.osc .m-temas,html.osc .pub-temas div{background:#0d1628}html.osc .tag.tT{background:#312e81;color:#c7d2fe}
+/* avisos (campanita) */
+.campana{position:relative;width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;flex:none}
+.campana:hover{background:rgba(255,255,255,.12)}
+.campana-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:.68rem;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px #003596}
+@media(max-width:760px){.campana{width:34px;height:34px}}
+.av-cab{display:flex;align-items:center;gap:10px;margin-bottom:8px}.av-cab h3{margin:0;flex:1}
+.av-push{display:flex;align-items:center;gap:10px;background:#eef2ff;color:#3730a3;border-radius:10px;padding:9px 12px;font-size:.85rem;margin-bottom:10px}.av-push span{flex:1}
+.av-lista{list-style:none;margin:0 0 12px;padding:0;max-height:55vh;overflow:auto;border:1px solid var(--linea);border-radius:12px}
+.av-item{border-bottom:1px solid #eef2f7}.av-item:last-child{border-bottom:0}
+.av-fila{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;padding:10px 12px;background:transparent;border:0;border-radius:0;font:inherit;color:inherit}
+button.av-fila:hover{background:#f8fafc}
+.av-item.nueva{background:#f0f6ff}.av-item.nueva b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#2563eb;margin-right:6px;vertical-align:middle}
+.av-txt{flex:1;min-width:0}.av-txt b{display:block;font-size:.92rem}.av-txt small{display:block;color:var(--texto3);font-size:.82rem;margin-top:2px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.av-fila time{font-size:.75rem;color:var(--texto3);white-space:nowrap;padding-top:2px}
+.av-ico{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.av-mesa{background:#e7f6e5;color:#1f6b19}.av-asignacion{background:#e0e7ff;color:#3730a3}.av-comunicado{background:#e0f2fe;color:#075985}.av-alerta{background:#fee2e2;color:#b91c1c}.av-cumple{background:#fff1dc;color:#c2410c}
+.av-vacio{text-align:center;padding:18px 0}
+label.hidden{display:none}
+html.osc .av-push{background:#1e1b4b;color:#c7d2fe}html.osc .av-item.nueva{background:#12203d}html.osc button.av-fila:hover{background:#16213a}html.osc .av-item{border-color:#1e293b}
+/* cumpleaños */
+.cumple-top{width:76px;height:76px;margin:0 auto 6px;border-radius:50%;background:#fff1dc;color:#c2410c;display:flex;align-items:center;justify-content:center}
+.cumple-lista{list-style:none;margin:6px 0 14px;padding:0;border:1px solid var(--linea);border-radius:12px;max-height:50vh;overflow:auto}
+.cumple-lista li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid #eef2f7}.cumple-lista li:last-child{border-bottom:0}
+.cumple-lista small{display:block;color:var(--texto3);font-size:.82rem}
+.cumple-edad{background:#e7f6e5;color:#1f6b19;font-weight:700;font-size:.8rem;border-radius:999px;padding:2px 10px;white-space:nowrap}
+html.osc .cumple-top{background:#40290a;color:#fdba74}html.osc .cumple-edad{background:#163a1a;color:#9be59a}
 /* página pública de mesas (alumnos) */
 .pub{min-height:100vh;background:var(--fondo);padding-bottom:40px}
 .pub-top{background:linear-gradient(180deg,#003a9c,#003186);color:#fff;text-align:center;padding:26px 18px 28px;box-shadow:0 3px 0 var(--verde)}
@@ -681,16 +704,17 @@ html.osc .nota-r{background:#450a0a;color:#fca5a5}html.osc .nota-v{background:#1
   .top .mail{white-space:nowrap}
 }
 /* pantallas medianas: menú con nombres cortos y cuenta solo con la inicial */
-@media(min-width:761px) and (max-width:1480px){
+@media(min-width:761px) and (max-width:1720px){
   .top{gap:12px}
   .top nav .nl{display:none}
   .top nav .nc{display:inline}
   .top nav button{padding:8px 11px}
 }
-@media(min-width:761px) and (max-width:1180px){.top .mail{display:none}}
-@media(min-width:761px) and (max-width:1000px){
-  .top .brand>span{display:none}
-  .top nav button{padding:8px 8px;font-size:.86rem;gap:5px}
+@media(min-width:761px) and (max-width:1460px){.top .mail{display:none}}
+@media(min-width:761px) and (max-width:1220px){.top .brand>span{display:none}}
+@media(min-width:761px) and (max-width:1040px){
+  .top nav button{padding:8px 10px}
+  .top nav .nc{display:none}          /* solo íconos; el nombre aparece al pasar el mouse */
 }
 /* ---------- Celular: barra de navegación inferior tipo app ---------- */
 @media(max-width:760px){
@@ -871,8 +895,6 @@ const SUPABASE = {
   key: "sb_publishable_qgy5gu7FvWhJROm5UT_Qag_gT7c42aN"
 };
 const COLEGIO = "Colegio San Nicolás";
-// Plataforma educativa Crumb (botón en la barra de arriba). Si cambia la dirección, se cambia solo acá.
-const CRUMB_URL = "https://gustyaguero21.github.io/Crumb-App/";
 const COLEGIO_CODIGO = "S-107";
 const AUTOR = "Gustavo Aguero Ferrari MCC";
 // Celulares y tablets: sin botón Imprimir (en algunos navegadores de Android cierra la página)
@@ -964,6 +986,18 @@ function demoApi() {
     async clases(libroId) { return Object.entries(col("clases")).filter(([, c]) => c.libroId === libroId).map(([id, c]) => ({ ...structuredClone(c), id })); },
     async guardarClase(c) { const { id, ...rest } = c; col("clases")[id] = structuredClone(rest); write(); },
     async delClase(id) { delete col("clases")[id]; write(); },
+    async notificaciones() { return (mem.notifs || []).slice().sort((a, b) => b.creado.localeCompare(a.creado)).slice(0, 60); },
+    async marcarLeidas(ids) { (mem.notifs || []).forEach(n => { if (ids.includes(n.id)) n.leida = true; }); write(); },
+    async borrarAvisos(ids) { mem.notifs = (mem.notifs || []).filter(n => !ids.includes(n.id)); write(); },
+    async comunicado(titulo, cuerpo) {   // en el modo demo el único usuario es uno mismo
+      (mem.notifs ||= []).push({ id: Date.now(), tipo: "comunicado", titulo, cuerpo, link: {}, creado: new Date().toISOString(), leida: false }); write(); return 1;
+    },
+    async alertaFaltas(cid, aid, total) {
+      const c = col("cursos")[cid], a = c?.alumnos?.find(x => x.id === aid); if (!a) return 0;
+      (mem.notifs ||= []).push({ id: Date.now(), tipo: "alerta", titulo: `${nombreAl(a)} llegó a ${total} inasistencias`, cuerpo: `${c.nombre} · contando mañana y tarde`, link: { view: "asistencia", curso: cid }, creado: new Date().toISOString(), leida: false });
+      write(); return 1;
+    },
+    async guardarPush() {}, async borrarPush() {},
     async mesasPublicas(cid) {
       try { mem = JSON.parse(localStorage.getItem(K)) || mem; } catch {}
       const c = col("cursos")[cid], h = hoy(); if (!c) return { curso: null, mesas: [] };
@@ -1027,6 +1061,13 @@ async function supabaseApi() {
     async guardarClase(c) { const { id, libroId, datos } = separar(c, true); await upsert("clases", id, { libro_id: libroId, datos, actualizado: ahora() }); },
     async delClase(id) { ok(await sb.from("clases").delete().eq("id", id)); },
     async mesasPublicas(cid) { return ok(await sb.rpc("mesas_publicas", { p_curso: cid })); },
+    async notificaciones() { return ok(await sb.from("notificaciones").select("*").order("creado", { ascending: false }).limit(60)); },
+    async marcarLeidas(ids) { ok(await sb.from("notificaciones").update({ leida: true }).in("id", ids)); },
+    async borrarAvisos(ids) { ok(await sb.from("notificaciones").delete().in("id", ids)); },
+    async comunicado(t, c, destino, curso) { return ok(await sb.rpc("enviar_comunicado", { p_titulo: t, p_cuerpo: c, p_destino: destino, p_curso: curso })); },
+    async alertaFaltas(curso, alumno, total) { return ok(await sb.rpc("alerta_faltas", { p_curso: curso, p_alumno: alumno, p_total: total })); },
+    async guardarPush(j) { ok(await sb.from("push_subs").upsert({ endpoint: j.endpoint, usuario: S.user.uid, p256dh: j.keys.p256dh, auth: j.keys.auth })); },
+    async borrarPush(endpoint) { ok(await sb.from("push_subs").delete().eq("endpoint", endpoint)); },
     async asistencia(cursoId) { return ok(await sb.from("asistencia").select("*").eq("curso_id", cursoId)).map(r => ({ id: r.id, cursoId: r.curso_id, mes: r.mes, marcas: r.datos?.marcas || {}, obs: r.datos?.obs || {} })); },
     async guardarAsis(a) { await upsert("asistencia", a.id, { curso_id: a.cursoId, mes: a.mes, datos: { marcas: a.marcas, obs: a.obs || {} }, actualizado: ahora() }); }
   };
@@ -1240,7 +1281,7 @@ function render() {
   const permitidas = new Set([...items.map(i => i[0]), "planilla", "libro"]);
   if (!permitidas.has(S.view)) S.view = items[0][0];
   const activa = S.view === "planilla" ? "materias" : S.view === "libro" ? "libros" : S.view;
-  const nav = items.map(([v, t]) => `<button class="${activa === v ? "act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span class="nl">${t}</span><span class="nc">${CORTO[v] || t}</span></button>`).join("");
+  const nav = items.map(([v, t]) => `<button class="${activa === v ? "act" : ""}" data-act="ir" data-v="${v}" title="${t}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span class="nl">${t}</span><span class="nc">${CORTO[v] || t}</span></button>`).join("");
   const ini = (nombreProfe().match(/\b\p{L}/gu) || ["?"]).slice(0, 2).join("").toUpperCase();
   const claveVista = S.view + "|" + (S.materia?.id || S.libro?.id || S.asis?.cursoId || "");
   const vistaNueva = claveVista !== render._ultima; render._ultima = claveVista;
@@ -1249,9 +1290,8 @@ function render() {
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO_APP}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
-      ${CRUMB_URL ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
-      ${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
+      ${campana()}${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
   etiquetarTablas();
@@ -1782,8 +1822,8 @@ function vistaCursos() {
         <button class="pri" type="submit">Agregar alumno</button></form>
       <details><summary class="muted" style="cursor:pointer">Cargar varios alumnos a la vez</summary>
         <form data-form="alumnosLote" style="margin-top:10px">
-          <label>Un alumno por renglón, con el formato <b>APELLIDO, Nombre</b> (podés pegar desde Excel)
-          <textarea name="lista" rows="7" placeholder="AGUERO MICALE, FRANCESCA&#10;ALBINO BERNABE, IGNACIO"></textarea></label>
+          <label>Pegá la lista <b>tal cual sale del GEI</b> (con DNI y fecha de nacimiento), o un alumno por renglón como <b>APELLIDO, Nombre</b>. Se ordenan solos por orden alfabético.
+          <textarea name="lista" rows="7" placeholder="DNI 53157860&#9;FOURCADE FERRER, JOAQUIN IGNACIO&#9;12/09/2013&#9;M&#9;25/02/2026&#10;DNI 53158308&#9;ELIAS CARRILLO, AGUSTINA&#9;01/07/2013&#9;F&#9;25/02/2026"></textarea></label>
           <label>Grupo de la tarde para todos ellos${selG("grupo", "")}</label>
           <button class="pri" type="submit">Agregar todos</button></form></details>
       <table class="simple t-alumnos" style="margin-top:14px"><thead><tr><th>#</th><th>Nombre y apellido</th><th>Grupo tarde</th><th></th></tr></thead>
@@ -2117,10 +2157,165 @@ async function renderMesasPublicas() {
       <p class="muted pub-nota">Página de solo lectura. Se actualiza sola cuando preceptoría cambia una mesa.</p></main>${PIE()}</div>`;
 }
 
+// ---------------------------------------------------------------------
+//  LISTA DEL GEI: "DNI 53157860 ⇥ APELLIDO, NOMBRE ⇥ 12/09/2013 ⇥ M ⇥ 25/02/2026 ⇥ ⇥ 2026"
+//  (también si los tabuladores se convirtieron en espacios al copiar)
+// ---------------------------------------------------------------------
+function leerFilaGEI(l) {
+  const m = l.match(/^\s*(?:DNI|D\.N\.I\.|LE|LC|CI|PAS\S*)?\s*([\d.]{6,11})\s+(.+?,.+?)\s+(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+([MFX])\b)?/i);
+  if (!m) return null;
+  const [, dni, nom, d, mo, y, sx] = m, k = nom.indexOf(",");
+  const valida = +mo >= 1 && +mo <= 12 && +d >= 1 && +d <= 31;
+  return { dni: dni.replace(/\D/g, ""), apellido: nom.slice(0, k).trim(), nombre: nom.slice(k + 1).replace(/,/g, " ").replace(/\s+/g, " ").trim(),
+    nacimiento: valida ? `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}` : "", sexo: sx ? sx.toUpperCase() : "" };
+}
+
+// ---------------------------------------------------------------------
+//  CUMPLEAÑOS: al abrir la app, aviso con los alumnos que cumplen hoy (una vez por día)
+// ---------------------------------------------------------------------
+function cumplenHoy() {
+  const h = hoy(), md = h.slice(5), y = +h.slice(0, 4), bisiesto = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const cursos = S.admin || S.preceptor ? S.cursos : cursosAsistencia(), out = [];
+  for (const c of cursos) for (const a of c.alumnos || []) {
+    if (!a.nacimiento) continue;
+    const mdA = a.nacimiento.slice(5);
+    if (mdA === md || (!bisiesto && mdA === "02-29" && md === "02-28")) out.push({ a, c, edad: y - +a.nacimiento.slice(0, 4) });
+  }
+  return out.sort((x, z) => String(x.c.nombre).localeCompare(String(z.c.nombre), "es", { numeric: true }) || nombreAl(x.a).localeCompare(nombreAl(z.a), "es"));
+}
+function avisarCumples() {
+  const clave = `sn_cumple_${S.user?.uid}_${hoy()}`;
+  try { if (localStorage.getItem(clave)) return; } catch {}
+  const lista = cumplenHoy(); if (!lista.length) return;
+  try { localStorage.setItem(clave, "1"); } catch {}
+  setTimeout(() => {
+    if (!document.getElementById("modal").classList.contains("hidden")) return;   // no tapar otra ventana abierta
+    openModal(`<div class="cumple-top" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1"/><path d="M12 11V8M8 11V8M16 11V8"/><path d="M12 5.5c.8 0 1-1 0-2.5-1 1.5-.8 2.5 0 2.5zM8 5.5c.8 0 1-1 0-2.5-1 1.5-.8 2.5 0 2.5zM16 5.5c.8 0 1-1 0-2.5-1 1.5-.8 2.5 0 2.5z"/></svg></div>
+      <h3 style="text-align:center">${lista.length > 1 ? "Hoy cumplen años" : "Hoy cumple años"}</h3>
+      <ul class="cumple-lista">${lista.map(({ a, c, edad }) => `<li><span><b>${esc(nombreAl(a))}</b><small>${esc(c.nombre)}</small></span>${edad > 0 && edad < 30 ? `<span class="cumple-edad">${edad} años</span>` : ""}</li>`).join("")}</ul>
+      <div class="acc"><button class="pri" data-act="cerrar" style="flex:1">¡Listo!</button></div>`);
+  }, 900);
+}
+
+// =====================================================================
+//  AVISOS (campanita): mesas, asignaciones, comunicados y alertas automáticas.
+//  También llegan al celular si la persona los activa (Web Push).
+// =====================================================================
+const UMBRALES_FALTAS = [10, 15, 20, 25];                 // inasistencias (A + J, mañana y tarde) que disparan alerta
+const ICO_AVISO = {
+  mesa: '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1z"/><path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M8 12h8M8 16h5"/>',
+  asignacion: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M12 7v6M9 10h6"/>',
+  comunicado: '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>',
+  alerta: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.01"/>',
+  cumple: '<path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 16c1.5 0 1.5-1 3-1s1.5 1 3 1 1.5-1 3-1 1.5 1 3 1 1.5-1 3-1"/><path d="M12 11V8"/>'
+};
+const icoAviso = t => `<span class="av-ico av-${t}" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO_AVISO[t] || ICO_AVISO.comunicado}</svg></span>`;
+function haceCuanto(iso) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 60) return "recién"; if (s < 3600) return `hace ${Math.floor(s / 60)} min`; if (s < 86400) return `hace ${Math.floor(s / 3600)} h`;
+  if (s < 172800) return "ayer"; const d = new Date(iso); return `${d.getDate()}/${d.getMonth() + 1}`;
+}
+const sinLeer = () => (S.notifs || []).filter(n => !n.leida).length;
+function campana() {
+  const n = sinLeer();
+  return `<button class="campana" data-act="avisos" aria-label="Avisos${n ? ` (${n} sin leer)` : ""}" title="Avisos"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${n ? `<span class="campana-n">${n > 99 ? "99+" : n}</span>` : ""}</button>`;
+}
+function pintarCampana() { document.querySelectorAll(".campana").forEach(b => b.outerHTML = campana()); }
+async function cargarAvisos(avisarNuevos) {
+  if (!S.user) return;
+  const antes = new Set((S.notifs || []).map(n => n.id));
+  try { S.notifs = await api.notificaciones(); } catch { return; }
+  const nuevos = S.notifs.filter(n => !n.leida && !antes.has(n.id));
+  if (avisarNuevos && nuevos.length) toast(nuevos.length > 1 ? `Tenés ${nuevos.length} avisos nuevos.` : `Nuevo aviso: ${nuevos[0].titulo}`);
+  pintarCampana();
+}
+setInterval(() => { if (!document.hidden) cargarAvisos(true); }, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) cargarAvisos(true); });
+
+// ¿Este dispositivo puede recibir avisos con la app cerrada?
+const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && !DEMO;
+async function suscripcionActual() { try { return await (await navigator.serviceWorker.ready).pushManager.getSubscription(); } catch { return null; } }
+const b64aBytes = t => Uint8Array.from(atob((t + "===".slice((t.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function activarPush() {
+  if (ES_IOS && !ES_APP) return toast("En iPhone, primero instalá la app: Compartir → Agregar a inicio. Después activá los avisos desde ahí.", true);
+  const perm = await Notification.requestPermission();
+  if (perm !== "granted") return toast("No diste permiso para avisos. Se puede cambiar en la configuración del navegador.", true);
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      // La clave pública la entrega la función "enviar-push" de Supabase (se configura una sola vez en sus Secrets)
+      const r = await fetch(`${SUPABASE.url}/functions/v1/enviar-push`), clave = (await r.text()).trim();
+      if (!r.ok || !/^[A-Za-z0-9_-]{80,100}$/.test(clave)) throw new Error("los avisos al celular todavía no están configurados en el servidor");
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64aBytes(clave) });
+    }
+    await api.guardarPush(sub.toJSON());
+    toast("Listo: los avisos van a llegar a este dispositivo."); return true;
+  } catch (e) { toast("No se pudieron activar los avisos en este dispositivo: " + errAuth(e), true); }
+}
+async function desactivarPush() {
+  const sub = await suscripcionActual();
+  if (sub) { await api.borrarPush(sub.endpoint).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+  toast("Avisos desactivados en este dispositivo.");
+}
+// Si el dispositivo ya tenía avisos activados, quedan a nombre de quien entra
+async function renovarPush() {
+  if (!PUSH_OK || Notification.permission !== "granted") return;
+  const sub = await suscripcionActual(); if (sub) api.guardarPush(sub.toJSON()).catch(() => {});
+}
+
+async function modalAvisos() {
+  await cargarAvisos(false);
+  const lista = S.notifs || [], noLeidas = new Set(lista.filter(n => !n.leida).map(n => n.id));
+  const cumples = cumplenHoy().map(({ a, c, edad }) => ({ virtual: true, tipo: "cumple", titulo: `Hoy cumple años ${nombreAl(a)}`, cuerpo: `${c.nombre}${edad > 0 && edad < 30 ? ` · ${edad} años` : ""}` }));
+  let pushHTML = "";
+  if (PUSH_OK) {
+    const activo = Notification.permission === "granted" && await suscripcionActual();
+    pushHTML = `<div class="av-push">${activo ? `<span>Los avisos llegan a este dispositivo.</span><button class="chico" data-act="pushOff">Desactivar</button>`
+      : `<span>${ES_IOS && !ES_APP ? "Para recibir avisos en el iPhone, instalá la app (Compartir → Agregar a inicio)." : "Recibí los avisos en este celular aunque la app esté cerrada."}</span>${ES_IOS && !ES_APP ? "" : `<button class="pri chico" data-act="pushOn">Activar</button>`}`}</div>`;
+  }
+  const item = n => `<li class="av-item${noLeidas.has(n.id) ? " nueva" : ""}">${n.virtual ? `<div class="av-fila">` : `<button class="av-fila" data-act="abrirAviso" data-id="${n.id}">`}
+      ${icoAviso(n.tipo)}<span class="av-txt"><b>${esc(n.titulo)}</b>${n.cuerpo ? `<small>${esc(n.cuerpo)}</small>` : ""}</span>
+      ${n.creado ? `<time>${haceCuanto(n.creado)}</time>` : ""}${n.virtual ? "</div>" : "</button>"}</li>`;
+  const todos = [...cumples, ...lista];
+  openModal(`<div class="av-cab"><h3>Avisos</h3>${editaMesas() ? `<button class="chico" data-act="nuevoComunicado">Enviar comunicado</button>` : ""}</div>
+    ${pushHTML}
+    ${todos.length ? `<ul class="av-lista">${todos.map(item).join("")}</ul>` : `<p class="muted av-vacio">No tenés avisos por ahora.</p>`}
+    <div class="acc">${lista.length ? `<button data-act="borrarAvisos">Borrar leídos</button>` : ""}<button class="pri" type="button" data-act="cerrar">Cerrar</button></div>`);
+  if (noLeidas.size) { api.marcarLeidas([...noLeidas]).catch(() => {}); lista.forEach(n => n.leida = true); pintarCampana(); }
+}
+async function abrirAviso(id) {
+  const n = (S.notifs || []).find(x => String(x.id) === String(id)); closeModal(); if (!n) return;
+  const l = n.link || {};
+  if (n.tipo === "comunicado") return openModal(`${icoAviso("comunicado")}<h3 style="margin-top:8px">${esc(n.titulo)}</h3><p class="muted" style="margin-top:-6px">${new Date(n.creado).toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" })}</p><div class="m-temas">${esc(n.cuerpo || "")}</div><div class="acc"><button class="pri" data-act="cerrar">Cerrar</button></div>`);
+  if (l.view === "asistencia" && l.curso && S.cursos.some(c => c.id === l.curso)) return abrirAsistencia(l.curso);
+  if (l.view && VISTAS_OK().includes(l.view)) { await salirDeVista(); S.view = l.view; S.asis = null; render(); if (l.view === "mesas" && l.id && S.mesas.some(m => m.id === l.id)) modalVerMesa(l.id); }
+}
+const VISTAS_OK = () => [...document.querySelectorAll(".top nav [data-v]")].map(b => b.dataset.v);
+function modalComunicado() {
+  openModal(`<h3>Enviar comunicado</h3><form data-form="comunicado" class="m-form">
+    <label>Para<select name="destino" data-destino><option value="todos">Todos los usuarios</option><option value="profesor">Profesores</option><option value="preceptor">Preceptores</option><option value="admin">Administración y dirección</option><option value="curso">Profesores de un curso…</option></select></label>
+    <label class="hidden" id="comCurso">Curso<select name="curso">${ordenarCursos(S.cursos).map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join("")}</select></label>
+    <label>Título<input name="titulo" required maxlength="120" placeholder="Ej.: Reunión de personal el viernes"></label>
+    <label>Mensaje<textarea name="cuerpo" rows="5" maxlength="2000" placeholder="Escribí el comunicado…"></textarea></label>
+    <div class="acc"><button class="pri" type="submit">Enviar</button><button type="button" data-act="cerrar">Cancelar</button></div></form>`);
+}
+document.addEventListener("change", e => {
+  const s = e.target.closest?.("select[data-destino]"); if (!s) return;
+  document.getElementById("comCurso").classList.toggle("hidden", s.value !== "curso");
+});
+// Alerta automática cuando un alumno llega a 10, 15, 20 o 25 inasistencias en el año
+function revisarFaltas(aid, antes) {
+  const t = contar(aid), despues = t.A + t.J;
+  for (const u of UMBRALES_FALTAS) if (antes < u && despues >= u) api.alertaFaltas(S.asis.cursoId, aid, u).then(() => cargarAvisos(false)).catch(() => {});
+}
+const inasistencias = aid => { const t = contar(aid); return t.A + t.J; };
+
 async function cargarTodo() {
   const [cursos, materias, libros, profes, mesas] = await Promise.all([api.list("cursos"), api.list("materias"), api.list("libros"), api.profesores(),
     api.list("mesas").catch(() => [])]);   // si todavía no se corrió mesas.sql, la app sigue andando
   S.mesas = mesas || []; S.matTodas = null;
+  S.notifs = await api.notificaciones().catch(() => []);
   const mio = x => S.admin || (x.profesores || []).includes(S.user.uid);
   S.cursos = cursos; S.profes = profes || [];
   S.codigos = S.admin ? await api.codigos().catch(() => []) : [];
@@ -2171,7 +2366,20 @@ async function onClick(e) {
         try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand?.("copy"); }
         toast("Link copiado. Pegalo en el grupo del curso."); break;
       }
-      case "salir": await salirDeVista(); await api.logout(); break;
+      case "salir": {
+        await salirDeVista();
+        if (PUSH_OK) { const sub = await suscripcionActual(); if (sub) await api.borrarPush(sub.endpoint).catch(() => {}); }   // que no le lleguen avisos de esta cuenta
+        await api.logout(); break;
+      }
+      case "avisos": await modalAvisos(); break;
+      case "abrirAviso": await abrirAviso(b.dataset.id); break;
+      case "nuevoComunicado": modalComunicado(); break;
+      case "pushOn": if (await activarPush()) modalAvisos(); break;
+      case "pushOff": await desactivarPush(); modalAvisos(); break;
+      case "borrarAvisos": {
+        const ids = (S.notifs || []).filter(n => n.leida).map(n => n.id); if (!ids.length) break;
+        await api.borrarAvisos(ids); S.notifs = S.notifs.filter(n => !ids.includes(n.id)); modalAvisos(); break;
+      }
       case "ir": {
         await salirDeVista(); S.view = b.dataset.v;
         try { await cargarTodo(); } catch (err) { toast("No se pudieron actualizar los datos: " + errAuth(err), true); }
@@ -2245,6 +2453,7 @@ async function onClick(e) {
         const a = cursoActual().alumnos.find(x => x.id === id);
         openModal(`<h3>Editar alumno</h3><form data-form="editAlumno" data-id="${id}">
           <label>Apellido<input name="apellido" required value="${esc(a.apellido)}"></label><label>Nombre<input name="nombre" value="${esc(a.nombre)}"></label>
+          <div class="dos-campos"><label>DNI<input name="dni" inputmode="numeric" maxlength="10" value="${esc(a.dni || "")}"></label><label>Fecha de nacimiento<input type="date" name="nacimiento" value="${esc(a.nacimiento || "")}"></label></div>
           <div class="acc"><button class="pri" type="submit">Guardar</button><button type="button" data-act="cerrar">Cancelar</button></div></form>`); break;
       }
       case "borrarAlumno": {
@@ -2312,8 +2521,9 @@ async function onClick(e) {
       case "todosP": if (await marcarTodosDia(b.dataset.f)) renderQuieto(); break;
       case "marcarDia": {
         const f = S.asis.dia, ym = mesDe(f), doc = docMes(ym), aid = b.dataset.a, k = b.dataset.k, mm = (doc.marcas[aid] ||= {});
-        const quedaJ = mm[f] !== k && k === "J";
+        const quedaJ = mm[f] !== k && k === "J", antes = inasistencias(aid);
         if (mm[f] === k) delete mm[f]; else mm[f] = k;           // tocar de nuevo la misma letra la desmarca
+        revisarFaltas(aid, antes);
         if (mm[f] !== "J" && doc.obs?.[aid]) delete doc.obs[aid][f];
         guardarAsis(ym); renderQuieto();
         if (quedaJ) modalMotivo(aid, f);
@@ -2341,6 +2551,10 @@ document.addEventListener("submit", async e => {
   try {
     switch (tipoF) {
       case "login": document.getElementById("loginErr").textContent = ""; await api.login(v.email.trim(), v.pass); break;
+      case "comunicado": {
+        const n = await api.comunicado(v.titulo.trim(), (v.cuerpo || "").trim(), v.destino, v.destino === "curso" ? v.curso : null);
+        closeModal(); cargarAvisos(false); toast(n ? `Comunicado enviado a ${n} persona${n > 1 ? "s" : ""}.` : "No hay usuarios en ese grupo para recibirlo."); break;
+      }
       case "mesa": {
         const cursos = fd.getAll("cursos");
         if (!cursos.length) { toast("Elegí al menos un curso.", true); return; }
@@ -2430,18 +2644,34 @@ document.addEventListener("submit", async e => {
         await guardarCurso(c); render(); document.querySelector('[data-form="alumno"] input')?.focus(); break;
       }
       case "alumnosLote": {
-        const c = cursoActual();
-        const nuevos = v.lista.split(/\r?\n/).map(l => l.replace(/\t/g, ",").trim()).filter(Boolean).map(l => {
-          const k = l.indexOf(",");
-          const al = k < 0 ? { id: nid(), apellido: l, nombre: "" } : { id: nid(), apellido: l.slice(0, k).trim(), nombre: l.slice(k + 1).replace(/,/g, " ").trim() };
+        const c = cursoActual(), dnis = new Map(c.alumnos.filter(a => a.dni).map(a => [a.dni, a]));
+        let repetidos = 0, completados = 0;
+        const nuevos = v.lista.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+          const g = leerFilaGEI(l);
+          let al;
+          if (g) {
+            const ya = dnis.get(g.dni);
+            if (ya) { repetidos++; if (!ya.nacimiento && g.nacimiento) { Object.assign(ya, { nacimiento: g.nacimiento, ...(g.sexo ? { sexo: g.sexo } : {}) }); completados++; } return null; }
+            al = { id: nid(), apellido: g.apellido, nombre: g.nombre, dni: g.dni, ...(g.nacimiento ? { nacimiento: g.nacimiento } : {}), ...(g.sexo ? { sexo: g.sexo } : {}) };
+            dnis.set(g.dni, al);
+          } else {
+            const t = l.replace(/\t/g, ",").trim(), k = t.indexOf(",");
+            al = k < 0 ? { id: nid(), apellido: t, nombre: "" } : { id: nid(), apellido: t.slice(0, k).trim(), nombre: t.slice(k + 1).replace(/,/g, " ").trim() };
+          }
           if (v.grupo) al.grupo = v.grupo; return al;
-        });
-        if (!nuevos.length) return;
-        c.alumnos.push(...nuevos); await guardarCurso(c); render(); toast(`Se agregaron ${nuevos.length} alumnos.`); break;
+        }).filter(Boolean);
+        if (!nuevos.length && !completados) { toast(repetidos ? "Esos alumnos ya estaban cargados en el curso." : "No se encontraron alumnos en el texto."); return; }
+        c.alumnos.push(...nuevos); c.alumnos = ordenar(c.alumnos);
+        await guardarCurso(c); render();
+        toast([nuevos.length ? `Se agregaron ${nuevos.length} alumno${nuevos.length > 1 ? "s" : ""}, ordenados alfabéticamente` : "",
+          repetidos ? `${repetidos} ya estaba${repetidos > 1 ? "n" : ""} cargado${repetidos > 1 ? "s" : ""}` : "", completados ? `${completados} con fecha de nacimiento completada` : ""].filter(Boolean).join(" · ") + "."); break;
       }
       case "editAlumno": {
         const a = cursoActual().alumnos.find(x => x.id === f.dataset.id);
-        a.apellido = v.apellido.trim(); a.nombre = v.nombre.trim(); await guardarCurso(cursoActual()); closeModal(); render(); break;
+        a.apellido = v.apellido.trim(); a.nombre = v.nombre.trim();
+        const dni = (v.dni || "").replace(/\D/g, ""); if (dni) a.dni = dni; else delete a.dni;
+        if (v.nacimiento) a.nacimiento = v.nacimiento; else delete a.nacimiento;
+        const c = cursoActual(); c.alumnos = ordenar(c.alumnos); await guardarCurso(c); closeModal(); render(); break;
       }
       case "columna": {
         const m = S.materia, periodo = +v.periodo, id = f.dataset.id;
@@ -2505,8 +2735,9 @@ app.addEventListener("change", async e => {
 // Asistencia: cambio de una casilla
 app.addEventListener("change", e => {
   const sel = e.target.closest?.("select.as"); if (!sel) return;
-  const aid = sel.closest("tr").dataset.a, f = sel.dataset.f, doc = docMes(S.asis.mes), mm = (doc.marcas[aid] ||= {});
+  const aid = sel.closest("tr").dataset.a, f = sel.dataset.f, doc = docMes(S.asis.mes), mm = (doc.marcas[aid] ||= {}), antes = inasistencias(aid);
   if (sel.value) mm[f] = sel.value; else delete mm[f];
+  revisarFaltas(aid, antes);
   if (sel.value !== "J" && doc.obs?.[aid]) delete doc.obs[aid][f];
   pintarCelda(aid, f); actualizarFilaAsis(aid); guardarAsis(S.asis.mes);
   if (sel.value === "J") modalMotivo(aid, f);
@@ -2644,16 +2875,6 @@ async function entrarApp() {
     app.innerHTML = SPLASH("Cargando tus datos…");
     try {
       S.perfil = await api.perfil().catch(() => null);
-      if (!S.perfil && !DEMO) {   // cuenta de alumno de Crumb: Planillas es solo para el personal
-        await esperarBienvenida();
-        app.innerHTML = `<div class="fondo"><div class="login card">
-          <img class="logo" src="${LOGO_APP}" alt="Logo ${COLEGIO}">
-          <h1>Esta cuenta es de alumno</h1>
-          <p class="sub">Planillas es solo para el personal del colegio.</p>
-          <div class="acc">${CRUMB_URL ? `<a class="pri" style="flex:1;text-align:center;padding:10px;border-radius:6px;background:var(--azul);color:#fff;text-decoration:none" href="${CRUMB_URL}">Ir a Crumb</a>` : ""}
-          <button data-act="salir">Salir</button></div></div>${PIE()}</div>`;
-        return;
-      }
       if (S.perfil && S.perfil.activo === false) {
         await api.logout(); S.tabLogin = "entrar";
         renderLogin("<b>Tu cuenta está pausada.</b><br>Consultá con la administración del colegio.");
@@ -2669,6 +2890,8 @@ async function entrarApp() {
     }
     await esperarBienvenida();
     S.view = S.preceptor ? "asistencia" : "materias"; S.asis = null; render();
+    avisarCumples(); renovarPush();
+    if (new URLSearchParams(location.search).has("avisos")) { history.replaceState(null, "", location.pathname); setTimeout(modalAvisos, 1200); }   // vino tocando un aviso del celular
 }
 </script>
 </body>
