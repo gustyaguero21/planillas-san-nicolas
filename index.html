@@ -57,6 +57,9 @@ label>input,label>select,label>textarea{margin-top:4px}
 .top .mail small{display:block;opacity:.75;font-size:.75rem}
 .top button.perfil{background:transparent;color:#fff;border:none;padding:4px 8px}
 .top button.salir{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.top a.crumb-link{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-weight:600;font-size:.9rem;padding:6px 12px;border-radius:9px;background:var(--verde);border:1px solid var(--verde);flex:none;white-space:nowrap}
+.top a.crumb-link:hover{filter:brightness(1.08)}
+@media(max-width:1500px){.top a.crumb-link span{display:none}.top a.crumb-link{padding:0;width:34px;height:34px;justify-content:center;border-radius:50%;margin-left:-10px}}
 main{padding:20px;max-width:1150px;margin:0 auto}
 main.ancho{max-width:none}
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px}
@@ -896,6 +899,8 @@ const SUPABASE = {
 };
 const COLEGIO = "Colegio San Nicolás";
 const COLEGIO_CODIGO = "S-107";
+// Plataforma educativa Crumb (botón en la barra de arriba). Si cambia la dirección, se cambia solo acá.
+const CRUMB_URL = "https://gustyaguero21.github.io/Crumb-App/";
 const AUTOR = "Gustavo Aguero Ferrari MCC";
 // Celulares y tablets: sin botón Imprimir (en algunos navegadores de Android cierra la página)
 const ES_TACTIL = matchMedia("(pointer: coarse)").matches || matchMedia("(hover: none)").matches || window.innerWidth <= 760;
@@ -1290,6 +1295,7 @@ function render() {
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
     <header class="top"><span class="brand"><img src="${LOGO_APP}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
+      ${CRUMB_URL ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
       ${campana()}${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
@@ -2879,6 +2885,16 @@ async function entrarApp() {
     app.innerHTML = SPLASH("Cargando tus datos…");
     try {
       S.perfil = await api.perfil().catch(() => null);
+      if (!S.perfil && !DEMO) {   // cuenta de alumno de Crumb: Planillas es solo para el personal
+        await esperarBienvenida();
+        app.innerHTML = `<div class="fondo"><div class="login card">
+          <img class="logo" src="${LOGO_APP}" alt="Logo ${COLEGIO}">
+          <h1>Esta cuenta es de alumno</h1>
+          <p class="sub">Planillas es solo para el personal del colegio.</p>
+          <div class="acc">${CRUMB_URL ? `<a class="pri" style="flex:1;text-align:center;padding:10px;border-radius:6px;background:var(--azul);color:#fff;text-decoration:none" href="${CRUMB_URL}">Ir a Crumb</a>` : ""}
+          <button data-act="salir">Salir</button></div></div>${PIE()}</div>`;
+        return;
+      }
       if (S.perfil && S.perfil.activo === false) {
         await api.logout(); S.tabLogin = "entrar";
         renderLogin("<b>Tu cuenta está pausada.</b><br>Consultá con la administración del colegio.");
