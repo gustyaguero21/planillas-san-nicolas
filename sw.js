@@ -1,8 +1,8 @@
 // Sistema escolar · Colegio San Nicolás — © Gustavo Aguero Ferrari MCC. Todos los derechos reservados.
 // Service worker: permite instalar la página como app. Siempre busca la versión nueva en internet;
 // solo usa la copia guardada si no hay conexión. Los datos (Supabase) nunca se guardan acá.
-const CACHE = "sn-app-v22";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "logo-navidad.png", "logo-anio.png", "logo-patria.png"];
+const CACHE = "sn-app-v23";
+const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "logo-navidad.png", "logo-anio.png", "logo-patria.png", "badge-96.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {}));
@@ -28,7 +28,7 @@ self.addEventListener("push", e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { title: "Colegio San Nicolás", body: e.data?.text() || "" }; }
   e.waitUntil(self.registration.showNotification(d.title || "Colegio San Nicolás", {
-    body: d.body || "", icon: "icon-192.png", badge: "icon-192.png", tag: "aviso-" + (d.id || Date.now()),
+    body: d.body || "", icon: "icon-192.png", badge: "badge-96.png", tag: "aviso-" + (d.id || Date.now()),
     data: { url: "./?avisos=1" }
   }));
 });
