@@ -200,6 +200,8 @@ button.lock{border:none;background:none;padding:0 4px;font-size:.95rem}
 .fondo,main.entra{animation:aparecer .3s ease-out both}
 @keyframes aparecer{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* iPhone: campos con letra menor a 16px hacen que Safari agrande la pantalla al tocarlos */
+/* Login: sin el espacio de abajo que se reserva para el pie (si no, sobra y se puede scrollear) */
+body:has(> #app > .fondo){padding-bottom:0!important;overscroll-behavior:none}
 @media (pointer:coarse){input,select,textarea,input.n,table.lt input,table.lt select,table.lt textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.splash,.spl-logo,.spl-titulo,.spl-sub,.fondo,main.entra{animation:none}.spl-barra span{animation-duration:2.5s}}
 .demo-top{background:#fff7e6;color:#7a4b00;text-align:center;font-size:.82rem;padding:4px}
