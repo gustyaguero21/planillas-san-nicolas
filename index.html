@@ -841,6 +841,34 @@ html.osc .top button.perfil{background:transparent}
   html.osc table.simple td.sin-et,html.osc table.simple td:first-child{border-color:#1e293b}
   html.osc table.tarde-tab tr{background:none}
 }
+
+/* ===== Rediseño 2026 (misma línea que Crumb): Plus Jakarta Sans, fondo crema, verde Planillas ===== */
+@font-face{font-family:"Jakarta";src:url("jakarta.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root{--azul:#0F7A5F;--azul2:#0F9D7A;--celeste:#E6F6F1;--fondo:#F6F5F1;--linea:#E7E5DE;--texto:#141B2D;--texto2:#4B5468;--texto3:#5B6478;--sombra:none;--r:18px}
+body{font-family:"Jakarta",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2{color:var(--texto);font-weight:800;letter-spacing:-.02em}
+button{border-radius:12px;border-color:var(--linea)}
+button.pri{background:#0F9D7A;border-color:#0F9D7A;box-shadow:none}
+button.pri:hover{background:#0F7A5F;border-color:#0F7A5F}
+input,select,textarea{border-radius:12px;border-color:#DCD9D0}
+.card{border-radius:18px;border-color:var(--linea);box-shadow:none}
+html:not(.osc) .top{background:#fff;color:var(--texto);box-shadow:none;border-bottom:1px solid var(--linea)}
+html:not(.osc) .top .brand{color:var(--texto)}
+html:not(.osc) .top .brand img{box-shadow:0 0 0 1px var(--linea)}
+html:not(.osc) .top nav{background:transparent;padding:0}
+html:not(.osc) .top nav button{color:var(--texto3)}
+html:not(.osc) .top nav button:hover{background:var(--fondo);color:var(--texto)}
+html:not(.osc) .top nav button.act{background:var(--celeste);color:var(--azul);box-shadow:none}
+html:not(.osc) .top .mail,html:not(.osc) .top button.perfil{color:var(--texto)}
+html:not(.osc) .top button.tema{background:#fff;color:var(--texto);border-color:var(--linea)}
+html:not(.osc) .top a.crumb-link{background:#1D4ED8;border-color:#1D4ED8}
+html:not(.osc) .top .avatar{background:var(--texto);color:#fff}
+html:not(.osc) .fondo{background:#0F9D7A}
+.login{border-top:0!important;border-radius:28px!important}
+.login::before{display:none}
+.login h1{color:var(--texto)}
+.tabs button.act{border-bottom-color:var(--azul)}
+.hojas button.act{box-shadow:inset 0 3px 0 var(--azul2)}
 </style>
 </head>
 <body>
