@@ -928,6 +928,47 @@ html.osc td.calc.big.ok .pill{background:#0f3d24;color:#6ee7a0}
 html.osc td.calc.big.bad .pill{background:#4a2a10;color:#fdba74}
 .top .brand .nombre-app{display:block;font-size:1.1rem;font-weight:800;letter-spacing:-.02em}
 table.plan{width:100%}
+
+/* ===== Menú lateral en PC (como Crumb) ===== */
+.lateral{display:none}
+@media (min-width:1024px){
+  .marco{display:flex;min-height:100vh;min-height:100dvh}
+  .marco-der{flex:1;min-width:0;display:flex;flex-direction:column}
+  .marco .top{display:none!important}
+  .lateral{display:flex;flex-direction:column;gap:4px;width:248px;flex:none;box-sizing:border-box;padding:24px 16px 18px;background:#fff;border-right:1px solid var(--linea);position:sticky;top:0;height:100vh;height:100dvh;overflow-y:auto}
+  .lat-cabeza{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 20px 6px}
+  .lat-marca{display:flex;align-items:center;gap:10px;min-width:0}
+  .lat-marca img{width:38px;height:38px;object-fit:contain;flex:none}
+  .lat-marca b{display:block;font-size:1.3rem;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--texto)}
+  .lat-marca small{display:block;font-size:.75rem;color:var(--texto3)}
+  .lateral .campana,.lateral .tema,.lat-salir{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid var(--linea);color:var(--texto);flex:none;display:inline-flex;align-items:center;justify-content:center}
+  .lat-salir{color:#dc2626}
+  .lat-nav{display:flex;flex-direction:column;gap:4px}
+  .lat-link{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:#4B5468;font-weight:600;font-size:.92rem;text-align:left;text-decoration:none;min-height:0;justify-content:flex-start}
+  .lat-link .ni{width:19px;height:19px;flex:none}
+  .lat-link:hover{background:var(--fondo);color:var(--texto)}
+  .lat-link.act{background:var(--celeste);color:var(--azul);font-weight:700}
+  .lat-crumb{color:#1D4ED8;font-weight:700;margin-top:4px}
+  .lat-titulo{margin-top:20px;padding:0 12px 8px;font-size:.7rem;font-weight:700;letter-spacing:.08em;color:var(--texto3);text-transform:uppercase}
+  .lat-clases{display:flex;flex-direction:column;gap:2px}
+  .lat-clases button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--texto);font-size:.9rem;font-weight:600;text-align:left;min-height:0;justify-content:flex-start}
+  .lat-clases button:hover,.lat-clases button.act{background:var(--fondo)}
+  .lat-punto{width:10px;height:10px;border-radius:3px;flex:none}
+  .lat-nombre{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lat-yo{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px;border-radius:14px;background:var(--fondo)}
+  .lat-ini{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--texto);color:#fff;font-size:.8rem;font-weight:700;flex:none}
+  .lat-yo-txt{flex:1;min-width:0}
+  .lat-yo-txt b{display:block;font-size:.85rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lat-yo-txt small{display:block;font-size:.76rem;color:var(--texto3)}
+  .marco main{max-width:none;width:100%;box-sizing:border-box;padding:32px 40px 40px}
+  html.osc .lateral{background:#0f1a30;border-color:#2b3a55}
+  html.osc .lat-marca b,html.osc .lat-clases button{color:#e2e8f0}
+  html.osc .lat-link{color:#cbd5e1} html.osc .lat-link.act{background:#14453a;color:#fff}
+  html.osc .lat-link:hover,html.osc .lat-clases button:hover,html.osc .lat-clases button.act,html.osc .lat-yo{background:#16213a}
+  html.osc .lateral .campana,html.osc .lateral .tema,html.osc .lat-salir{background:#16213a;border-color:#2b3a55;color:#e2e8f0}
+  html.osc .lat-ini{background:#e2e8f0;color:#0b1220}
+}
+@media (min-width:1024px){.marco ~ .pie{left:248px;background:transparent;border:0;backdrop-filter:none}html.osc .marco ~ .pie{background:transparent}}
 </style>
 </head>
 <body>
@@ -1404,13 +1445,28 @@ function render() {
   const vistaNueva = claveVista !== render._ultima; render._ultima = claveVista;
   const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia, mesas: vistaMesas };
   const body = vistas[S.view]();
+  // Menú lateral (PC): mismas secciones, accesos a Crumb y las planillas propias
+  const COLS_MAT = ["#0F9D7A", "#1D4ED8", "#E8590C", "#7C3AED", "#0E7490", "#BE185D", "#B45309", "#334155"];
+  const mias = S.materias.filter(m => (m.profesores || []).includes(S.user.uid)).sort((x, y) => (x.nombre + (cursoDe(x)?.nombre || "")).localeCompare(y.nombre + (cursoDe(y)?.nombre || ""), "es"));
+  const nombreCorto = ((S.perfil?.nombre || S.user?.meta?.nombre || nombreProfe()).trim().split(/\s+/)[0]) || "";
+  const rolTxt = S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor";
+  const lateral = `<aside class="lateral" aria-label="Menú">
+      <div class="lat-cabeza"><span class="lat-marca"><img src="${LOGO_APP}" alt=""><span><b>planillas</b><small>${esc(COLEGIO.replace(/^Colegio\s+/, ""))}</small></span></span>${campana()}</div>
+      <nav class="lat-nav">${items.map(([v, t]) => `<button class="lat-link${activa === v ? " act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span>${t}</span></button>`).join("")}
+        ${CRUMB_URL && !S.preceptor ? `<a class="lat-link lat-crumb" href="${CRUMB_URL}"${matchMedia("(display-mode: standalone)").matches ? ' target="_blank" rel="noopener"' : ""}><svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg><span>Ir a Crumb</span></a>` : ""}</nav>
+      ${mias.length ? `<div class="lat-titulo">Mis planillas</div><div class="lat-clases">${mias.map((m, i) => `<button class="${S.view === "planilla" && S.materia?.id === m.id ? "act" : ""}" data-act="abrir" data-id="${m.id}"><span class="lat-punto" style="background:${COLS_MAT[i % COLS_MAT.length]}"></span><span class="lat-nombre">${esc(m.nombre)} ${esc(cursoDe(m)?.nombre || "")}</span></button>`).join("")}</div>` : ""}
+      <div class="lat-yo"><button class="lat-ini" data-act="perfil" title="Mi perfil" aria-label="Mi perfil">${esc(ini)}</button>
+        <div class="lat-yo-txt"><b title="${esc(nombreProfe())}">${esc(nombreCorto)}</b><small>${rolTxt}</small></div>
+        ${botonTema("lat-tema")}<button class="lat-salir" data-act="salir" title="Cerrar sesión" aria-label="Salir"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button></div>
+    </aside>`;
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
+    <div class="marco">${lateral}<div class="marco-der">
     <header class="top"><span class="brand"><img src="${LOGO_APP}" alt=""><span><b class="nombre-app">Planillas</b><small>${esc(COLEGIO.replace(/^Colegio\s+/, ""))}</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
       ${CRUMB_URL && !S.preceptor ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
       ${campana()}${botonTema()}<button class="salir" data-act="salir" title="Cerrar sesión" aria-label="Salir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="txt">Salir</span></button></header>
-    <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
+    <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main></div></div>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
   etiquetarTablas();
 }
