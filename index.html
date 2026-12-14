@@ -1020,6 +1020,11 @@ table.plan{width:100%}
   body:has(.marco) #toast{bottom:calc(34px + env(safe-area-inset-bottom))!important}
   body:has(.marco) .instalar{bottom:calc(32px + env(safe-area-inset-bottom))}
 }
+
+/* Campanita visible en modo claro (barra blanca) */
+html:not(.osc) .top .campana{background:#fff;border-color:var(--linea);color:var(--texto)}
+html:not(.osc) .top .campana:hover{background:var(--fondo)}
+html:not(.osc) .campana-n{border-color:#fff}
 </style>
 </head>
 <body>
