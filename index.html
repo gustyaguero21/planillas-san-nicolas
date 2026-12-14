@@ -216,6 +216,8 @@ button.tema:hover{background:rgba(255,255,255,.12)}
 }
 /* iPhone: la barra de estado (hora, batería) queda sobre el azul y no sobre el contenido */
 @supports (padding:env(safe-area-inset-top)){body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#003186;z-index:1000;pointer-events:none}}
+/* Celular: "San Nicolás" sin "Colegio", para que entre completo */
+@media (max-width:760px),(max-height:500px) and (pointer:coarse){.top .brand .sin-movil{display:none}}
 @media(prefers-reduced-motion:reduce){.splash,.spl-logo,.spl-titulo,.spl-sub,.fondo,main.entra{animation:none}.spl-barra span{animation-duration:2.5s}}
 .demo-top{background:#fff7e6;color:#7a4b00;text-align:center;font-size:.82rem;padding:4px}
 
@@ -1316,7 +1318,7 @@ function render() {
   const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia, mesas: vistaMesas };
   const body = vistas[S.view]();
   app.innerHTML = `${DEMO ? `<div class="demo-top">Modo demo: los datos se guardan solo en este navegador.</div>` : ""}
-    <header class="top"><span class="brand"><img src="${LOGO_APP}" alt=""><span>${COLEGIO}<small>Sistema escolar</small></span></span>
+    <header class="top"><span class="brand"><img src="${LOGO_APP}" alt=""><span>${COLEGIO.replace(/^(Colegio)\s+/, '<span class="sin-movil">$1 </span>')}<small>Sistema escolar</small></span></span>
       <nav>${nav}</nav><span class="sp"></span>
       ${CRUMB_URL && !S.preceptor ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
