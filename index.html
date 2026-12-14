@@ -203,6 +203,19 @@ button.lock{border:none;background:none;padding:0 4px;font-size:.95rem}
 /* Login: sin el espacio de abajo que se reserva para el pie (si no, sobra y se puede scrollear) */
 body:has(> #app > .fondo){padding-bottom:0!important;overscroll-behavior:none}
 @media (pointer:coarse){input,select,textarea,input.n,table.lt input,table.lt select,table.lt textarea{font-size:16px}}
+/* Botones de arriba iguales a Crumb: Salir en rojo y modo claro/oscuro redondo */
+.top button.salir{display:inline-flex;align-items:center;gap:6px;background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;border-radius:8px;min-height:36px;padding:6px 12px;font-weight:600}
+.top button.salir:hover{background:#b91c1c!important;filter:none}
+button.tema{width:38px;height:38px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:50%;padding:0;font-size:1.05rem;line-height:1;flex:none}
+button.tema:hover{background:rgba(255,255,255,.12)}
+@media (max-width:720px){
+  .top button.salir{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;justify-content:center}
+  .top button.salir .txt{display:none}
+  .top button.salir svg{width:17px;height:17px}
+  button.tema{width:34px;height:34px}
+}
+/* iPhone: la barra de estado (hora, batería) queda sobre el azul y no sobre el contenido */
+@supports (padding:env(safe-area-inset-top)){body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#003186;z-index:1000;pointer-events:none}}
 @media(prefers-reduced-motion:reduce){.splash,.spl-logo,.spl-titulo,.spl-sub,.fondo,main.entra{animation:none}.spl-barra span{animation-duration:2.5s}}
 .demo-top{background:#fff7e6;color:#7a4b00;text-align:center;font-size:.82rem;padding:4px}
 
@@ -1307,7 +1320,7 @@ function render() {
       <nav>${nav}</nav><span class="sp"></span>
       ${CRUMB_URL && !S.preceptor ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
-      ${campana()}${botonTema()}<button class="salir" data-act="salir">Salir</button></header>
+      ${campana()}${botonTema()}<button class="salir" data-act="salir" title="Cerrar sesión" aria-label="Salir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="txt">Salir</span></button></header>
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main>${PIE()}`;
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
   etiquetarTablas();
