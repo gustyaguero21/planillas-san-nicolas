@@ -1,11 +1,12 @@
 // Sistema escolar · Colegio San Nicolás — © Gustavo Aguero Ferrari MCC. Todos los derechos reservados.
 // Service worker: permite instalar la página como app. Siempre busca la versión nueva en internet;
 // solo usa la copia guardada si no hay conexión. Los datos (Supabase) nunca se guardan acá.
-const CACHE = "sn-app-v28";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "logo-navidad.png", "logo-anio.png", "logo-patria.png", "badge-96.png"];
+const CACHE = "sn-app-v29";
+const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-512-v2.png", "apple-touch-icon.png", "logo-navidad.png", "logo-anio.png", "logo-patria.png", "badge-96.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {}));
+  // De a un archivo: si falta alguno (por ejemplo badge-96.png), los demás igual se guardan y la app abre sin internet
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(BASE.map(u => c.add(new Request(u, { cache: "no-cache" }))))));
   self.skipWaiting();
 });
 
@@ -19,7 +20,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     fetch(req, { cache: "no-store" })   // siempre la versión nueva (ignora la copia de 10 min de GitHub)
       .then(res => { if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); } return res; })
-      .catch(() => caches.match(req).then(r => r || caches.match("index.html")))
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || (req.mode === "navigate" ? caches.match("index.html") : Response.error())))
   );
 });
 
