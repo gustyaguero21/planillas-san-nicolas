@@ -869,6 +869,49 @@ html:not(.osc) .fondo{background:#0F9D7A}
 .login h1{color:var(--texto)}
 .tabs button.act{border-bottom-color:var(--azul)}
 .hojas button.act{box-shadow:inset 0 3px 0 var(--azul2)}
+
+/* Planilla de notas: cabecera, resumen y tabla más livianos */
+.pl-cabeza{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:6px 0 18px}
+.pl-tit{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pl-volver{font-weight:700;text-decoration:none!important;margin-bottom:6px;align-self:flex-start;color:var(--texto3)!important}
+.pl-sub{font-size:.88rem;color:var(--texto3);font-weight:600}
+.pl-tit h2{margin:0;font-size:1.9rem;letter-spacing:-.03em}
+.pl-acc{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pl-acc button{min-height:42px}
+.pl-resumen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.pl-dato{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.pl-dato span{font-size:.84rem;color:var(--texto3);font-weight:600}
+.pl-dato b{font-size:1.8rem;font-weight:800;letter-spacing:-.02em}
+.pl-dato b small{font-size:.95rem;color:var(--texto3);font-weight:700}
+.pl-dato b.riesgo{color:#C2410C}
+@media(max-width:760px){.pl-resumen{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pl-dato b{font-size:1.4rem}.pl-tit h2{font-size:1.5rem}.pl-acc{margin-left:0}}
+html.osc .pl-dato{background:#16213a;border-color:#2b3a55}
+html:not(.osc) .wrap:has(table.plan){border-radius:18px;border:1px solid var(--linea);background:#fff;box-shadow:none}
+html:not(.osc) table.plan th.grp{border-top:0!important;color:var(--texto2);background:#FAFAF8}
+html:not(.osc) table.plan th,html:not(.osc) table.plan td{border-color:#EEECE6!important}
+html:not(.osc) table.plan .sep{border-left:2px solid #E2DFD6!important}
+
+/* Asistencia del día: cada alumno en su tarjeta, botones grandes P / A / J */
+html:not(.osc) .ad-lista{background:transparent;border:0;display:flex;flex-direction:column;gap:10px;overflow:visible}
+html:not(.osc) .ad-row{background:#fff!important;border:1px solid var(--linea)!important;border-radius:16px;padding:10px 10px 10px 14px}
+html:not(.osc) .ad-row:last-child{border-bottom:1px solid var(--linea)}
+html.osc .ad-lista{background:transparent;border:0;display:flex;flex-direction:column;gap:10px}
+html.osc .ad-row{border:1px solid #2b3a55!important;border-radius:16px}
+.ad-n{display:none}
+.ad-b{border-radius:12px;border:1px solid var(--linea);background:#fff;color:var(--texto3)}
+.ad-b.bP.on{background:#0F9D7A;border-color:#0F9D7A;color:#fff}
+.ad-b.bA.on{background:#EA580C;border-color:#EA580C;color:#fff}
+.ad-b.bJ.on{background:#F59E0B;border-color:#F59E0B;color:#141B2D}
+html:not(.osc) .ad-resumen{background:var(--fondo)}
+.ad-resumen .chip{padding:6px 12px;border-radius:12px;font-weight:700}
+.chip.as-P{background:#E6F6F1;color:#0F7A5F}.chip.as-A{background:#FFEDD5;color:#9A3412}.chip.as-J{background:#FEF3C7;color:#92400E}
+.ad-fecha,.ad-flecha{border-radius:14px!important}
+
+html:not(.osc) button.verde{background:#0F9D7A;border-color:#0F9D7A;color:#fff}
+html:not(.osc) button.verde:hover{background:#0F7A5F;border-color:#0F7A5F}
+
+.mat::before{display:none}
+.mat{border-radius:18px!important;box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1942,17 +1985,34 @@ function vistaPlanilla() {
     return t;
   }).join("");
   const profs = nombresAsignados(m.profesores);
+  // Resumen arriba de la planilla
+  const res = alumnos.map(a => calcular(m, a.id));
+  const finales = res.map(r => r.final ?? r.cdp[2] ?? r.cdp[1]).filter(v => v != null);
+  const prom = finales.length ? finales.reduce((x, y) => x + y, 0) / finales.length : null;
+  const aprob = finales.filter(v => v >= REGLAS.aprobacion).length;
+  const riesgo = finales.filter(v => v < REGLAS.aprobacion).length;
+  const sinCargar = alumnos.reduce((t, a) => t + m.columnas.filter(c => c.tipo !== "AP" && num(m.notas?.[a.id]?.[c.id]) == null).length, 0);
+  const dato = (t, v, extra = "", c = "") => `<div class="pl-dato"><span>${t}</span><b class="${c}">${v}${extra}</b></div>`;
   return `
-  <div class="toolbar">
-    <button data-act="ir" data-v="materias">← Planillas</button>
-    <span class="titulo">${esc(m.nombre)} · ${esc(curso?.nombre || "")} · ${esc(m.ciclo)}${profs.length ? `<small> · Prof. ${esc(profs.join(", "))}</small>` : ""}</span>
-    <button class="pri" data-act="nuevaCol" data-t="TP">+ Evaluación</button>
-    <button data-act="nuevaCol" data-t="AP">+ AP</button>
-    <button data-act="nuevaCol" data-t="INTEG">+ Integrador</button>
-    <button class="verde" data-act="exportar">Exportar a Excel</button>
-    <button data-act="verAsis" title="Asistencia de este curso">Ver asistencia</button>
-    <span class="sp"></span><span id="estado"></span>
+  <div class="pl-cabeza">
+    <div class="pl-tit"><button class="link pl-volver" data-act="ir" data-v="materias">← Planillas</button>
+      <span class="pl-sub">${esc(curso?.nombre || "")} · ${esc(m.ciclo)}${profs.length ? ` · Prof. ${esc(profs.join(", "))}` : ""}</span>
+      <h2>${esc(m.nombre)}</h2></div>
+    <div class="pl-acc">
+      <button data-act="verAsis" title="Asistencia de este curso">Ver asistencia</button>
+      <button data-act="exportar">Exportar Excel</button>
+      <button data-act="nuevaCol" data-t="AP">+ AP</button>
+      <button data-act="nuevaCol" data-t="INTEG">+ Integrador</button>
+      <button class="pri" data-act="nuevaCol" data-t="TP">+ Evaluación</button>
+      <span id="estado"></span>
+    </div>
   </div>
+  ${alumnos.length ? `<div class="pl-resumen">
+    ${dato("Promedio del curso", prom == null ? "—" : fmt(prom))}
+    ${dato("Aprobados", aprob, ` <small>de ${alumnos.length}</small>`)}
+    ${dato("En riesgo", riesgo, "", riesgo ? "riesgo" : "")}
+    ${dato("Notas sin cargar", sinCargar)}
+  </div>` : ""}
   ${alumnos.length ? `<div class="wrap"><table class="plan"><thead>${h1}${h2}</thead><tbody>${filas}</tbody></table></div>`
     : `<div class="card"><p class="muted">Este curso todavía no tiene alumnos cargados.${S.admin ? ` Cargalos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : " La lista la carga preceptoría."}</p></div>`}
   <div class="leyenda"><details ${window.innerWidth > 640 ? "open" : ""}><summary>Cómo se calculan las notas</summary>
