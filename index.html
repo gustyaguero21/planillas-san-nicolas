@@ -1295,6 +1295,17 @@ html,body{overflow-x:clip!important}
 /* El brillo verde de abajo del menú no debe agregar espacio para scrollear */
 .marco .lateral{overflow:clip!important}
 .lateral::after{bottom:0!important;height:220px!important;border-radius:50% 50% 0 0!important}
+/* Celular: el nombre del alumno no tapa las notas (apellido y nombre recortados, sin el círculo) */
+@media (max-width:760px){
+  table.plan td.name,table.plan th.name{max-width:128px;min-width:0!important;width:128px}
+  table.plan td.name{white-space:nowrap;font-size:.8rem!important;padding-right:6px!important}
+  table.plan td.name .al-av{display:none}
+  table.plan td.name .al-nom{display:inline-block;max-width:96px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  table.plan td.name .inas{margin-left:3px;vertical-align:middle}
+  table.plan input.n{width:50px!important;font-size:.82rem!important}
+}
+.pl-solo{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:12px;background:#fdf3e1;color:#a16207;font-weight:700;font-size:13px}
+html.osc .pl-solo{background:#33270f;color:#f4b54a}
 </style>
 </head>
 <body>
@@ -1760,7 +1771,7 @@ function render() {
   const items = S.admin
     ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["mesas", "Mesas de examen"], ["cursos", "Cursos y alumnos"], ["profes", "Usuarios"]]
     : S.preceptor
-      ? [["asistencia", "Asistencia"], ["mesas", "Mesas de examen"], ["cursos", "Cursos y alumnos"], ["libros", "Libros de temas"], ...(S.materias.length ? [["materias", "Mis planillas"]] : [])]
+      ? [["materias", "Planillas de notas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["mesas", "Mesas de examen"], ["cursos", "Cursos y alumnos"]]
       : [["materias", "Mis planillas"], ["libros", "Libros de temas"], ["asistencia", "Asistencia"], ["mesas", "Mesas de examen"]];
   const permitidas = new Set([...items.map(i => i[0]), "planilla", "libro"]);
   if (!permitidas.has(S.view)) S.view = items[0][0];
@@ -1933,14 +1944,15 @@ function vistaMaterias() {
       <p>${esc(c?.nombre || "Curso eliminado")} · ${esc(m.ciclo)} · ${c?.alumnos?.length || 0} alumnos<br>
       <span class="${profs.length ? "" : "falta"}">${profs.length ? "Prof. " + esc(profs.join(", ")) : "Sin profesor asignado"}</span></p>
       ${m.libroId ? `<p class="vinc">Vinculada al libro de temas</p>` : ""}
-      <div class="acc"><button class="pri" data-act="abrir" data-id="${m.id}">Abrir planilla</button>
+      <div class="acc"><button class="pri" data-act="abrir" data-id="${m.id}">${soloVer(m) ? "Ver planilla" : "Abrir planilla"}</button>
       ${S.admin ? `${m.libroId ? "" : `<button data-act="editMateria" data-id="${m.id}">Editar</button>`}
       <button class="peligro icono" data-act="borrarMateria" data-id="${m.id}" title="Eliminar planilla" aria-label="Eliminar planilla"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>` : ""}</div></div>`;
   }).join("");
-  if (!S.admin && !S.materias.length) return `<h2>Mis planillas de notas</h2>${vacioProfe("planillas de notas")}`;
-  return `<div class="cabecera"><h2>${S.admin ? "Planillas de notas" : "Mis planillas de notas"}</h2>
+  if (!S.admin && !S.preceptor && !S.materias.length) return `<h2>Mis planillas de notas</h2>${vacioProfe("planillas de notas")}`;
+  return `<div class="cabecera"><h2>${S.admin || S.preceptor ? "Planillas de notas" : "Mis planillas de notas"}</h2>
     ${S.admin ? `<button data-act="ir" data-v="libros">Asignar docentes en Libros de temas →</button>` : ""}</div>
     ${S.admin ? `<p class="muted" style="margin-top:-4px">Las planillas de notas se crean solas: al asignar docentes a un curso en un <b>libro de temas</b>, se genera la planilla de ese espacio curricular con los mismos docentes.</p>` : ""}
+    ${S.preceptor ? `<p class="muted" style="margin-top:-4px">Podés ver las planillas de notas de todos los cursos. Solo lectura: las notas las cargan los profesores.</p>` : ""}
     ${buscador("Buscar materia, curso o profesor…", S.materias.length)}
     ${cards ? `<div class="grid">${cards}</div>` : `<p class="muted">${S.materias.length ? "No hay planillas que coincidan." : "Todavía no hay planillas."}</p>`}`;
 }
@@ -2376,8 +2388,9 @@ function vistaPlanilla() {
   const m = S.materia, curso = cursoDe(m), alumnos = ordenar(curso?.alumnos || []);
   m.bloqueos ||= {};
   const P = [1, 2].map(p => m.columnas.filter(c => c.periodo === p));
-  const lk = k => !!m.bloqueos[k];
-  const lockBtn = k => `<button class="lock" data-act="lock" data-k="${k}" title="${lk(k) ? "Desbloquear" : "Bloquear"} edición">${lk(k) ? "🔒" : "🔓"}</button>`;
+  const ro = soloVer(m);
+  const lk = k => ro || !!m.bloqueos[k];
+  const lockBtn = k => ro ? "" : `<button class="lock" data-act="lock" data-k="${k}" title="${lk(k) ? "Desbloquear" : "Bloquear"} edición">${lk(k) ? "🔒" : "🔓"}</button>`;
   let h1 = `<tr><th class="name" rowspan="2">Nombre y Apellido</th>`;
   ["1° cuatrimestre", "2° cuatrimestre"].forEach((t, i) => { h1 += `<th class="grp sep per${i + 1}" colspan="${P[i].length + 1}">${lockBtn(i + 1)} ${t}</th>`; });
   h1 += `<th class="grp big">Calificación Final</th><th class="grp big">${lockBtn("F")} Intensificación</th><th class="grp big">Acreditación</th></tr>`;
@@ -2385,7 +2398,7 @@ function vistaPlanilla() {
   P.forEach((cols, pi) => {
     cols.forEach(c => {
       const tip = `${tipo(c.tipo).nombre}${c.desc ? " — " + c.desc : ""}${c.fecha ? " — " + ddmm(c.fecha) : ""}. Clic para editar.`;
-      h2 += `<th class="v col per${pi + 1} ${c.tipo === "AP" ? "ap" : c.tipo === "INTEG" ? "integ" : ""}" data-act="editCol" data-id="${c.id}" title="${esc(tip)}"><span>${esc(etiqueta(c))}</span></th>`;
+      h2 += `<th class="v col per${pi + 1} ${c.tipo === "AP" ? "ap" : c.tipo === "INTEG" ? "integ" : ""}" ${ro ? "" : `data-act="editCol" data-id="${c.id}"`} title="${esc(ro ? tip.replace(" Clic para editar.", "") : tip)}"><span>${esc(etiqueta(c))}</span></th>`;
     });
     h2 += `<th class="v sep per${pi + 1}"><span>CdP</span></th>`;
   });
@@ -2394,7 +2407,7 @@ function vistaPlanilla() {
     const r = calcular(m, a.id), n = m.notas?.[a.id] || {};
     const fa = S.inas?.[a.id];
     const rf = r.final ?? r.cdp[2] ?? r.cdp[1];
-    let t = `<tr data-a="${a.id}"${rf != null && rf < REGLAS.aprobacion + 1 ? ' data-ries="1"' : ""} data-nom="${esc(nombreAl(a).toLowerCase())}"><td class="name"><span class="al-av" style="background:${colorAl(a)}">${esc(inicialesAl(a))}</span><span class="al-nom">${esc(nombreAl(a))}</span>${fa && (fa.A || fa.J) ? `<span class="inas" title="Inasistencias del año: ${fa.A} ausente${fa.A === 1 ? "" : "s"}, ${fa.J} justificada${fa.J === 1 ? "" : "s"}">${fa.A}${fa.J ? `<small>+${fa.J}J</small>` : ""}</span>` : ""}</td>`;
+    let t = `<tr data-a="${a.id}"${rf != null && rf < REGLAS.aprobacion ? ' data-ries="1"' : ""} data-nom="${esc(nombreAl(a).toLowerCase())}"><td class="name"><span class="al-av" style="background:${colorAl(a)}">${esc(inicialesAl(a))}</span><span class="al-nom">${esc(nombreAl(a))}</span>${fa && (fa.A || fa.J) ? `<span class="inas" title="Inasistencias del año: ${fa.A} ausente${fa.A === 1 ? "" : "s"}, ${fa.J} justificada${fa.J === 1 ? "" : "s"}">${fa.A}${fa.J ? `<small>+${fa.J}J</small>` : ""}</span>` : ""}</td>`;
     P.forEach((cols, i) => {
       const p = i + 1, dis = lk(p) ? "disabled" : "";
       cols.forEach(c => {
@@ -2430,8 +2443,8 @@ function vistaPlanilla() {
       <div class="seg" role="group" aria-label="Qué cuatrimestre ver">${[[1, "1° cuatrimestre"], [2, "2° cuatrimestre"], [0, "Todo"]].map(([v, t]) => `<button class="${ver === v ? "act" : ""}" data-act="plVer" data-v="${v}">${t}</button>`).join("")}</div>
       <button data-act="verAsis" title="Asistencia de este curso">${ICO.cal} Asistencia</button>
       <button data-act="exportar">${ICO.bajar} Exportar</button>
-      <span class="pl-mas"><button data-act="nuevaCol" data-t="AP" title="Agregar una AP">+ AP</button><button data-act="nuevaCol" data-t="INTEG" title="Agregar el integrador">+ Integrador</button></span>
-      <button class="pri" data-act="nuevaCol" data-t="TP">${ICO.mas} Nueva evaluación</button>
+      ${ro ? `<span class="pl-solo">Solo lectura</span>` : `<span class="pl-mas"><button data-act="nuevaCol" data-t="AP" title="Agregar una AP">+ AP</button><button data-act="nuevaCol" data-t="INTEG" title="Agregar el integrador">+ Integrador</button></span>
+      <button class="pri" data-act="nuevaCol" data-t="TP">${ICO.mas} Nueva evaluación</button>`}
     </div>
   </div>
   ${alumnos.length ? `<div class="kpis" id="pl-kpis">${kpisPlanilla(m, alumnos)}</div>` : ""}
@@ -2440,7 +2453,7 @@ function vistaPlanilla() {
       <div class="card-cab"><div><h3>Planilla de calificaciones</h3><small>Escala 1 a 10 · aprueba con ${REGLAS.aprobacion}</small></div>
         <div class="der"><button class="chip${S.plRiesgo ? " on" : ""}" data-act="plRiesgo">Solo los que necesitan atención</button></div></div>
       <div class="wrap"><table class="plan"><thead>${h1}${h2}</thead><tbody>${filas}</tbody></table></div>
-      <div class="pie-tabla"><span id="estado" class="guardado">Todo guardado</span><span class="pie-ayuda">Tocá una nota para cambiarla · Enter pasa al de abajo</span></div>
+      <div class="pie-tabla">${ro ? `<span class="pie-ayuda" style="margin-left:0">Solo lectura: las notas las cargan los profesores de la materia.</span>` : `<span id="estado" class="guardado">Todo guardado</span><span class="pie-ayuda">Tocá una nota para cambiarla · Enter pasa al de abajo</span>`}</div>
     </div>
     <div class="pl-lado" id="pl-lado">${ladoPlanilla(m, alumnos)}</div>
   </div>`
@@ -2469,6 +2482,8 @@ const KIC = {
   lapiz: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
 };
 const COLS_AL = ["#003794", "#2e9e3e", "#1d64d8", "#1f7a45", "#0e7490", "#3a56b0", "#4d8f2a", "#2b4c8c"];
+// Preceptor que no es profe de esa materia: ve la planilla pero no puede cambiar nada
+function soloVer(m) { return !!(S.preceptor && !S.admin && !(m?.profesores || []).includes(S.user?.uid)); }
 function inicialesAl(a) { return ((a.nombre || "")[0] || "") + ((a.apellido || "")[0] || ""); }
 function colorAl(a) { let h = 0; for (const ch of String(a.id || nombreAl(a))) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLS_AL[h % COLS_AL.length]; }
 function finalDe(r) { return r.final ?? r.cdp[2] ?? r.cdp[1]; }
@@ -2490,15 +2505,15 @@ function ladoPlanilla(m, alumnos) {
   const cubos = Array(10).fill(0); filas.forEach(x => { if (x.f != null) cubos[Math.min(9, Math.max(0, Math.round(x.f) - 1))]++; });
   const max = Math.max(...cubos, 1);
   const hist = cubos.map((c, i) => `<div class="${i + 1 < REGLAS.aprobacion ? "h-bajo" : i >= 7 ? "h-alto" : ""}" title="${c} alumno${c === 1 ? "" : "s"} con ${i + 1}"><em><span style="height:${Math.max(4, c / max * 100)}%"></span></em><small>${i + 1}</small></div>`).join("");
-  const ries = filas.filter(x => x.f != null && x.f < REGLAS.aprobacion + 1).sort((x, y) => x.f - y.f).slice(0, 6);
+  const ries = filas.filter(x => x.f != null && x.f < REGLAS.aprobacion).sort((x, y) => x.f - y.f).slice(0, 6);
   const lista = ries.map(({ a, f }) => {
     const bajas = m.columnas.filter(c => c.tipo !== "AP" && (num(m.notas?.[a.id]?.[c.id]) ?? 99) < REGLAS.aprobacion).length, fa = S.inas?.[a.id]?.A || 0;
-    return `<button class="item" data-act="irAlumno" data-a="${a.id}"><span class="al-av" style="background:${colorAl(a)}">${esc(inicialesAl(a))}</span><span class="item-txt"><b>${esc(a.nombre || "")} ${esc(a.apellido || "")}</b><small>${bajas} nota${bajas === 1 ? "" : "s"} baja${bajas === 1 ? "" : "s"} · ${fa === 1 ? "1 falta" : fa + " faltas"}</small></span><span class="mini ${f < REGLAS.aprobacion ? "mal" : "limite"}">${fmt(f)}</span></button>`;
+    return `<button class="item" data-act="irAlumno" data-a="${a.id}"><span class="al-av" style="background:${colorAl(a)}">${esc(inicialesAl(a))}</span><span class="item-txt"><b>${esc(a.nombre || "")} ${esc(a.apellido || "")}</b><small>${bajas} nota${bajas === 1 ? "" : "s"} baja${bajas === 1 ? "" : "s"} · ${fa === 1 ? "1 falta" : fa + " faltas"}</small></span><span class="mini mal">${fmt(f)}</span></button>`;
   }).join("");
   return `<div class="card"><div class="card-cab"><div><h3>Cómo vienen las notas</h3><small>Cantidad de alumnos por nota final</small></div></div>
       <div class="hist">${hist}</div><div class="leyenda-h"><span>Desaprobado</span><span>Excelente</span></div></div>
-    <div class="card"><div class="card-cab"><div><h3>Necesitan atención</h3><small>Debajo de ${REGLAS.aprobacion} o en el límite</small></div></div>
-      <div class="pl-lista">${lista || `<div class="item vacio"><span class="item-txt"><b>¡Nadie por ahora!</b><small>Todos vienen aprobando cómodos</small></span></div>`}</div></div>`;
+    <div class="card"><div class="card-cab"><div><h3>Necesitan atención</h3><small>Nota menor a ${REGLAS.aprobacion}</small></div></div>
+      <div class="pl-lista">${lista || `<div class="item vacio"><span class="item-txt"><b>¡Nadie por ahora!</b><small>Todos tienen ${REGLAS.aprobacion} o más</small></span></div>`}</div></div>`;
 }
 function refrescarResumen() {
   const m = S.materia; if (!m || S.view !== "planilla") return;
@@ -2530,7 +2545,7 @@ function actualizarFila(aid) {
     if (td.classList.contains("big")) td.innerHTML = v == null ? "" : `<span class="pill">${fmt(v)}</span>`; else td.textContent = fmt(v);
     setCls(td, v);
   });
-  const rf = finalDe(r); if (rf != null && rf < REGLAS.aprobacion + 1) tr.dataset.ries = "1"; else delete tr.dataset.ries;
+  const rf = finalDe(r); if (rf != null && rf < REGLAS.aprobacion) tr.dataset.ries = "1"; else delete tr.dataset.ries;
   clearTimeout(refrescarResumen.t); refrescarResumen.t = setTimeout(refrescarResumen, 250);
 }
 
@@ -2935,7 +2950,7 @@ async function cargarTodo() {
   const mio = x => S.admin || (x.profesores || []).includes(S.user.uid);
   S.cursos = cursos; S.profes = profes || [];
   S.codigos = S.admin ? await api.codigos().catch(() => []) : [];
-  S.materias = materias.filter(mio); S.libros = S.preceptor ? libros : libros.filter(mio);
+  S.materias = S.preceptor ? materias : materias.filter(mio); S.libros = S.preceptor ? libros : libros.filter(mio);
   S.materias.forEach(m => { m.columnas ||= []; m.notas ||= {}; m.bloqueos ||= {}; m.profesores ||= []; });
   S.libros.forEach(l => { l.profesores ||= []; });
   S.cursos.forEach(c => { c.alumnos ||= []; });
@@ -2955,6 +2970,7 @@ async function onClick(e) {
   if (b.dataset.act === "cerrarMenu") { document.body.classList.remove("menu-abierto"); return; }
   document.body.classList.remove("menu-abierto");
   const act = b.dataset.act, id = b.dataset.id;
+  if (["nuevaCol", "editCol", "lock"].includes(act) && soloVer(S.materia)) return;
   const loginForm = document.querySelector('[data-form="login"]');
   try {
     switch (act) {
