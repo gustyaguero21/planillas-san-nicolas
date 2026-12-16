@@ -1268,6 +1268,18 @@ html,body{overflow-x:clip!important}
   .marco .marco-der{margin-left:248px}
 }
 #estado.guardado{color:#2e9e3e!important;font-size:12.5px}#estado.guardado.guardando{color:#b7791f!important}#estado.guardado.error{color:#b42318!important}
+/* Menú lateral en PC: fijo, sin scroll propio (solo la lista de planillas del selector, si son muchas) */
+@media (min-width:1024px){
+  .marco .lateral{overflow:hidden!important;overscroll-behavior:contain}
+  .sel-lista{overscroll-behavior:contain}
+}
+@media (min-width:1024px) and (max-height:760px){
+  .marco .lateral{padding-top:16px!important;padding-bottom:12px!important}
+  .lateral .lat-cabeza{padding-bottom:10px!important}
+  .lateral .lat-link{padding-top:8px!important;padding-bottom:8px!important}
+  .lateral .lat-sec{padding-top:10px!important;padding-bottom:6px!important}
+  .lateral .lat-crumb{padding:9px 12px!important;margin-bottom:8px!important}
+}
 </style>
 </head>
 <body>
