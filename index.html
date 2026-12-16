@@ -1025,6 +1025,121 @@ table.plan{width:100%}
 html:not(.osc) .top .campana{background:#fff;border-color:var(--linea);color:var(--texto)}
 html:not(.osc) .top .campana:hover{background:var(--fondo)}
 html:not(.osc) .campana-n{border-color:#fff}
+
+/* ===================== DISEÑO COLEGIO (2026-12-16): azul y verde del San Nicolás ===================== */
+@font-face{font-family:"Fraunces";src:url("fraunces.woff2") format("woff2");font-weight:600;font-display:swap}
+:root{--azul:#003794;--azul2:#0047bb;--verde:#2e9e3e;--verde2:#25852f;--celeste:#e8eefa;--fondo:#f3f6fb;--linea:#e2e8f2;--texto:#0f1b33;--texto2:#3b4760;--texto3:#5b6780;--ok-c:#2e9e3e;--ok-f:#e7f5e9;--mal-c:#b42318;--mal-f:#fdecea;--ojo-c:#b7791f;--ojo-f:#fdf3e1;--serif:"Fraunces",Georgia,"Times New Roman",serif;--sombra-c:0 1px 2px rgba(15,27,51,.04),0 10px 26px -14px rgba(15,27,51,.16)}
+html:not(.osc) body{background:var(--fondo);color:var(--texto)}
+/* botones */
+button.pri,html:not(.osc) button.pri{background:linear-gradient(135deg,#0047bb,#003794);border-color:#003794;color:#fff;box-shadow:0 10px 20px -12px #003794}
+button.pri:hover,html:not(.osc) button.pri:hover{background:linear-gradient(135deg,#0050d0,#003794);border-color:#003794;filter:none}
+button.verde,html:not(.osc) button.verde{background:linear-gradient(135deg,#38b24a,#2e9e3e);border-color:#2e9e3e;color:#fff;box-shadow:0 10px 20px -12px #2e9e3e}
+html:not(.osc) button.verde:hover{background:#2e9e3e;border-color:#2e9e3e}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#003794;box-shadow:0 0 0 3px #e8eefa}
+html:not(.osc) .card,html:not(.osc) .mat{box-shadow:var(--sombra-c)!important;border-color:var(--linea)}
+.mat{border-top:0!important}
+.mat h3{font-family:var(--serif);font-weight:600;color:var(--azul);letter-spacing:-.01em}
+html.osc .mat h3{color:#e6ecf7}
+
+/* títulos de cada pantalla: serif azul con la rayita azul y verde del escudo */
+main>h2,.pl-tit h2,.cabecera h2{font-family:var(--serif);font-weight:600;color:var(--azul);letter-spacing:-.02em}
+main>h2::after,.pl-tit h2::after{content:"";display:block;width:56px;height:4px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,#003794 0 50%,#2e9e3e 50% 100%)}
+html.osc main>h2,html.osc .pl-tit h2,html.osc .cabecera h2{color:#e6ecf7}
+html.osc main>h2::after,html.osc .pl-tit h2::after{background:linear-gradient(90deg,#4f7dff 0 50%,#4cc35a 50% 100%)}
+
+/* ---------- Menú lateral azul (PC y cajón ☰ del celular) ---------- */
+.lateral{background:linear-gradient(180deg,#003794 0%,#00205a 100%)!important;border-right:0!important;color:#fff;overflow-x:hidden}
+.lateral::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#2e9e3e,#4cc35a 50%,#2e9e3e);z-index:2}
+.lateral::after{content:"";position:absolute;width:340px;height:340px;right:-170px;bottom:-120px;border-radius:50%;background:radial-gradient(circle,rgba(46,158,62,.28),transparent 65%);pointer-events:none}
+.lateral>*{position:relative;z-index:1}
+.lateral .lat-marca img{width:46px!important;height:46px!important;padding:4px;background:#fff;border-radius:14px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.lateral .lat-marca b{color:#fff!important;font-size:1.15rem!important;text-transform:capitalize;letter-spacing:-.01em!important}
+.lateral .lat-marca small{color:rgba(255,255,255,.65)!important;white-space:nowrap;font-size:.72rem!important}
+.lateral .campana,.lateral .tema,.lateral .lat-salir{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;color:#fff!important}
+.lateral .lat-salir{color:#ffb4b4!important}
+.lateral .campana:hover,.lateral .tema:hover,.lateral .lat-salir:hover{background:rgba(255,255,255,.16)!important}
+.lateral .campana-n{border-color:#003794!important}
+.lateral .lat-link{position:relative;color:rgba(255,255,255,.74)!important;background:transparent!important}
+.lateral .lat-link:hover{background:rgba(255,255,255,.08)!important;color:#fff!important}
+.lateral .lat-link.act{background:rgba(255,255,255,.13)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.lateral .lat-link.act::before{content:"";position:absolute;left:-16px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:#4cc35a}
+.lateral .lat-link.act .ni{color:#6fdc7c}
+.lateral .lat-crumb{margin-top:10px;border:1px dashed rgba(255,255,255,.28)!important;color:#fff!important}
+.lateral .lat-crumb:hover{border-color:#4cc35a!important;background:rgba(76,195,90,.12)!important}
+.lateral .lat-titulo{color:rgba(255,255,255,.45)!important}
+.lateral .lat-clases button{color:rgba(255,255,255,.85)!important;background:transparent!important}
+.lateral .lat-clases button:hover,.lateral .lat-clases button.act{background:rgba(255,255,255,.1)!important;color:#fff!important}
+.lateral .lat-punto{box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.lateral .lat-yo{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)}
+.lateral .lat-yo-txt b{color:#fff}.lateral .lat-yo-txt small{color:rgba(255,255,255,.6)!important}
+.lateral .lat-ini{background:#2e9e3e!important;color:#fff!important}
+html.osc .lateral{background:linear-gradient(180deg,#0d1c40 0%,#070f24 100%)!important}
+html.osc .lateral .campana-n{border-color:#0d1c40!important}
+.velo-menu{background:rgba(0,20,60,.45)!important;backdrop-filter:blur(2px)}
+
+/* barra de arriba en el celular: clara, del color de la pantalla */
+@media (max-width:1023px){
+  html:not(.osc) .marco .top{background:var(--fondo)!important;border-bottom:0!important;box-shadow:none!important}
+  html.osc .marco .top{background:#0b1220!important;border-bottom:0!important;box-shadow:none!important}
+  .marco .top .brand img{background:#fff;border-radius:10px;padding:2px;box-shadow:0 0 0 1px var(--linea)}
+  html:not(.osc) .marco .top .brand b{color:var(--azul)}
+}
+
+/* ---------- Planilla de notas ---------- */
+.pl-sub{color:var(--texto3)!important}
+.pl-volver{color:var(--azul)!important}
+html.osc .pl-volver{color:#7aa2ff!important}
+.pl-resumen{gap:14px}
+.pl-dato{position:relative;overflow:hidden;box-shadow:var(--sombra-c);padding:16px 18px 18px!important}
+.pl-dato .pl-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
+.pl-dato .pl-ic svg{width:16px;height:16px}
+.pl-dato b{font-family:var(--serif);font-weight:600!important;font-size:2rem!important;letter-spacing:-.02em;color:var(--texto)}
+.pl-dato b small{font-family:"Jakarta",system-ui,sans-serif}
+.pl-dato b.riesgo{color:var(--mal-c)!important}
+.pl-dato .pl-barra{height:6px;border-radius:9px;background:#eef2f8;margin-top:8px;overflow:hidden}
+.pl-dato .pl-barra i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#003794,#2e9e3e)}
+.ic-azul{background:#e8eefa;color:#003794}.ic-verde{background:#e7f5e9;color:#2e9e3e}.ic-rojo{background:#fdecea;color:#b42318}.ic-oro{background:#fdf3e1;color:#b7791f}
+html.osc .pl-dato{background:#111a2e!important;border-color:#22304d!important}
+html.osc .pl-dato b{color:#e6ecf7}
+html.osc .pl-dato .pl-barra{background:#1a2640}
+html.osc .pl-dato .pl-barra i{background:linear-gradient(90deg,#4f7dff,#4cc35a)}
+html.osc .ic-azul{background:#18264a;color:#7aa2ff}html.osc .ic-verde{background:#14301c;color:#4cc35a}html.osc .ic-rojo{background:#3a1717;color:#f87171}html.osc .ic-oro{background:#33270f;color:#f4b54a}
+@media(max-width:760px){.pl-dato b{font-size:1.6rem!important}.pl-tit h2{font-size:1.6rem!important}}
+
+html:not(.osc) .wrap:has(table.plan){box-shadow:var(--sombra-c)!important;border-color:var(--linea)!important}
+html:not(.osc) table.plan th.grp{background:#f8fafd!important;color:var(--azul)!important}
+html:not(.osc) table.plan th,html:not(.osc) table.plan td{border-color:#eef2f8!important}
+html:not(.osc) table.plan .sep{border-left:2px solid #dfe6f2!important}
+html:not(.osc) table.plan thead th{background:#f8fafd}
+html:not(.osc) table.plan tbody tr:hover td{background:#f8fafd}
+table.plan td input:focus{border-color:#003794!important;box-shadow:0 0 0 3px #e8eefa!important;outline:0}
+html.osc table.plan td input:focus{border-color:#7aa2ff!important;box-shadow:0 0 0 3px #18264a!important}
+td.calc.big .pill{font-family:var(--serif);font-weight:600!important;font-size:1.02rem}
+td.calc.big.ok .pill{background:var(--ok-f)!important;color:var(--ok-c)!important}
+td.calc.big.bad .pill{background:var(--mal-f)!important;color:var(--mal-c)!important}
+html.osc td.calc.big.ok .pill{background:#14301c!important;color:#4cc35a!important}
+html.osc td.calc.big.bad .pill{background:#3a1717!important;color:#f87171!important}
+
+/* ---------- Asistencia ---------- */
+html:not(.osc) .ad-row{box-shadow:var(--sombra-c)}
+.ad-b.bP.on{background:#2e9e3e!important;border-color:#2e9e3e!important;color:#fff!important}
+.ad-b.bA.on{background:#b42318!important;border-color:#b42318!important;color:#fff!important}
+.ad-b.bJ.on{background:#b7791f!important;border-color:#b7791f!important;color:#fff!important}
+.chip.as-P{background:#e7f5e9!important;color:#25852f!important}.chip.as-A{background:#fdecea!important;color:#b42318!important}.chip.as-J{background:#fdf3e1!important;color:#a16207!important}
+html.osc .chip.as-P{background:#14301c!important;color:#4cc35a!important}html.osc .chip.as-A{background:#3a1717!important;color:#f87171!important}html.osc .chip.as-J{background:#33270f!important;color:#f4b54a!important}
+.tabs button.act{border-bottom-color:#003794!important;color:#003794}
+.hojas button.act{box-shadow:inset 0 3px 0 #2e9e3e!important}
+html.osc .tabs button.act{border-bottom-color:#7aa2ff!important;color:#cfe0ff}
+
+/* ---------- Ingreso ---------- */
+.fondo,html:not(.osc) .fondo{background:radial-gradient(circle at 85% 110%,rgba(46,158,62,.55),transparent 45%),linear-gradient(160deg,#003794 0%,#00205a 100%)!important}
+.login h1{font-family:var(--serif);font-weight:600;color:var(--azul)!important}
+html.osc .login h1{color:#e6ecf7!important}
+
+/* ---------- Modo oscuro: azul noche ---------- */
+html.osc body{background:#0a1120}
+html.osc .card,html.osc .mat{background:#111a2e;border-color:#22304d}
+html.osc button.pri{background:linear-gradient(135deg,#2f6bff,#1e4fd1);border-color:#2f6bff;color:#fff}
 </style>
 </head>
 <body>
@@ -1507,7 +1622,7 @@ function render() {
   const nombreCorto = ((S.perfil?.nombre || S.user?.meta?.nombre || nombreProfe()).trim().split(/\s+/)[0]) || "";
   const rolTxt = S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor";
   const lateral = `<aside class="lateral" aria-label="Menú">
-      <div class="lat-cabeza"><span class="lat-marca"><img src="${LOGO_APP}" alt=""><span><b>planillas</b><small>${esc(COLEGIO.replace(/^Colegio\s+/, ""))}</small></span></span>${campana()}</div>
+      <div class="lat-cabeza"><span class="lat-marca"><img src="${LOGO_APP}" alt=""><span><b>Planillas</b><small>${esc(COLEGIO)}</small></span></span>${campana()}</div>
       <nav class="lat-nav">${items.map(([v, t]) => `<button class="lat-link${activa === v ? " act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span>${t}</span></button>`).join("")}
         ${CRUMB_URL && !S.preceptor ? `<a class="lat-link lat-crumb" href="${CRUMB_URL}"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg><span>Ir a Crumb</span></a>` : ""}</nav>
       ${mias.length ? `<div class="lat-titulo">Mis planillas</div><div class="lat-clases">${mias.map((m, i) => `<button class="${S.view === "planilla" && S.materia?.id === m.id ? "act" : ""}" data-act="abrir" data-id="${m.id}"><span class="lat-punto" style="background:${COLS_MAT[i % COLS_MAT.length]}"></span><span class="lat-nombre">${esc(m.nombre)} ${esc(cursoDe(m)?.nombre || "")}</span></button>`).join("")}</div>` : ""}
@@ -2120,7 +2235,13 @@ function vistaPlanilla() {
   const aprob = finales.filter(v => v >= REGLAS.aprobacion).length;
   const riesgo = finales.filter(v => v < REGLAS.aprobacion).length;
   const sinCargar = alumnos.reduce((t, a) => t + m.columnas.filter(c => c.tipo !== "AP" && num(m.notas?.[a.id]?.[c.id]) == null).length, 0);
-  const dato = (t, v, extra = "", c = "") => `<div class="pl-dato"><span>${t}</span><b class="${c}">${v}${extra}</b></div>`;
+  const IC = {
+    azul: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+    verde: '<path d="M20 6 9 17l-5-5"/>',
+    rojo: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+    oro: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  };
+  const dato = (t, v, extra = "", c = "", ic = "azul", barra = null) => `<div class="pl-dato"><span class="pl-ic ic-${ic}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></span><span>${t}</span><b class="${c}">${v}${extra}</b>${barra == null ? "" : `<span class="pl-barra"><i style="width:${Math.round(barra)}%"></i></span>`}</div>`;
   return `
   <div class="pl-cabeza">
     <div class="pl-tit"><button class="link pl-volver" data-act="ir" data-v="materias">← Planillas</button>
@@ -2136,10 +2257,10 @@ function vistaPlanilla() {
     </div>
   </div>
   ${alumnos.length ? `<div class="pl-resumen">
-    ${dato("Promedio del curso", prom == null ? "—" : fmt(prom))}
-    ${dato("Aprobados", aprob, ` <small>de ${alumnos.length}</small>`)}
-    ${dato("En riesgo", riesgo, "", riesgo ? "riesgo" : "")}
-    ${dato("Notas sin cargar", sinCargar)}
+    ${dato("Promedio del curso", prom == null ? "—" : fmt(prom), "", "", "azul")}
+    ${dato("Aprobados", aprob, ` <small>de ${alumnos.length}</small>`, "", "verde", alumnos.length ? aprob / alumnos.length * 100 : 0)}
+    ${dato("En riesgo", riesgo, "", riesgo ? "riesgo" : "", "rojo")}
+    ${dato("Notas sin cargar", sinCargar, "", "", "oro")}
   </div>` : ""}
   ${alumnos.length ? `<div class="wrap"><table class="plan"><thead>${h1}${h2}</thead><tbody>${filas}</tbody></table></div>`
     : `<div class="card"><p class="muted">Este curso todavía no tiene alumnos cargados.${S.admin ? ` Cargalos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : " La lista la carga preceptoría."}</p></div>`}
