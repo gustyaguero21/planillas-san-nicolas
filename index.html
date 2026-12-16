@@ -1085,41 +1085,128 @@ html.osc .lateral .campana-n{border-color:#0d1c40!important}
   html:not(.osc) .marco .top .brand b{color:var(--azul)}
 }
 
-/* ---------- Planilla de notas ---------- */
-.pl-sub{color:var(--texto3)!important}
-.pl-volver{color:var(--azul)!important}
-html.osc .pl-volver{color:#7aa2ff!important}
-.pl-resumen{gap:14px}
-.pl-dato{position:relative;overflow:hidden;box-shadow:var(--sombra-c);padding:16px 18px 18px!important}
-.pl-dato .pl-ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
-.pl-dato .pl-ic svg{width:16px;height:16px}
-.pl-dato b{font-family:var(--serif);font-weight:600!important;font-size:2rem!important;letter-spacing:-.02em;color:var(--texto)}
-.pl-dato b small{font-family:"Jakarta",system-ui,sans-serif}
-.pl-dato b.riesgo{color:var(--mal-c)!important}
-.pl-dato .pl-barra{height:6px;border-radius:9px;background:#eef2f8;margin-top:8px;overflow:hidden}
-.pl-dato .pl-barra i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#003794,#2e9e3e)}
+/* ---------- Planilla de notas (diseño del colegio) ---------- */
+.barra-sup{display:none}
+@media (min-width:1024px){
+  .barra-sup{display:flex;align-items:center;gap:14px;padding:22px 40px 0}
+  .marco main{padding-top:18px!important}
+}
+.migas{color:var(--texto3);font-size:13px}.migas b{color:var(--texto);font-weight:600}
+.buscar{margin-left:auto;display:flex!important;align-items:center;gap:8px;width:290px;padding:0 12px;height:40px;border:1px solid var(--linea);background:#fff;border-radius:12px;color:#94a0b6;margin-bottom:0}
+.buscar input{border:0!important;outline:0;background:none!important;flex:1;min-width:0;padding:0!important;box-shadow:none!important;margin:0!important;font-size:14px}
+.buscar:focus-within{border-color:#003794;box-shadow:0 0 0 3px #e8eefa}
+.kbd{font-size:11px;border:1px solid var(--linea);border-radius:6px;padding:1px 6px;color:#94a0b6;white-space:nowrap}
+html.osc .buscar{background:#111a2e;border-color:#22304d}html.osc .kbd{border-color:#22304d}
+html.osc .migas b{color:#e6ecf7}
+.oculto{display:none!important}
+/* selector de curso del menú */
+.sel-curso{display:flex!important;align-items:center;gap:10px;width:100%;margin:0 0 14px;padding:10px 12px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(255,255,255,.07)!important;color:#fff!important;text-align:left;min-height:0}
+.sel-curso:hover{background:rgba(255,255,255,.12)!important}
+.sel-curso>svg:first-child{color:#6fdc7c}
+.sel-curso span{flex:1;min-width:0}.sel-curso b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sel-curso small{display:block;color:rgba(255,255,255,.6);font-size:11.5px}
+/* cabecera */
+.pl-cab{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:4px 0 22px}
+.pl-tit{min-width:0}
+.pl-tit h2{margin:0!important;font-size:2.15rem!important;line-height:1.1}
+.pl-tit p{color:var(--texto3);margin:8px 0 0;font-size:14px}
+.pl-acc{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pl-acc>button,.pl-mas button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 15px;border-radius:12px;font-weight:700;font-size:13px;background:#fff;border:1px solid var(--linea)}
+.pl-acc>button:hover,.pl-mas button:hover{border-color:#94a0b6}
+.pl-acc>button.pri{background:linear-gradient(135deg,#0047bb,#003794);border-color:#003794;color:#fff;box-shadow:0 10px 20px -10px #003794}
+.pl-mas{display:inline-flex;gap:6px}
+.seg{display:inline-flex;padding:4px;background:#fff;border:1px solid var(--linea);border-radius:12px}
+.seg button{padding:7px 14px;border:0!important;background:none;border-radius:9px;font-weight:600;color:var(--texto3);font-size:13px;min-height:0;box-shadow:none}
+.seg button.act{background:#003794!important;color:#fff!important;box-shadow:0 4px 10px -4px #003794}
+html.osc .seg,html.osc .pl-acc>button:not(.pri),html.osc .pl-mas button{background:#111a2e;border-color:#22304d;color:#e6ecf7}
+html.osc .seg button{color:#a2afc7}html.osc .seg button.act{background:#7aa2ff!important;color:#0a1120!important}
+html.osc .pl-acc>button.pri{background:linear-gradient(135deg,#2f6bff,#1e4fd1);border-color:#2f6bff}
+/* tarjetas de resumen */
 .ic-azul{background:#e8eefa;color:#003794}.ic-verde{background:#e7f5e9;color:#2e9e3e}.ic-rojo{background:#fdecea;color:#b42318}.ic-oro{background:#fdf3e1;color:#b7791f}
-html.osc .pl-dato{background:#111a2e!important;border-color:#22304d!important}
-html.osc .pl-dato b{color:#e6ecf7}
-html.osc .pl-dato .pl-barra{background:#1a2640}
-html.osc .pl-dato .pl-barra i{background:linear-gradient(90deg,#4f7dff,#4cc35a)}
 html.osc .ic-azul{background:#18264a;color:#7aa2ff}html.osc .ic-verde{background:#14301c;color:#4cc35a}html.osc .ic-rojo{background:#3a1717;color:#f87171}html.osc .ic-oro{background:#33270f;color:#f4b54a}
-@media(max-width:760px){.pl-dato b{font-size:1.6rem!important}.pl-tit h2{font-size:1.6rem!important}}
-
-html:not(.osc) .wrap:has(table.plan){box-shadow:var(--sombra-c)!important;border-color:var(--linea)!important}
-html:not(.osc) table.plan th.grp{background:#f8fafd!important;color:var(--azul)!important}
-html:not(.osc) table.plan th,html:not(.osc) table.plan td{border-color:#eef2f8!important}
-html:not(.osc) table.plan .sep{border-left:2px solid #dfe6f2!important}
-html:not(.osc) table.plan thead th{background:#f8fafd}
-html:not(.osc) table.plan tbody tr:hover td{background:#f8fafd}
-table.plan td input:focus{border-color:#003794!important;box-shadow:0 0 0 3px #e8eefa!important;outline:0}
-html.osc table.plan td input:focus{border-color:#7aa2ff!important;box-shadow:0 0 0 3px #18264a!important}
-td.calc.big .pill{font-family:var(--serif);font-weight:600!important;font-size:1.02rem}
-td.calc.big.ok .pill{background:var(--ok-f)!important;color:var(--ok-c)!important}
-td.calc.big.bad .pill{background:var(--mal-f)!important;color:var(--mal-c)!important}
-html.osc td.calc.big.ok .pill{background:#14301c!important;color:#4cc35a!important}
-html.osc td.calc.big.bad .pill{background:#3a1717!important;color:#f87171!important}
-
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--linea);border-radius:16px;padding:16px 18px;box-shadow:var(--sombra-c);position:relative;overflow:hidden}
+.kpi .et{display:flex;align-items:center;gap:8px;color:var(--texto3);font-size:12.5px;font-weight:600}
+.kpi .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none}
+.kpi .val{font:600 32px/1 var(--serif);margin:12px 0 8px;letter-spacing:-.5px;color:var(--texto)}
+.kpi .val small{font:600 14px "Jakarta",system-ui,sans-serif;color:var(--texto3);margin-left:4px}
+.delta{font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;color:var(--texto3);background:#eef2f8}
+.delta.sube{color:#25852f;background:#e7f5e9}.delta.baja{color:#b42318;background:#fdecea}
+.barra-prog{height:6px;border-radius:9px;background:#eef2f8;overflow:hidden;margin-top:2px}
+.barra-prog i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#003794,#2e9e3e)}
+html.osc .kpi{background:#111a2e;border-color:#22304d}html.osc .kpi .val{color:#e6ecf7}
+html.osc .delta{background:#1a2640;color:#a2afc7}html.osc .delta.sube{background:#14301c;color:#4cc35a}html.osc .delta.baja{background:#3a1717;color:#f87171}
+html.osc .barra-prog{background:#1a2640}html.osc .barra-prog i{background:linear-gradient(90deg,#4f7dff,#4cc35a)}
+/* grilla: planilla + panel */
+.pl-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.pl-card{padding:0!important;overflow:hidden}
+.card-cab{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--linea)}
+.card-cab h3{margin:0!important;font-size:15px;font-weight:700;letter-spacing:-.2px;color:var(--texto)}
+.card-cab small{color:var(--texto3);font-size:12.5px}
+.card-cab .der{margin-left:auto;display:flex;gap:8px}
+.card-cab .chip{min-height:0;padding:6px 12px;border-radius:99px;border:1px solid var(--linea);font-size:12.5px;font-weight:600;color:var(--texto3);background:#fff}
+.card-cab .chip.on{background:#fdf3e1;border-color:transparent;color:#b7791f}
+html.osc .card-cab{border-color:#22304d}html.osc .card-cab h3{color:#e6ecf7}html.osc .card-cab .chip{background:#111a2e;border-color:#22304d;color:#a2afc7}html.osc .card-cab .chip.on{background:#33270f;color:#f4b54a}
+.pl-card .wrap{border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important}
+.pl-card[data-ver="1"] .per2,.pl-card[data-ver="2"] .per1{display:none}
+.pl-card.solo-riesgo tbody tr:not([data-ries]){display:none}
+.pie-tabla{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--linea);color:var(--texto3);font-size:12.5px;flex-wrap:wrap}
+.pie-ayuda{margin-left:auto}
+.guardado{display:inline-flex;align-items:center;gap:6px;color:#2e9e3e;font-weight:600}
+.guardado::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px #e7f5e9}
+.guardado.guardando{color:#b7791f}.guardado.guardando::before{box-shadow:0 0 0 3px #fdf3e1}
+.guardado.error{color:#b42318}
+html.osc .pie-tabla{border-color:#22304d}
+/* nombre con avatar */
+table.plan td.name{white-space:nowrap}
+.al-av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:11px;font-weight:700;flex:none;vertical-align:middle;margin-right:10px;letter-spacing:.02em}
+table.plan td.name .al-nom{vertical-align:middle}
+table.plan tr.resaltar td{background:#fff7e0!important;transition:background .3s}
+html.osc table.plan tr.resaltar td{background:#33270f!important}
+/* panel derecho */
+.pl-lado{display:flex;flex-direction:column;gap:18px}
+.pl-lado .card{padding:0!important;margin:0!important;overflow:hidden}
+.hist{display:flex;align-items:flex-end;gap:7px;height:130px;padding:18px 18px 6px}
+.hist div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+.hist em{flex:1;width:100%;display:flex;align-items:flex-end}
+.hist span{display:block;width:100%;border-radius:7px 7px 3px 3px;background:#c9d7f2;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.hist div.h-bajo span{background:#fdecea}.hist div.h-alto span{background:#2e9e3e}
+.hist small{font-size:11px;color:#94a0b6;font-weight:600}
+.leyenda-h{display:flex;justify-content:space-between;padding:6px 18px 16px;color:var(--texto3);font-size:12px}
+html.osc .hist span{background:#25386a}html.osc .hist div.h-bajo span{background:#3a1717}html.osc .hist div.h-alto span{background:#4cc35a}
+.pl-lista{padding:6px 10px 10px}
+.pl-lista .item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 8px;border:0;border-radius:11px;background:none;text-align:left;min-height:0;color:inherit}
+.pl-lista .item:hover{background:#f8fafd}
+.pl-lista .item .al-av{margin:0}
+.item-txt{flex:1;min-width:0}.item-txt b{display:block;font-size:13px;font-weight:600}.item-txt small{color:var(--texto3);font-size:12px}
+.mini{font:600 15px var(--serif)}.mini.mal{color:#b42318}.mini.limite{color:#b7791f}
+html.osc .pl-lista .item:hover{background:#152039}html.osc .mini.mal{color:#f87171}html.osc .mini.limite{color:#f4b54a}
+@media (max-width:1180px){.pl-grid{grid-template-columns:minmax(0,1fr)}.pl-lado{display:grid;grid-template-columns:1fr 1fr}}
+@media (max-width:760px){
+  .pl-tit h2{font-size:1.7rem!important}
+  .pl-acc{margin-left:0;width:100%}
+  .pl-acc .seg{flex:1 1 100%}.pl-acc .seg button{flex:1;padding:8px 4px}
+  .pl-acc>button:not(.pri),.pl-mas{display:none!important}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{padding:14px}.kpi .val{font-size:26px}
+  .pl-lado{grid-template-columns:minmax(0,1fr)}
+  .pie-ayuda{display:none}
+}
+/* mapa del mes (asistencia) */
+.calor-card{padding:0!important;overflow:hidden;margin-top:18px}
+.calor{padding:10px 18px 18px;overflow-x:auto}
+.calor-f{display:grid;gap:4px;align-items:center;margin-bottom:4px;min-width:420px}
+.calor-f b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calor-f i{height:18px;border-radius:5px;background:#eef2f8}
+.calor-f i.P{background:#c8e8cd}.calor-f i.A{background:#b42318}.calor-f i.J{background:#b7791f}
+.calor-f i.hoy{outline:2px solid #003794;outline-offset:1px}
+.calor-f.dias small{font-size:9.5px;color:#94a0b6;text-align:center;line-height:1.15}
+html.osc .calor-f i{background:#1a2640}html.osc .calor-f i.P{background:#1f4a2a}html.osc .calor-f i.A{background:#f87171}html.osc .calor-f i.J{background:#f4b54a}html.osc .calor-f i.hoy{outline-color:#7aa2ff}
+/* asistencia del día: tarjetas en grilla */
+@media (min-width:760px){
+  html .ad-lista{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px!important}
+}
+.ad-row{display:flex;align-items:center;gap:11px}
+.ad-row::before{content:attr(data-ini);display:none}
 /* ---------- Asistencia ---------- */
 html:not(.osc) .ad-row{box-shadow:var(--sombra-c)}
 .ad-b.bP.on{background:#2e9e3e!important;border-color:#2e9e3e!important;color:#fff!important}
@@ -1140,6 +1227,38 @@ html.osc .login h1{color:#e6ecf7!important}
 html.osc body{background:#0a1120}
 html.osc .card,html.osc .mat{background:#111a2e;border-color:#22304d}
 html.osc button.pri{background:linear-gradient(135deg,#2f6bff,#1e4fd1);border-color:#2f6bff;color:#fff}
+
+/* ---------- Menú como el ejemplo: secciones Planilla / Institución ---------- */
+.lateral .lat-sec{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.42);padding:16px 12px 8px}
+.lateral .lat-nav{gap:2px!important}
+.lateral .lat-link{font-size:.95rem!important;padding:11px 12px!important}
+.lateral .lat-link .cnt{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);padding:2px 8px;border-radius:99px}
+.lateral .lat-link.act .cnt{background:#2e9e3e;color:#fff}
+.lateral .lat-esp{flex:1;min-height:12px}
+.lateral .lat-crumb{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.28)!important;color:rgba(255,255,255,.85)!important;font-weight:600;font-size:13.5px;text-decoration:none;margin:0 0 12px!important;background:none!important}
+.lateral .lat-crumb:hover{border-color:#4cc35a!important;color:#fff!important;background:rgba(76,195,90,.1)!important}
+.lateral .lat-crumb .ni{width:18px;height:18px}
+.lateral .lat-yo{margin-top:0!important}
+.sel-wrap{margin:0 0 6px}
+.sel-wrap summary{list-style:none;cursor:pointer}
+.sel-wrap summary::-webkit-details-marker{display:none}
+.sel-wrap[open] .sel-flecha{transform:rotate(180deg)}
+.sel-wrap .sel-curso{margin-bottom:6px}
+.sel-lista{display:flex;flex-direction:column;gap:2px;padding:6px;margin-bottom:8px;border-radius:12px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.1);max-height:240px;overflow-y:auto}
+.sel-lista button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:9px;background:transparent;color:rgba(255,255,255,.85);font-size:.88rem;font-weight:600;text-align:left;min-height:0}
+.sel-lista button:hover,.sel-lista button.act{background:rgba(255,255,255,.12);color:#fff}
+.lat-punto{width:10px;height:10px;border-radius:3px;flex:none}
+/* campana: en PC arriba a la derecha, como el ejemplo */
+.sup-campana{display:none}
+@media (min-width:1024px){
+  .lateral .lat-campana{display:none}
+  .sup-campana{display:inline-flex;margin-left:6px}
+  .barra-sup .buscar+.sup-campana{margin-left:6px}
+  .barra-sup .migas+.sup-campana{margin-left:auto}
+  .sup-campana .campana{width:40px;height:40px;min-height:0;padding:0;border-radius:12px;border:0;background:transparent;color:var(--texto3);display:inline-flex;align-items:center;justify-content:center;position:relative}
+  .sup-campana .campana:hover{background:#eef2f8;color:var(--texto)}
+  html.osc .sup-campana .campana{color:#a2afc7}html.osc .sup-campana .campana:hover{background:#152039;color:#fff}
+}
 </style>
 </head>
 <body>
@@ -1614,6 +1733,8 @@ function render() {
   const ini = (nombreProfe().match(/\b\p{L}/gu) || ["?"]).slice(0, 2).join("").toUpperCase();
   const claveVista = S.view + "|" + (S.materia?.id || S.libro?.id || S.asis?.cursoId || "");
   const vistaNueva = claveVista !== render._ultima; render._ultima = claveVista;
+  if (vistaNueva) S.buscarAl = "";
+  if (S.view === "planilla" && S.materia) S.ultimaMat = S.materia.id;
   const vistas = { cursos: vistaCursos, planilla: vistaPlanilla, libros: vistaLibros, libro: vistaLibro, profes: vistaProfes, materias: vistaMaterias, asistencia: vistaAsistencia, mesas: vistaMesas };
   const body = vistas[S.view]();
   // Menú lateral (PC): mismas secciones, accesos a Crumb y las planillas propias
@@ -1621,11 +1742,28 @@ function render() {
   const mias = S.materias.filter(m => (m.profesores || []).includes(S.user.uid)).sort((x, y) => (x.nombre + (cursoDe(x)?.nombre || "")).localeCompare(y.nombre + (cursoDe(y)?.nombre || ""), "es"));
   const nombreCorto = ((S.perfil?.nombre || S.user?.meta?.nombre || nombreProfe()).trim().split(/\s+/)[0]) || "";
   const rolTxt = S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor";
+  const etiq = (items.find(i => i[0] === S.view) || [])[1];
+  const cursoAct = S.view === "planilla" ? cursoDe(S.materia) : S.view === "asistencia" && S.asis ? S.cursos.find(c => c.id === S.asis.cursoId) : null;
+  const barraSup = () => {
+    const mig = S.view === "planilla" ? [cursoAct?.nombre, S.materia?.nombre, "Notas"] : S.view === "asistencia" && S.asis ? [cursoAct?.nombre, "Asistencia"] : S.view === "libro" ? [S.libro?.nombre || "Libro de temas"] : [etiq || ""];
+    const busca = S.view === "planilla" || (S.view === "asistencia" && S.asis);
+    return `<div class="barra-sup"><div class="migas">${mig.filter(Boolean).map((t, i, a) => i === a.length - 1 ? `<b>${esc(t)}</b>` : esc(t)).join(" &nbsp;/&nbsp; ")}</div>
+      ${busca ? `<label class="buscar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="buscarAl" placeholder="Buscar alumno…" value="${esc(S.buscarAl || "")}" autocomplete="off"><span class="kbd">Ctrl K</span></label>` : ""}<span class="sup-campana">${campana()}</span></div>`;
+  };
+  const INST = new Set(["cursos", "profes"]);
+  const grupos = [["Planilla", items.filter(i => !INST.has(i[0]))], ["Institución", items.filter(i => INST.has(i[0]))]];
+  const cuenta = { materias: S.admin ? S.materias.length : mias.length, cursos: S.cursos.length };
+  const matSel = S.view === "planilla" ? S.materia : mias.find(x => x.id === S.ultimaMat) || mias[0];
+  const listaMias = mias.length ? `<div class="sel-lista">${mias.map((m, i) => `<button class="${S.view === "planilla" && S.materia?.id === m.id ? "act" : ""}" data-act="abrir" data-id="${m.id}"><span class="lat-punto" style="background:${COLS_MAT[i % COLS_MAT.length]}"></span><span class="lat-nombre">${esc(m.nombre)} · ${esc(cursoDe(m)?.nombre || "")}</span></button>`).join("")}</div>` : "";
+  const selCurso = S.view === "asistencia" && S.asis && cursoAct
+    ? `<button class="sel-curso" data-act="ir" data-v="asistencia" title="Elegir otro curso"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span><b>Asistencia · ${esc(cursoAct.nombre)}</b><small>${(cursoAct.alumnos || []).length} alumnos${cursoAct.ciclo ? " · " + esc(cursoAct.ciclo) : ""}</small></span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 9 5 5 5-5"/></svg></button>`
+    : matSel ? `<details class="sel-wrap"><summary class="sel-curso"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg><span><b>${esc(matSel.nombre)} · ${esc(cursoDe(matSel)?.nombre || "")}</b><small>${(cursoDe(matSel)?.alumnos || []).length} alumnos${matSel.ciclo ? " · " + esc(matSel.ciclo) : ""}</small></span><svg class="sel-flecha" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7 9 5 5 5-5"/></svg></summary>${listaMias || `<div class="sel-lista"><button data-act="ir" data-v="materias">Ver todas las planillas</button></div>`}</details>` : "";
   const lateral = `<aside class="lateral" aria-label="Menú">
-      <div class="lat-cabeza"><span class="lat-marca"><img src="${LOGO_APP}" alt=""><span><b>Planillas</b><small>${esc(COLEGIO)}</small></span></span>${campana()}</div>
-      <nav class="lat-nav">${items.map(([v, t]) => `<button class="lat-link${activa === v ? " act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span>${t}</span></button>`).join("")}
-        ${CRUMB_URL && !S.preceptor ? `<a class="lat-link lat-crumb" href="${CRUMB_URL}"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg><span>Ir a Crumb</span></a>` : ""}</nav>
-      ${mias.length ? `<div class="lat-titulo">Mis planillas</div><div class="lat-clases">${mias.map((m, i) => `<button class="${S.view === "planilla" && S.materia?.id === m.id ? "act" : ""}" data-act="abrir" data-id="${m.id}"><span class="lat-punto" style="background:${COLS_MAT[i % COLS_MAT.length]}"></span><span class="lat-nombre">${esc(m.nombre)} ${esc(cursoDe(m)?.nombre || "")}</span></button>`).join("")}</div>` : ""}
+      <div class="lat-cabeza"><span class="lat-marca"><img src="${LOGO_APP}" alt=""><span><b>Planillas</b><small>${esc(COLEGIO)}</small></span></span><span class="lat-campana">${campana()}</span></div>
+      ${selCurso}
+      <nav class="lat-nav">${grupos.map(([g, its]) => its.length ? `<div class="lat-sec">${g}</div>${its.map(([v, t]) => `<button class="lat-link${activa === v ? " act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span>${t}</span>${cuenta[v] ? `<span class="cnt">${cuenta[v]}</span>` : ""}</button>`).join("")}` : "").join("")}</nav>
+      <span class="lat-esp"></span>
+      ${CRUMB_URL && !S.preceptor ? `<a class="lat-crumb" href="${CRUMB_URL}"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg><span>Ir a Crumb, el aula</span></a>` : ""}
       <div class="lat-yo"><button class="lat-ini" data-act="perfil" title="Mi perfil" aria-label="Mi perfil">${esc(ini)}</button>
         <div class="lat-yo-txt"><b title="${esc(nombreProfe())}">${esc(nombreCorto)}</b><small>${rolTxt}</small></div>
         ${botonTema("lat-tema")}<button class="lat-salir" data-act="salir" title="Cerrar sesión" aria-label="Salir"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button></div>
@@ -1637,7 +1775,9 @@ function render() {
       ${CRUMB_URL && !S.preceptor ? `<a class="crumb-link" href="${CRUMB_URL}" title="Plataforma educativa Crumb"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg><span>Crumb</span></a>` : ""}
       <button class="perfil" data-act="perfil" title="Mi perfil"><span class="avatar" aria-hidden="true">${esc(ini)}</span><span class="mail"><span class="badge">${S.superadmin ? "Superadmin" : S.admin ? "Admin" : S.preceptor ? "Preceptor" : "Profesor"}</span> <span class="nm">${esc(nombreProfe())}</span></span></button>
       ${campana()}${botonTema()}<button class="salir" data-act="salir" title="Cerrar sesión" aria-label="Salir"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="txt">Salir</span></button><button class="btn-menu" data-act="menuLat" aria-label="Abrir menú" title="Menú"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>
+    ${barraSup()}
     <main class="${["planilla", "libro"].includes(S.view) || (S.view === "asistencia" && S.asis) ? "ancho" : ""}${vistaNueva ? " entra" : ""}">${body}</main></div></div>${PIE()}`;
+  if (S.buscarAl) filtrarAlumnos(S.buscarAl);
   if (S.view === "libro") app.querySelectorAll(".lt textarea").forEach(autoAlto);
   etiquetarTablas();
 }
@@ -1939,7 +2079,7 @@ function vistaAsisDia(todos, edita) {
   const fecha = new Date(f + "T12:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, c => c.toUpperCase());
   const filas = alumnos.map((a, i) => {
     const v = marcas[a.id]?.[f] || "", mot = v === "J" ? obs[a.id]?.[f] || "" : "", t = contar(a.id);
-    return `<li class="ad-row ${v ? "m-" + v : ""}" data-a="${a.id}"><span class="ad-n">${i + 1}</span>
+    return `<li class="ad-row ${v ? "m-" + v : ""}" data-a="${a.id}"><span class="ad-n">${i + 1}</span><span class="al-av" style="background:${colorAl(a)};margin:0">${esc(inicialesAl(a))}</span>
       <div class="ad-info"><b>${esc(nombreAl(a))}</b>
         <small>${S.asis.turno === "T" && a.grupo ? GRUPOS[a.grupo] + " · " : ""}${t.A ? `${t.A} falta${t.A > 1 ? "s" : ""}` : "Sin faltas"}${t.J ? ` · ${t.J} just.` : ""} en el año</small>
         ${v === "J" && (mot || edita) ? `<button class="ad-mot${mot ? "" : " vacio"}" data-act="motivo" data-a="${a.id}" data-f="${f}">${mot ? "Motivo: " + esc(mot) : "+ Agregar motivo"}</button>` : ""}</div>
@@ -1954,6 +2094,14 @@ function vistaAsisDia(todos, edita) {
       <span class="sp"></span>${f !== hoy() ? `<button class="chico" data-act="hoyAsis">Hoy</button>` : ""}
       ${edita && alumnos.length ? (n.sin ? `<button class="verde" data-act="todosP" data-f="${f}">✓ Todos presentes</button>` : `<button data-act="todosP" data-f="${f}">↺ Borrar día</button>`) : ""}</div>
     ${alumnos.length ? `<ul class="ad-lista">${filas}</ul>` : `<div class="card"><p class="muted">${todos.length ? "Ningún alumno tiene clase este día en este turno." : "Este curso no tiene alumnos cargados."}</p></div>`}
+    ${(() => {
+      const dias = diasHabiles(mesDe(f)).filter(d => d.f <= hoy());
+      if (!alumnos.length || dias.length < 2) return "";
+      const L = ["D", "L", "M", "M", "J", "V", "S"], col = `grid-template-columns:minmax(110px,170px) repeat(${dias.length},minmax(0,1fr))`;
+      return `<div class="card calor-card"><div class="card-cab"><div><h3>Este mes</h3><small>Cada cuadradito es un día de clase · verde presente, rojo ausente, dorado justificado</small></div></div>
+        <div class="calor"><div class="calor-f dias" style="${col}"><span></span>${dias.map(d => `<small>${L[d.w]}<br>${d.dia}</small>`).join("")}</div>
+        ${alumnos.map(a => `<div class="calor-f" style="${col}"><b>${esc(a.apellido || "")}${a.nombre ? ", " + esc(a.nombre[0]) + "." : ""}</b>${dias.map(d => { const v = marcas[a.id]?.[d.f] || ""; return `<i class="${v}${d.f === f ? " hoy" : ""}" title="${d.dia}: ${v ? ESTADOS[v] : "sin marcar"}"></i>`; }).join("")}</div>`).join("")}</div></div>`;
+    })()}
     ${S.asis.turno === "T" && todos.length > alumnos.length ? `<p class="muted" style="margin:8px 2px 0">${todos.length - alumnos.length} alumno${todos.length - alumnos.length > 1 ? "s" : ""} de otro grupo no ${todos.length - alumnos.length > 1 ? "tienen" : "tiene"} clase este día.</p>` : ""}
     <p class="leyenda">${edita ? "Tocá <b>P</b>, <b>A</b> o <b>J</b> en cada alumno; tocá de nuevo la misma letra para desmarcar. Con <b>J</b> podés cargar el motivo." : "La carga la hace preceptoría."} Los cambios se guardan solos.</p>`;
 }
@@ -2195,31 +2343,32 @@ function vistaPlanilla() {
   const lk = k => !!m.bloqueos[k];
   const lockBtn = k => `<button class="lock" data-act="lock" data-k="${k}" title="${lk(k) ? "Desbloquear" : "Bloquear"} edición">${lk(k) ? "🔒" : "🔓"}</button>`;
   let h1 = `<tr><th class="name" rowspan="2">Nombre y Apellido</th>`;
-  ["Primer Período", "Segundo Período"].forEach((t, i) => { h1 += `<th class="grp sep" colspan="${P[i].length + 1}">${lockBtn(i + 1)} ${t}</th>`; });
+  ["1° cuatrimestre", "2° cuatrimestre"].forEach((t, i) => { h1 += `<th class="grp sep per${i + 1}" colspan="${P[i].length + 1}">${lockBtn(i + 1)} ${t}</th>`; });
   h1 += `<th class="grp big">Calificación Final</th><th class="grp big">${lockBtn("F")} Intensificación</th><th class="grp big">Acreditación</th></tr>`;
   let h2 = "<tr>";
-  P.forEach(cols => {
+  P.forEach((cols, pi) => {
     cols.forEach(c => {
       const tip = `${tipo(c.tipo).nombre}${c.desc ? " — " + c.desc : ""}${c.fecha ? " — " + ddmm(c.fecha) : ""}. Clic para editar.`;
-      h2 += `<th class="v col ${c.tipo === "AP" ? "ap" : c.tipo === "INTEG" ? "integ" : ""}" data-act="editCol" data-id="${c.id}" title="${esc(tip)}"><span>${esc(etiqueta(c))}</span></th>`;
+      h2 += `<th class="v col per${pi + 1} ${c.tipo === "AP" ? "ap" : c.tipo === "INTEG" ? "integ" : ""}" data-act="editCol" data-id="${c.id}" title="${esc(tip)}"><span>${esc(etiqueta(c))}</span></th>`;
     });
-    h2 += `<th class="v sep"><span>CdP</span></th>`;
+    h2 += `<th class="v sep per${pi + 1}"><span>CdP</span></th>`;
   });
   h2 += `<th class="v"><span>Calif.Def</span></th><th class="v"><span>Intensif.</span></th><th class="v"><span>Acred.</span></th></tr>`;
   const filas = alumnos.map(a => {
     const r = calcular(m, a.id), n = m.notas?.[a.id] || {};
     const fa = S.inas?.[a.id];
-    let t = `<tr data-a="${a.id}"><td class="name">${esc(nombreAl(a))}${fa && (fa.A || fa.J) ? `<span class="inas" title="Inasistencias del año: ${fa.A} ausente${fa.A === 1 ? "" : "s"}, ${fa.J} justificada${fa.J === 1 ? "" : "s"}">${fa.A}${fa.J ? `<small>+${fa.J}J</small>` : ""}</span>` : ""}</td>`;
+    const rf = r.final ?? r.cdp[2] ?? r.cdp[1];
+    let t = `<tr data-a="${a.id}"${rf != null && rf < REGLAS.aprobacion + 1 ? ' data-ries="1"' : ""} data-nom="${esc(nombreAl(a).toLowerCase())}"><td class="name"><span class="al-av" style="background:${colorAl(a)}">${esc(inicialesAl(a))}</span><span class="al-nom">${esc(nombreAl(a))}</span>${fa && (fa.A || fa.J) ? `<span class="inas" title="Inasistencias del año: ${fa.A} ausente${fa.A === 1 ? "" : "s"}, ${fa.J} justificada${fa.J === 1 ? "" : "s"}">${fa.A}${fa.J ? `<small>+${fa.J}J</small>` : ""}</span>` : ""}</td>`;
     P.forEach((cols, i) => {
       const p = i + 1, dis = lk(p) ? "disabled" : "";
       cols.forEach(c => {
         const v = num(n[c.id]);
         if (c.tipo === "AP") {
           const calc = r.ap[c.id];
-          t += `<td class="ap"><input class="n ${cls(v ?? calc)} ${v != null ? "ovr" : ""}" data-c="${c.id}" value="${fmt(v)}" placeholder="${fmt(calc)}" inputmode="decimal" ${dis}></td>`;
-        } else t += `<td class="${c.tipo === "INTEG" ? "integ" : ""}"><input class="n ${cls(v)}" data-c="${c.id}" value="${fmt(v)}" inputmode="decimal" ${dis}></td>`;
+          t += `<td class="ap per${p}"><input class="n ${cls(v ?? calc)} ${v != null ? "ovr" : ""}" data-c="${c.id}" value="${fmt(v)}" placeholder="${fmt(calc)}" inputmode="decimal" ${dis}></td>`;
+        } else t += `<td class="per${p} ${c.tipo === "INTEG" ? "integ" : ""}"><input class="n ${cls(v)}" data-c="${c.id}" value="${fmt(v)}" inputmode="decimal" ${dis}></td>`;
       });
-      t += `<td class="calc sep ${cls(r.cdp[p])}" data-k="cdp${p}">${fmt(r.cdp[p])}</td>`;
+      t += `<td class="calc sep per${p} ${cls(r.cdp[p])}" data-k="cdp${p}">${fmt(r.cdp[p])}</td>`;
     });
     const it = num(n.INT);
     t += `<td class="calc big ${cls(r.final)}" data-k="final">${r.final == null ? "" : `<span class="pill">${fmt(r.final)}</span>`}</td>
@@ -2235,34 +2384,30 @@ function vistaPlanilla() {
   const aprob = finales.filter(v => v >= REGLAS.aprobacion).length;
   const riesgo = finales.filter(v => v < REGLAS.aprobacion).length;
   const sinCargar = alumnos.reduce((t, a) => t + m.columnas.filter(c => c.tipo !== "AP" && num(m.notas?.[a.id]?.[c.id]) == null).length, 0);
-  const IC = {
-    azul: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
-    verde: '<path d="M20 6 9 17l-5-5"/>',
-    rojo: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
-    oro: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
-  };
-  const dato = (t, v, extra = "", c = "", ic = "azul", barra = null) => `<div class="pl-dato"><span class="pl-ic ic-${ic}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${IC[ic]}</svg></span><span>${t}</span><b class="${c}">${v}${extra}</b>${barra == null ? "" : `<span class="pl-barra"><i style="width:${Math.round(barra)}%"></i></span>`}</div>`;
+  if (S.plVer == null) S.plVer = window.innerWidth < 760 ? (new Date().getMonth() >= 7 ? 2 : 1) : 0;   // en el celular, el cuatrimestre actual
+  const ver = S.plVer;
   return `
-  <div class="pl-cabeza">
-    <div class="pl-tit"><button class="link pl-volver" data-act="ir" data-v="materias">← Planillas</button>
-      <span class="pl-sub">${esc(curso?.nombre || "")} · ${esc(m.ciclo)}${profs.length ? ` · Prof. ${esc(profs.join(", "))}` : ""}</span>
-      <h2>${esc(m.nombre)}</h2></div>
+  <div class="pl-cab">
+    <div class="pl-tit"><h2>${esc(m.nombre)}</h2>
+      <p>${esc(curso?.nombre || "")} · ${esc(m.ciclo)}${profs.length ? ` · Prof. ${esc(profs.join(", "))}` : ""} · Las notas se guardan solas</p></div>
     <div class="pl-acc">
-      <button data-act="verAsis" title="Asistencia de este curso">Ver asistencia</button>
-      <button data-act="exportar">Exportar Excel</button>
-      <button data-act="nuevaCol" data-t="AP">+ AP</button>
-      <button data-act="nuevaCol" data-t="INTEG">+ Integrador</button>
-      <button class="pri" data-act="nuevaCol" data-t="TP">+ Evaluación</button>
-      <span id="estado"></span>
+      <div class="seg" role="group" aria-label="Qué cuatrimestre ver">${[[1, "1° cuatrimestre"], [2, "2° cuatrimestre"], [0, "Todo"]].map(([v, t]) => `<button class="${ver === v ? "act" : ""}" data-act="plVer" data-v="${v}">${t}</button>`).join("")}</div>
+      <button data-act="verAsis" title="Asistencia de este curso">${ICO.cal} Asistencia</button>
+      <button data-act="exportar">${ICO.bajar} Exportar</button>
+      <span class="pl-mas"><button data-act="nuevaCol" data-t="AP" title="Agregar una AP">+ AP</button><button data-act="nuevaCol" data-t="INTEG" title="Agregar el integrador">+ Integrador</button></span>
+      <button class="pri" data-act="nuevaCol" data-t="TP">${ICO.mas} Nueva evaluación</button>
     </div>
   </div>
-  ${alumnos.length ? `<div class="pl-resumen">
-    ${dato("Promedio del curso", prom == null ? "—" : fmt(prom), "", "", "azul")}
-    ${dato("Aprobados", aprob, ` <small>de ${alumnos.length}</small>`, "", "verde", alumnos.length ? aprob / alumnos.length * 100 : 0)}
-    ${dato("En riesgo", riesgo, "", riesgo ? "riesgo" : "", "rojo")}
-    ${dato("Notas sin cargar", sinCargar, "", "", "oro")}
-  </div>` : ""}
-  ${alumnos.length ? `<div class="wrap"><table class="plan"><thead>${h1}${h2}</thead><tbody>${filas}</tbody></table></div>`
+  ${alumnos.length ? `<div class="kpis" id="pl-kpis">${kpisPlanilla(m, alumnos)}</div>` : ""}
+  ${alumnos.length ? `<div class="pl-grid">
+    <div class="card pl-card${S.plRiesgo ? " solo-riesgo" : ""}" data-ver="${ver}">
+      <div class="card-cab"><div><h3>Planilla de calificaciones</h3><small>Escala 1 a 10 · aprueba con ${REGLAS.aprobacion}</small></div>
+        <div class="der"><button class="chip${S.plRiesgo ? " on" : ""}" data-act="plRiesgo">Solo los que necesitan atención</button></div></div>
+      <div class="wrap"><table class="plan"><thead>${h1}${h2}</thead><tbody>${filas}</tbody></table></div>
+      <div class="pie-tabla"><span id="estado" class="guardado">Todo guardado</span><span class="pie-ayuda">Tocá una nota para cambiarla · Enter pasa al de abajo</span></div>
+    </div>
+    <div class="pl-lado" id="pl-lado">${ladoPlanilla(m, alumnos)}</div>
+  </div>`
     : `<div class="card"><p class="muted">Este curso todavía no tiene alumnos cargados.${S.admin ? ` Cargalos en <button class="link" data-act="ir" data-v="cursos">Cursos y alumnos</button>.` : " La lista la carga preceptoría."}</p></div>`}
   <div class="leyenda"><details ${window.innerWidth > 640 ? "open" : ""}><summary>Cómo se calculan las notas</summary>
     Cargá las notas del 1 al 10 (Enter o ↓ baja a la fila siguiente). Hacé clic en el encabezado de una columna para editarla, moverla o borrarla.<br>
@@ -2273,6 +2418,66 @@ function vistaPlanilla() {
     Notas ≥ ${REGLAS.aprobacion} en <span class="ok"><b>verde</b></span> y menores en <span class="bad"><b>rojo</b></span>.
     El número rojo al lado del nombre son las <b>inasistencias del año</b> cargadas por preceptoría (pasá el mouse para ver el detalle).
   </details></div>`;
+}
+
+// ---------- Planilla: resumen, panel lateral y avatares (diseño del colegio) ----------
+const ICO = {
+  cal: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>',
+  bajar: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
+  mas: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+};
+const KIC = {
+  azul: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
+  verde: '<path d="M20 6 9 17l-5-5"/>',
+  oro: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+  lapiz: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+};
+const COLS_AL = ["#003794", "#2e9e3e", "#1d64d8", "#1f7a45", "#0e7490", "#3a56b0", "#4d8f2a", "#2b4c8c"];
+function inicialesAl(a) { return ((a.nombre || "")[0] || "") + ((a.apellido || "")[0] || ""); }
+function colorAl(a) { let h = 0; for (const ch of String(a.id || nombreAl(a))) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLS_AL[h % COLS_AL.length]; }
+function finalDe(r) { return r.final ?? r.cdp[2] ?? r.cdp[1]; }
+function kpisPlanilla(m, alumnos) {
+  const res = alumnos.map(a => calcular(m, a.id)), fins = res.map(finalDe).filter(v => v != null);
+  const prom = fins.length ? fins.reduce((x, y) => x + y, 0) / fins.length : null;
+  const aprob = fins.filter(v => v >= REGLAS.aprobacion).length, riesgo = fins.filter(v => v < REGLAS.aprobacion).length;
+  const media = k => { const v = res.map(r => r.cdp[k]).filter(x => x != null); return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const c1 = media(1), c2 = media(2), d = c1 != null && c2 != null ? c2 - c1 : null;
+  const sinCargar = alumnos.reduce((t, a) => t + m.columnas.filter(c => c.tipo !== "AP" && num(m.notas?.[a.id]?.[c.id]) == null).length, 0);
+  const k = (ic, col, t, val, extra) => `<div class="kpi"><div class="et"><span class="ic ic-${col}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${KIC[ic]}</svg></span>${t}</div><div class="val">${val}</div>${extra}</div>`;
+  return k("azul", "azul", "Promedio del curso", prom == null ? "—" : fmt(prom), d == null ? `<span class="delta">Con las notas cargadas</span>` : `<span class="delta ${d >= 0 ? "sube" : "baja"}">${d >= 0 ? "▲" : "▼"} ${fmt(Math.abs(d))} vs 1° cuatr.</span>`)
+    + k("verde", "verde", "Aprobados", `${aprob}<small>/ ${alumnos.length}</small>`, `<div class="barra-prog"><i style="width:${alumnos.length ? Math.round(aprob / alumnos.length * 100) : 0}%"></i></div>`)
+    + k("oro", "oro", "Necesitan atención", `${riesgo}<small>${riesgo === 1 ? "alumno" : "alumnos"}</small>`, riesgo ? `<span class="delta baja">Por debajo de ${REGLAS.aprobacion}</span>` : `<span class="delta sube">Todos aprobando</span>`)
+    + k("lapiz", "azul", "Notas sin cargar", `${sinCargar}`, `<div class="barra-prog"><i style="width:${(() => { const tot = alumnos.length * m.columnas.filter(c => c.tipo !== "AP").length; return tot ? Math.round((tot - sinCargar) / tot * 100) : 100; })()}%"></i></div>`);
+}
+function ladoPlanilla(m, alumnos) {
+  const filas = alumnos.map(a => { const r = calcular(m, a.id); return { a, r, f: finalDe(r) }; });
+  const cubos = Array(10).fill(0); filas.forEach(x => { if (x.f != null) cubos[Math.min(9, Math.max(0, Math.round(x.f) - 1))]++; });
+  const max = Math.max(...cubos, 1);
+  const hist = cubos.map((c, i) => `<div class="${i + 1 < REGLAS.aprobacion ? "h-bajo" : i >= 7 ? "h-alto" : ""}" title="${c} alumno${c === 1 ? "" : "s"} con ${i + 1}"><em><span style="height:${Math.max(4, c / max * 100)}%"></span></em><small>${i + 1}</small></div>`).join("");
+  const ries = filas.filter(x => x.f != null && x.f < REGLAS.aprobacion + 1).sort((x, y) => x.f - y.f).slice(0, 6);
+  const lista = ries.map(({ a, f }) => {
+    const bajas = m.columnas.filter(c => c.tipo !== "AP" && (num(m.notas?.[a.id]?.[c.id]) ?? 99) < REGLAS.aprobacion).length, fa = S.inas?.[a.id]?.A || 0;
+    return `<button class="item" data-act="irAlumno" data-a="${a.id}"><span class="al-av" style="background:${colorAl(a)}">${esc(inicialesAl(a))}</span><span class="item-txt"><b>${esc(a.nombre || "")} ${esc(a.apellido || "")}</b><small>${bajas} nota${bajas === 1 ? "" : "s"} baja${bajas === 1 ? "" : "s"} · ${fa === 1 ? "1 falta" : fa + " faltas"}</small></span><span class="mini ${f < REGLAS.aprobacion ? "mal" : "limite"}">${fmt(f)}</span></button>`;
+  }).join("");
+  return `<div class="card"><div class="card-cab"><div><h3>Cómo vienen las notas</h3><small>Cantidad de alumnos por nota final</small></div></div>
+      <div class="hist">${hist}</div><div class="leyenda-h"><span>Desaprobado</span><span>Excelente</span></div></div>
+    <div class="card"><div class="card-cab"><div><h3>Necesitan atención</h3><small>Debajo de ${REGLAS.aprobacion} o en el límite</small></div></div>
+      <div class="pl-lista">${lista || `<div class="item vacio"><span class="item-txt"><b>¡Nadie por ahora!</b><small>Todos vienen aprobando cómodos</small></span></div>`}</div></div>`;
+}
+function refrescarResumen() {
+  const m = S.materia; if (!m || S.view !== "planilla") return;
+  const alumnos = ordenar(cursoDe(m)?.alumnos || []);
+  const k = document.getElementById("pl-kpis"), l = document.getElementById("pl-lado");
+  if (k) k.innerHTML = kpisPlanilla(m, alumnos);
+  if (l) l.innerHTML = ladoPlanilla(m, alumnos);
+}
+function filtrarAlumnos(q) {
+  const sinTildes = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  q = sinTildes((q || "").trim().toLowerCase());
+  app.querySelectorAll("main table tbody tr[data-a], .ad-lista .ad-row").forEach(tr => {
+    const nom = tr.dataset.nom || (tr.querySelector(".ad-info b") || tr).textContent.toLowerCase();
+    tr.classList.toggle("oculto", !!q && !sinTildes(nom).includes(q));
+  });
 }
 
 function actualizarFila(aid) {
@@ -2289,9 +2494,11 @@ function actualizarFila(aid) {
     if (td.classList.contains("big")) td.innerHTML = v == null ? "" : `<span class="pill">${fmt(v)}</span>`; else td.textContent = fmt(v);
     setCls(td, v);
   });
+  const rf = finalDe(r); if (rf != null && rf < REGLAS.aprobacion + 1) tr.dataset.ries = "1"; else delete tr.dataset.ries;
+  clearTimeout(refrescarResumen.t); refrescarResumen.t = setTimeout(refrescarResumen, 250);
 }
 
-function estado(t) { const e = document.getElementById("estado"); if (e) e.textContent = t; }
+function estado(t) { const e = document.getElementById("estado"); if (!e) return; e.textContent = t === "✓ Guardado" ? "Todo guardado" : t; e.classList.toggle("guardando", /Guardando/.test(t)); e.classList.toggle("error", /Error/.test(t)); }
 function guardarMateria(inmediato) {
   const m = S.materia; if (!m) return Promise.resolve();
   clearTimeout(guardarTimer); estado("Guardando…");
@@ -2896,6 +3103,9 @@ async function onClick(e) {
         render(); break;
       }
       case "todosP": if (await marcarTodosDia(b.dataset.f)) renderQuieto(); break;
+      case "plVer": { S.plVer = +b.dataset.v; const c = app.querySelector(".pl-card"); if (c) c.dataset.ver = S.plVer; app.querySelectorAll('[data-act="plVer"]').forEach(x => x.classList.toggle("act", x === b)); break; }
+      case "plRiesgo": { S.plRiesgo = !S.plRiesgo; app.querySelector(".pl-card")?.classList.toggle("solo-riesgo", S.plRiesgo); b.classList.toggle("on", S.plRiesgo); break; }
+      case "irAlumno": { const tr = app.querySelector(`tr[data-a="${b.dataset.a}"]`); if (tr) { tr.classList.remove("oculto"); tr.scrollIntoView({ behavior: "smooth", block: "center" }); tr.classList.add("resaltar"); setTimeout(() => tr.classList.remove("resaltar"), 1600); } break; }
       case "marcarDia": {
         const f = S.asis.dia, ym = mesDe(f), doc = docMes(ym), aid = b.dataset.a, k = b.dataset.k, mm = (doc.marcas[aid] ||= {});
         const quedaJ = mm[f] !== k && k === "J", antes = inasistencias(aid);
@@ -3070,7 +3280,11 @@ document.addEventListener("submit", async e => {
 });
 
 // Buscadores
+document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { const b = document.getElementById("buscarAl"); if (b) { e.preventDefault(); b.focus(); b.select(); } }
+});
 app.addEventListener("input", e => {
+  if (e.target.id === "buscarAl") { S.buscarAl = e.target.value; filtrarAlumnos(S.buscarAl); return; }
   if (e.target.dataset?.filtro) {
     S.filtro = e.target.value; const pos = e.target.selectionStart; render();
     const el = app.querySelector("[data-filtro]"); el?.focus(); el?.setSelectionRange(pos, pos);
