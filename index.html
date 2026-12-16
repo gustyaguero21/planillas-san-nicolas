@@ -1259,6 +1259,15 @@ html.osc button.pri{background:linear-gradient(135deg,#2f6bff,#1e4fd1);border-co
   .sup-campana .campana:hover{background:#eef2f8;color:var(--texto)}
   html.osc .sup-campana .campana{color:#a2afc7}html.osc .sup-campana .campana:hover{background:#152039;color:#fff}
 }
+
+/* El menú lateral queda fijo al scrollear: "overflow-x:hidden" en body lo convertía en contenedor y rompía el sticky */
+html,body{overflow-x:clip!important}
+@supports not (overflow:clip){html{overflow-x:hidden}body{overflow-x:visible!important}}
+@media (min-width:1024px){
+  .marco .lateral{position:fixed!important;top:0;left:0;bottom:0;height:auto!important;z-index:30}
+  .marco .marco-der{margin-left:248px}
+}
+#estado.guardado{color:#2e9e3e!important;font-size:12.5px}#estado.guardado.guardando{color:#b7791f!important}#estado.guardado.error{color:#b42318!important}
 </style>
 </head>
 <body>
