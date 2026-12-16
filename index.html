@@ -1280,6 +1280,21 @@ html,body{overflow-x:clip!important}
   .lateral .lat-sec{padding-top:10px!important;padding-bottom:6px!important}
   .lateral .lat-crumb{padding:9px 12px!important;margin-bottom:8px!important}
 }
+/* Celular: el menú ☰ tampoco scrollea (solo la lista del selector de planillas si es larga) */
+@media (max-width:1023px){
+  .marco .lateral{overflow:hidden!important;overscroll-behavior:contain;touch-action:none}
+  .sel-lista{overscroll-behavior:contain;touch-action:pan-y}
+  .velo-menu{touch-action:none}
+}
+@media (max-width:1023px) and (max-height:760px){
+  .lateral .lat-cabeza{padding-bottom:10px!important}
+  .lateral .lat-link{padding-top:8px!important;padding-bottom:8px!important}
+  .lateral .lat-sec{padding-top:10px!important;padding-bottom:6px!important}
+  .lateral .lat-crumb{padding:9px 12px!important;margin-bottom:8px!important}
+}
+/* El brillo verde de abajo del menú no debe agregar espacio para scrollear */
+.marco .lateral{overflow:clip!important}
+.lateral::after{bottom:0!important;height:220px!important;border-radius:50% 50% 0 0!important}
 </style>
 </head>
 <body>
