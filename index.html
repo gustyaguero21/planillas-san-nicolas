@@ -1238,6 +1238,7 @@ html.osc button.pri{background:linear-gradient(135deg,#2f6bff,#1e4fd1);border-co
 .lateral .lat-crumb{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px dashed rgba(255,255,255,.28)!important;color:rgba(255,255,255,.85)!important;font-weight:600;font-size:13.5px;text-decoration:none;margin:0 0 12px!important;background:none!important}
 .lateral .lat-crumb:hover{border-color:#4cc35a!important;color:#fff!important;background:rgba(76,195,90,.1)!important}
 .lateral .lat-crumb .ni{width:18px;height:18px}
+.lat-crumb .crumb-logo{width:22px;height:30px;object-fit:contain;flex:none;background:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
 .lateral .lat-yo{margin-top:0!important}
 .sel-wrap{margin:0 0 6px}
 .sel-wrap summary{list-style:none;cursor:pointer}
@@ -1810,7 +1811,7 @@ function render() {
       ${selCurso}
       <nav class="lat-nav">${grupos.map(([g, its]) => its.length ? `<div class="lat-sec">${g}</div>${its.map(([v, t]) => `<button class="lat-link${activa === v ? " act" : ""}" data-act="ir" data-v="${v}" ${activa === v ? 'aria-current="page"' : ""}>${ICONOS[v] || ""}<span>${t}</span>${cuenta[v] ? `<span class="cnt">${cuenta[v]}</span>` : ""}</button>`).join("")}` : "").join("")}</nav>
       <span class="lat-esp"></span>
-      ${CRUMB_URL && !S.preceptor ? `<a class="lat-crumb" href="${CRUMB_URL}"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><svg class="ni" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/></svg><span>Ir a Crumb, el aula</span></a>` : ""}
+      ${CRUMB_URL && !S.preceptor ? `<a class="lat-crumb" href="${CRUMB_URL}"${matchMedia("(display-mode: standalone)").matches && matchMedia("(pointer: fine)").matches ? ' target="_blank" rel="noopener"' : ""}><img class="crumb-logo" src="crumb-logo.png" alt="" width="22" height="30"><span>Ir a Crumb, el aula</span></a>` : ""}
       <div class="lat-yo"><button class="lat-ini" data-act="perfil" title="Mi perfil" aria-label="Mi perfil">${esc(ini)}</button>
         <div class="lat-yo-txt"><b title="${esc(nombreProfe())}">${esc(nombreCorto)}</b><small>${rolTxt}</small></div>
         ${botonTema("lat-tema")}<button class="lat-salir" data-act="salir" title="Cerrar sesión" aria-label="Salir"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button></div>

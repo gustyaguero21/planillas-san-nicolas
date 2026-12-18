@@ -1,8 +1,8 @@
 // Sistema escolar · Colegio San Nicolás — © Gustavo Aguero Ferrari MCC. Todos los derechos reservados.
 // Service worker: permite instalar la página como app. Siempre busca la versión nueva en internet;
 // solo usa la copia guardada si no hay conexión. Los datos (Supabase) nunca se guardan acá.
-const CACHE = "sn-app-v49";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-512-v2.png", "apple-touch-icon.png", "logo-navidad.png", "logo-anio.png", "logo-patria.png", "badge-96.png", "jakarta.woff2", "fraunces.woff2"];
+const CACHE = "sn-app-v50";
+const BASE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "icon-maskable-512-v2.png", "apple-touch-icon.png", "logo-navidad.png", "logo-anio.png", "logo-patria.png", "badge-96.png", "jakarta.woff2", "fraunces.woff2", "crumb-logo.png"];
 
 self.addEventListener("install", e => {
   // De a un archivo: si falta alguno (por ejemplo badge-96.png), los demás igual se guardan y la app abre sin internet
