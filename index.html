@@ -2960,6 +2960,57 @@ async function cargarTodo() {
   S.libros.forEach(l => { l.profesores ||= []; });
   S.cursos.forEach(c => { c.alumnos ||= []; });
 }
+// ---------------------------------------------------------------------
+//  ACTUALIZACIÓN AUTOMÁTICA: cada 30 s (y al volver a la app) trae lo que cambiaron los demás
+//  y redibuja sin moverte de lugar. No toca nada si estás escribiendo, con una ventana abierta
+//  o con algo sin guardar: en ese caso espera y prueba de nuevo.
+// ---------------------------------------------------------------------
+let ultimaActP = Date.now(), refrescandoP = false;
+["pointerdown", "keydown", "wheel", "touchstart", "input"].forEach(ev => addEventListener(ev, () => { ultimaActP = Date.now(); }, { passive: true, capture: true }));
+function pantallaOcupada() {
+  if (document.hidden || !S.user || DEMO) return true;
+  if (guardarTimer || Object.keys(timersClase).length || Object.keys(timersAsis).length) return true;
+  if (!document.getElementById("modal")?.classList.contains("hidden")) return true;
+  if (document.body.classList.contains("menu-abierto") || document.querySelector(".sel-wrap[open]")) return true;
+  const f = document.activeElement;
+  if (f && f !== document.body && f.matches("input, textarea, select, [contenteditable='true']")) return true;
+  // formularios a medio llenar (por ejemplo, agregar alumno)
+  return [...app.querySelectorAll("form input, form textarea")].some(el => el.type !== "checkbox" && el.type !== "radio" && el.type !== "hidden" && el.value !== el.defaultValue);
+}
+async function refrescarDatos(alVolver) {
+  if (refrescandoP || pantallaOcupada() || (!alVolver && Date.now() - ultimaActP < 3000)) return;
+  refrescandoP = true;
+  const inicio = ultimaActP, vista = S.view, matId = S.materia?.id, libId = S.libro?.id, asisCurso = S.asis?.cursoId;
+  try {
+    const [cursos, materias, libros, profes, mesas, notifs] = await Promise.all([api.list("cursos"), api.list("materias"), api.list("libros"),
+      api.profesores(), api.list("mesas").catch(() => S.mesas), api.notificaciones().catch(() => S.notifs)]);
+    const mio = x => S.admin || (x.profesores || []).includes(S.user.uid);
+    const misMat = S.preceptor ? materias : materias.filter(mio), misLib = S.preceptor ? libros : libros.filter(mio);
+    misMat.forEach(m => { m.columnas ||= []; m.notas ||= {}; m.bloqueos ||= {}; m.profesores ||= []; });
+    misLib.forEach(l => { l.profesores ||= []; }); cursos.forEach(c => { c.alumnos ||= []; });
+    const matNueva = matId ? misMat.find(m => m.id === matId) : null;
+    const inas = vista === "planilla" && matNueva ? await cargarInas(matNueva.cursoId).catch(() => S.inas) : S.inas;
+    const clases = vista === "libro" && libId ? (await api.clases(libId)).map(c => ({ ...c, cuatri: +c.cuatri || 1 })) : S.clases;
+    let meses = S.asis?.meses;
+    if (vista === "asistencia" && asisCurso) { meses = {}; (await api.asistencia(asisCurso)).forEach(d => (meses[d.mes] = { ...d, marcas: d.marcas || {}, obs: d.obs || {} })); }
+    // Si mientras tanto tocaste algo, cambiaste de pantalla o quedó algo por guardar: no se pisa nada
+    if (ultimaActP !== inicio || S.view !== vista || S.materia?.id !== matId || S.libro?.id !== libId || S.asis?.cursoId !== asisCurso || pantallaOcupada()) return;
+    const firma = o => JSON.stringify(o);
+    const antes = firma([S.cursos, S.materias, S.libros, S.profes, S.mesas, (S.notifs || []).map(n => [n.id, n.leida]), S.inas, S.clases, S.asis?.meses]);
+    const despues = firma([cursos, misMat, misLib, profes || [], mesas || [], (notifs || []).map(n => [n.id, n.leida]), inas, clases, meses]);
+    if (antes === despues) return;
+    S.cursos = cursos; S.materias = misMat; S.libros = misLib; S.profes = profes || []; S.mesas = mesas || []; S.notifs = notifs || []; S.matTodas = null;
+    if (matId) { if (matNueva) S.materia = matNueva; else if (vista === "planilla") { S.materia = null; S.view = "materias"; toast("Esa planilla ya no está disponible."); } }
+    if (libId) { S.libro = misLib.find(l => l.id === libId) || null; if (!S.libro && vista === "libro") S.view = "libros"; }
+    S.inas = inas; S.clases = clases; if (S.asis && meses) S.asis.meses = meses;
+    renderQuieto();
+  } catch { /* sin conexión: se prueba en la próxima vuelta */ }
+  finally { refrescandoP = false; }
+}
+setInterval(() => refrescarDatos(false), 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => refrescarDatos(true), 400); });
+addEventListener("focus", () => setTimeout(() => refrescarDatos(true), 400));
+
 // La planilla de notas de cada libro de temas la crea y actualiza Supabase (ver supabase.sql: sincronizar_planilla)
 const cursoActual = () => S.cursos.find(c => c.id === S.cursoSel);
 const guardarCurso = c => api.guardar("cursos", c).then(r => { avisarCumples(); return r; }).catch(e => toast("No se pudo guardar: " + errAuth(e), true));
